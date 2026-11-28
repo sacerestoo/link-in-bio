@@ -601,6 +601,16 @@
               "requiresHostParam": false,
               "hostPatterns": [],
               "staticParams": {}
+            },
+            {
+              "pathPattern": "/?",
+              "captureNames": [],
+              "queryParameter": null,
+              "queryParameterName": null,
+              "queryParameterPattern": null,
+              "requiresHostParam": true,
+              "hostPatterns": ["*.gumroad.com"],
+              "staticParams": {}
             }
           ]
         }
@@ -609,9 +619,25 @@
     },
     {
       "provider": "hashnode",
-      "hosts": ["*.hashnode.dev"],
+      "hosts": ["*.hashnode.dev", "hashnode.com", "www.hashnode.com"],
       "hostParam": "publication",
       "targets": [
+        {
+          "target": "profile",
+          "matchAny": false,
+          "rules": [
+            {
+              "pathPattern": "/@([^/]+)/?",
+              "captureNames": ["username"],
+              "queryParameter": null,
+              "queryParameterName": null,
+              "queryParameterPattern": null,
+              "requiresHostParam": null,
+              "hostPatterns": ["hashnode.com", "www.hashnode.com"],
+              "staticParams": {}
+            }
+          ]
+        },
         {
           "target": "publication",
           "matchAny": false,
@@ -909,6 +935,16 @@
             {
               "pathPattern": "/posts/([^/]+)/?",
               "captureNames": ["post_id"],
+              "queryParameter": null,
+              "queryParameterName": null,
+              "queryParameterPattern": null,
+              "requiresHostParam": null,
+              "hostPatterns": [],
+              "staticParams": {}
+            },
+            {
+              "pathPattern": "/([^/]+)/posts/([^/]+)/?",
+              "captureNames": ["creator_slug", "post_id"],
               "queryParameter": null,
               "queryParameterName": null,
               "queryParameterPattern": null,
