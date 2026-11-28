@@ -1,0 +1,21 @@
+import pytest
+
+from application.metadata_service import process_metadata_request
+from tests.live_urls import LIVE_TARGET_URLS
+from tests.response_contract import assert_common_response
+
+LIVE_URL = LIVE_TARGET_URLS["pinterest"]["short_link"]
+
+
+@pytest.mark.live
+def test_pinterest_short_link_live_response_matches_contract():
+    response = process_metadata_request(
+        LIVE_URL, provider="pinterest", target="short_link"
+    )
+    provider_data = response["provider_data"]
+
+    assert_common_response(response, LIVE_URL)
+    assert response["provider"] == "pinterest"
+    assert response["target_type"] == "short_link"
+    assert provider_data["resolved_url"].startswith("https://www.pinterest.com/")
+    assert provider_data["title"]

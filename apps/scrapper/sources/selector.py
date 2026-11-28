@@ -9,6 +9,7 @@ from contracts.source import (
     MetadataSource,
     PageFetcher,
     ProviderDataExtractor,
+    ProviderTargetResolver,
 )
 from providers.base import ProviderTarget
 from providers.registry import GENERIC_PROVIDER, PROVIDERS
@@ -29,6 +30,7 @@ class SelectedMetadataSource:
     extract_metadata: MetadataExtractor
     extract_provider_data: ProviderDataExtractor
     resolve_target_type: Callable[[Any, ExtractedMetadata], str | None] | None
+    resolve_provider_target: ProviderTargetResolver | None
 
 
 def select_source(provider: object, target_type: object) -> SelectedMetadataSource:
@@ -85,4 +87,5 @@ def select_source(provider: object, target_type: object) -> SelectedMetadataSour
             else _no_provider_data
         ),
         resolve_target_type=(source.resolve_target_type if source else None),
+        resolve_provider_target=(source.resolve_provider_target if source else None),
     )

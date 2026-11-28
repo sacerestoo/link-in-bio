@@ -23,12 +23,22 @@
           ]
         },
         {
-          "target": "album",
+          "target": "song",
           "matchAny": false,
           "rules": [
             {
               "pathPattern": "/([a-z]{2}(?:-[a-z]{2})?)/album/([^/]+)/([^/]+)/?",
-              "captureNames": ["country", "name", "album_id"],
+              "captureNames": ["country", "album_name", "album_id"],
+              "queryParameter": "i",
+              "queryParameterName": "song_id",
+              "queryParameterPattern": "\\d+",
+              "requiresHostParam": null,
+              "hostPatterns": [],
+              "staticParams": {}
+            },
+            {
+              "pathPattern": "/([a-z]{2}(?:-[a-z]{2})?)/song/([^/]+)/([^/]+)/?",
+              "captureNames": ["country", "name", "song_id"],
               "queryParameter": null,
               "queryParameterName": null,
               "queryParameterPattern": null,
@@ -39,12 +49,12 @@
           ]
         },
         {
-          "target": "song",
+          "target": "album",
           "matchAny": false,
           "rules": [
             {
-              "pathPattern": "/([a-z]{2}(?:-[a-z]{2})?)/song/([^/]+)/([^/]+)/?",
-              "captureNames": ["country", "name", "song_id"],
+              "pathPattern": "/([a-z]{2}(?:-[a-z]{2})?)/album/([^/]+)/([^/]+)/?",
+              "captureNames": ["country", "name", "album_id"],
               "queryParameter": null,
               "queryParameterName": null,
               "queryParameterPattern": null,
