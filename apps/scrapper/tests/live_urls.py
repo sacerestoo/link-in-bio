@@ -15,6 +15,16 @@ LIVE_TARGET_URLS = {
     "app_store": {
         "app": "https://apps.apple.com/us/app/spotify-music-and-podcasts/id324684580",
     },
+    "apple_music": {
+        "artist": "https://music.apple.com/us/artist/taylor-swift/159260351",
+        "album": "https://music.apple.com/us/album/1989-taylors-version-deluxe/1713845538",
+        "song_from_album": "https://music.apple.com/us/album/midnights/1650841512?i=1650841513",
+        "playlist": "https://music.apple.com/us/playlist/top-100-usa/pl.606afcbb70264d2eb2b51d8dbcfa6a12",
+    },
+    "behance": {
+        "profile": "https://www.behance.net/nasa",
+        "project": "https://www.behance.net/gallery/22230983/Underwater-Photography",
+    },
     "google_play": {
         "app": "https://play.google.com/store/apps/details?id=com.spotify.music&hl=en&gl=US",
     },
@@ -45,6 +55,12 @@ LIVE_TARGET_URLS = {
     "discord": {
         "invite": "https://discord.gg/discord-developers",
     },
+    "ghost": {
+        "publication": "https://cawston.ghost.io/",
+        "post": "https://cawston.ghost.io/weeknote-47-landmarks/",
+        "custom_domain_publication": "https://ghost.org/resources/",
+        "custom_domain_post": "https://ghost.org/resources/how-to-setup-your-ghost-publication/",
+    },
     "instagram": {
         "profile": "https://www.instagram.com/stelliveofficial/",
         "post": "https://www.instagram.com/stelliveofficial/p/DgPNN61i4EO/",
@@ -72,6 +88,20 @@ LIVE_TARGET_URLS = {
         "album": "https://music.youtube.com/browse/MPREb_IInSY5QXXrW",
         "album_playlist": "https://music.youtube.com/playlist?list=OLAK5uy_kunInnOpcKECWIBQGB0Qj6ZjquxDvfckg",
         "playlist": "https://music.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI",
+    },
+    "medium": {
+        "author": "https://medium.com/@levelsio",
+        "publication": "https://medium.com/better-programming",
+        "article": "https://medium.com/@levelsio/how-technology-is-shaping-our-future-the-story-of-a-few-corporations-and-billions-of-self-employed-102ef5d70cf2",
+    },
+    "pinterest": {
+        "profile": "https://www.pinterest.com/pinterest/",
+        "board": "https://www.pinterest.com/pinterest/fashion/",
+        "pin": "https://www.pinterest.com/pin/99360735500167749/",
+        "short_link": "https://pin.it/764fu9hET",
+    },
+    "reddit": {
+        "post": "https://www.reddit.com/r/Rate_My_Nipples/comments/1g8s7n7/tell_me_what_you_think_of_them/",
     },
     "spotify": {
         "artist": "https://open.spotify.com/artist/5a2w2tgpLwv26BYJf2qYwu",

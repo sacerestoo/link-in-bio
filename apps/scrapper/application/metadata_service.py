@@ -138,22 +138,38 @@ def process_metadata_request(
             fetcher,
         )
 
+    response_provider = provider
+    response_target = target
+    if source.resolve_provider_target is not None:
+        resolved = source.resolve_provider_target(
+            page,
+            requested_url,
+            final_url,
+            fetch_mode,
+        )
+        if resolved is not None:
+            response_provider, response_target = resolved
+            source = select_source(response_provider, response_target)
+
     try:
-        metadata = source.extract_metadata(page, requested_url, final_url, provider)
+        metadata = source.extract_metadata(
+            page, requested_url, final_url, response_provider
+        )
         provider_data = source.extract_provider_data(page, metadata)
-        response_target = target
         if source.resolve_target_type is not None:
-            response_target = source.resolve_target_type(page, metadata) or target
+            response_target = (
+                source.resolve_target_type(page, metadata) or response_target
+            )
     except Exception:
         logger.exception(
             "Metadata extraction failed for %s; returning fallback metadata.",
-            provider,
+            response_provider,
         )
         return _build_fallback_response(
             requested_url,
             final_url,
-            provider,
-            target,
+            response_provider,
+            response_target,
             fetcher,
         )
 

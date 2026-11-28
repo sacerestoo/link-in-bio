@@ -8,6 +8,7 @@ PageFetcher = Callable[..., Any]
 MetadataExtractor = Callable[[Any, str, str, str], ExtractedMetadata]
 ProviderDataExtractor = Callable[[Any, ExtractedMetadata], dict[str, object]]
 TargetTypeResolver = Callable[[Any, ExtractedMetadata], str | None]
+ProviderTargetResolver = Callable[[Any, str, str, str], tuple[str, str] | None]
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,3 +22,4 @@ class MetadataSource:
     extract_metadata: MetadataExtractor | None = None
     extract_provider_data: ProviderDataExtractor | None = None
     resolve_target_type: TargetTypeResolver | None = None
+    resolve_provider_target: ProviderTargetResolver | None = None
