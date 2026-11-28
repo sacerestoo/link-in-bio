@@ -40,11 +40,27 @@ def _fetch_profile(
     mode: FetchMode,
     headers: Mapping[str, str] | None = None,
 ):
+    embed_url = _embed_url(url)
+    if embed_url == url:
+        return fetch_page(url, mode, headers=headers)
+
+    try:
+        embed_page = fetch_page(embed_url, mode, headers=headers)
+    except Exception:
+        return fetch_page(url, mode, headers=headers)
+
+    embed_status = getattr(embed_page, "status", 0)
+    if 200 <= embed_status < 300 and (
+        _profile_embed_context(embed_page) is not None
+        or _html_recent_posts(embed_page, url)
+    ):
+        return embed_page
+
     page = fetch_page(url, mode, headers=headers)
     final_path = urlsplit(str(getattr(page, "url", "") or url)).path
-    if "/accounts/login/" not in f"{final_path}/":
-        return page
-    return fetch_page(_embed_url(url), mode, headers=headers)
+    if "/accounts/login/" in f"{final_path}/":
+        return fetch_page(embed_url, mode, headers=headers)
+    return page
 
 
 def _profile_embed_context(page: object) -> dict[str, object] | None:
@@ -208,44 +224,45 @@ def _first_srcset_url(value: str | None) -> str:
     return value.split(",", 1)[0].strip().split(" ", 1)[0]
 
 
-def _recent_posts(page: object, metadata: ExtractedMetadata) -> list[dict[str, str]]:
+def _context_recent_posts(page: object) -> list[dict[str, str]]:
     context = _profile_embed_context(page)
-    if context is not None:
-        recent_posts = context.get("graphql_media")
-        if not isinstance(recent_posts, list):
-            return []
+    recent_posts = context.get("graphql_media") if context is not None else None
+    if not isinstance(recent_posts, list):
+        return []
 
-        posts: list[dict[str, str]] = []
-        for item in recent_posts:
-            if not isinstance(item, dict):
-                continue
-            media = item.get("shortcode_media")
-            if not isinstance(media, dict):
-                continue
-            shortcode = media.get("shortcode")
-            image_url = media.get("display_url")
-            if not isinstance(shortcode, str) or not isinstance(image_url, str):
-                continue
-            if re.fullmatch(r"[A-Za-z0-9_-]{1,32}", shortcode) is None:
-                continue
+    posts: list[dict[str, str]] = []
+    for item in recent_posts:
+        if not isinstance(item, dict):
+            continue
+        media = item.get("shortcode_media")
+        if not isinstance(media, dict):
+            continue
+        shortcode = media.get("shortcode")
+        image_url = media.get("display_url")
+        if not isinstance(shortcode, str) or not isinstance(image_url, str):
+            continue
+        if re.fullmatch(r"[A-Za-z0-9_-]{1,32}", shortcode) is None:
+            continue
 
-            media_path = "reel" if media.get("product_type") == "clips" else "p"
-            posts.append(
-                {
-                    "shortcode": shortcode,
-                    "permalink": f"https://www.instagram.com/{media_path}/{shortcode}/",
-                    "thumbnail_url": image_url,
-                }
-            )
-            if len(posts) == 4:
-                break
-        return posts
+        media_path = "reel" if media.get("product_type") == "clips" else "p"
+        posts.append(
+            {
+                "shortcode": shortcode,
+                "permalink": f"https://www.instagram.com/{media_path}/{shortcode}/",
+                "thumbnail_url": image_url,
+            }
+        )
+        if len(posts) == 4:
+            break
+    return posts
 
+
+def _html_recent_posts(page: object, base_url: str) -> list[dict[str, str]]:
     body = getattr(page, "body", b"") or b""
     html = (
         body.decode("utf-8", errors="replace") if isinstance(body, bytes) else str(body)
     )
-    parser = _RecentPostParser(metadata["final_url"] or metadata["requested_url"])
+    parser = _RecentPostParser(base_url)
     parser.feed(html)
 
     posts: list[dict[str, str]] = []
@@ -259,6 +276,24 @@ def _recent_posts(page: object, metadata: ExtractedMetadata) -> list[dict[str, s
         if len(posts) == 4:
             break
     return posts
+
+
+def _page_recent_posts(page: object, base_url: str) -> list[dict[str, str]]:
+    posts = _context_recent_posts(page)
+    seen_shortcodes = {post["shortcode"] for post in posts}
+    for post in _html_recent_posts(page, base_url):
+        if post["shortcode"] in seen_shortcodes:
+            continue
+        posts.append(post)
+        seen_shortcodes.add(post["shortcode"])
+        if len(posts) == 4:
+            break
+    return posts
+
+
+def _recent_posts(page: object, metadata: ExtractedMetadata) -> list[dict[str, str]]:
+    base_url = metadata["final_url"] or metadata["requested_url"]
+    return _page_recent_posts(page, base_url)
 
 
 def extract_profile_provider_data(
