@@ -3,8 +3,10 @@ import { sentryPrivacyOptions } from "@grabbin/shared/observability";
 import * as Sentry from "@sentry/cloudflare";
 import handler from "vinext/server/app-router-entry";
 
+type WorkerEnv = Env & { SENTRY_DSN?: string };
+
 const appWorker = {
-  async fetch(request: Request, env: Env, context: ExecutionContext) {
+  async fetch(request: Request, env: WorkerEnv, context: ExecutionContext) {
     const path = new URL(request.url).pathname;
     const response =
       path === `/${API_VERSION}` || path.startsWith(`/${API_VERSION}/`)
@@ -21,7 +23,7 @@ const appWorker = {
 };
 
 export default Sentry.withSentry(
-  (env: Env) => ({
+  (env: WorkerEnv) => ({
     dsn: env.SENTRY_DSN,
     tracesSampleRate: 0.1,
     ...sentryPrivacyOptions,
