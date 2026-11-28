@@ -25,6 +25,31 @@ LIVE_TARGET_URLS = {
         "profile": "https://www.behance.net/nasa",
         "project": "https://www.behance.net/gallery/22230983/Underwater-Photography",
     },
+    "dribbble": {
+        "profile": "https://dribbble.com/JulienRenvoye",
+        "shot": "https://dribbble.com/shots/25892141-7-Design-Resume-PDF-2025",
+    },
+    "linkedin": {
+        "profile": "https://www.linkedin.com/in/satyanadella/",
+        "company": "https://www.linkedin.com/company/microsoft/",
+    },
+    "gumroad": {
+        "creator": "https://www.gumroad.com/jingsketch",
+        "product": "https://jingsketch.gumroad.com/l/JingsketchLighting",
+    },
+    "patreon": {
+        "creator": "https://www.patreon.com/PatreonforCreators",
+        "post": "https://www.patreon.com/PatreonforCreators/posts/using-patreons-155060118",
+    },
+    "note": {
+        "creator": "https://note.com/info",
+        "post": "https://note.com/info/n/n42bd663f422a",
+    },
+    "hashnode": {
+        "profile": "https://hashnode.com/@roian6",
+        "publication": "https://istiaq.hashnode.dev/",
+        "post": "https://istiaq.hashnode.dev/write-hashnode-post-gets-read-shared",
+    },
     "google_play": {
         "app": "https://play.google.com/store/apps/details?id=com.spotify.music&hl=en&gl=US",
     },

@@ -1,0 +1,21 @@
+import pytest
+
+from application.metadata_service import process_metadata_request
+from tests.live_urls import LIVE_TARGET_URLS
+from tests.response_contract import assert_common_response
+
+LIVE_URL = LIVE_TARGET_URLS["note"]["creator"]
+
+
+@pytest.mark.live
+def test_note_creator_live_response_matches_contract():
+    response = process_metadata_request(LIVE_URL, provider="note", target="creator")
+    provider_data = response["provider_data"]
+
+    assert_common_response(response, LIVE_URL)
+    assert response["provider"] == "note"
+    assert response["target_type"] == "creator"
+    assert provider_data["username"] == "info"
+    assert provider_data["display_name"]
+    assert provider_data["bio"]
+    assert provider_data["profile_image_url"].startswith("https://")
