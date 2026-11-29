@@ -38,28 +38,33 @@
 
 ## 책임 배치
 
-| 영역                                                            | 소유할 책임                                                                                                                                   |
-| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/shared/src/schemas/bento-layout.ts`                   | 기존 wide 4열·compact 2열, 9개 타입, 프리셋, 미지 타입 기본값과 결정적 충돌 재배치를 한 규칙으로 유지                                         |
-| `packages/shared/src/schemas/bento-item.ts`                     | 타입별 데이터·스타일·응답·일괄 요청/응답 계약과 추론 타입. DB 의존성 없음                                                                     |
-| `packages/domain/src/page.ts`                                   | 페이지 응답과 페이지 전체 저장 요청을 정의. 저장 요청은 변경된 page 필드와 선택적 `bento` batch를 함께 받음                                   |
-| `packages/db/src/schema/bento-items.ts`                         | Bento 아이템 테이블과 관계. `type`은 text, `data`·`style`·`layouts`는 JSONB                                                                   |
-| `packages/db/src/schema/bento-media-assets.ts`                  | 업로드 예약 ID, object key, `pending → attached → pending_delete` 상태, URL 만료와 7일 보관 시각. 같은 예약 ID의 재요청은 같은 자산 행을 사용 |
-| `apps/server/src/http/pages.ts`                                 | 인증·입력 검증·에러 변환과 page repository 호출, Bento 저장 조율 담당                                                                         |
-| `packages/db/src/repositories/page.ts`                          | 페이지 조회·수정 SQL과 page 및 Bento 저장 트랜잭션을 처리                                                                                     |
-| `packages/domain/src/bento.ts`                                  | DB에 의존하지 않는 net-diff 적용, 중복 검사, 최종 스냅샷과 저장 정책                                                                          |
-| `packages/db/src/repositories/bento.ts`                         | 페이지 스코프 벌크 변경 SQL. 정책을 적용하고 전달받은 DB/트랜잭션 안에서 동작                                                                 |
-| `packages/db/src/repositories/bento-media.ts`                   | 미디어 예약·첨부·삭제 상태의 DB 연산. R2 직접 삭제는 하지 않                                                                                  |
-| `apps/server/src/bento-media.ts`                                | R2 `HEAD`로 업로드 확인과 파일 타입·크기 검증                                                                                                 |
-| `apps/server/src/bento-link-preview.ts`                         | HTTPS 링크의 제한된 HTML 조회와 표준 메타데이터 반환. DB 쓰기 없음                                                                            |
-| `apps/web/features/page/api.ts`, `queries.ts`                   | handle 페이지 스냅샷 조회와 페이지 전체 저장 API                                                                                              |
-| `apps/web/features/page/hooks/use-page-autosave.ts`             | page 필드와 Bento 변경을 모으는 단일 1.5초 debounce와 저장 요청 소유자                                                                        |
-| `apps/web/features/bento/api.ts`                                | 미디어 업로드·링크 preview 호출. Bento batch 저장은 page 저장 API가 담당                                                                      |
-| `apps/web/features/bento/commands.ts`, `reducer.ts`, `batch.ts` | 순수 명령, 드래프트 변경, 저장 기준선과 현재 상태의 net diff 계산                                                                             |
-| `apps/web/features/bento/hooks/`                                | Bento 편집과 비동기 업로드 상태. 페이지 전체 저장 큐는 소유하지 않                                                                            |
-| `apps/web/features/page/ui/indicator.tsx`                       | 페이지 저장 라우트에서 전달받은 문구 하나만 표시. page 필드와 Bento를 구분하지 않으며 문구·저장 상태를 내부에서 정하지 않음                   |
+| 영역                                                                | 소유할 책임                                                                                                                                   |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/shared/src/schemas/bento-layout.ts`                       | 기존 wide 4열·compact 2열, 9개 타입, 프리셋, 미지 타입 기본값과 결정적 충돌 재배치를 한 규칙으로 유지                                         |
+| `packages/shared/src/schemas/bento-item.ts`                         | 타입별 데이터·스타일·응답·일괄 요청/응답 계약과 추론 타입. DB 의존성 없음                                                                     |
+| `packages/shared/src/lib/link-provider-identity.ts`                 | provider ID, 호스트, URL 대상 판별. 서버와 웹이 같은 resolver를 사용하고 알 수 없는 호스트는 `generic-web`로 분류                             |
+| `packages/shared/src/lib/link-provider-presentation.ts`             | provider별 라벨·기본 파비콘·카드/액션 스타일. 화면에서만 읽는 정적 설정이며 API·Bento 저장 계약에 포함하지 않음                               |
+| `packages/shared/src/schemas/bento-link-preview.ts`                 | 링크 preview 요청과 추출 metadata 응답 계약. provider presentation 필드 없음                                                                  |
+| `packages/domain/src/page.ts`                                       | 페이지 응답과 페이지 전체 저장 요청을 정의. 저장 요청은 변경된 page 필드와 선택적 `bento` batch를 함께 받음                                   |
+| `packages/db/src/schema/bento-items.ts`                             | Bento 아이템 테이블과 관계. `type`은 text, `data`·`style`·`layouts`는 JSONB                                                                   |
+| `packages/db/src/schema/bento-media-assets.ts`                      | 업로드 예약 ID, object key, `pending → attached → pending_delete` 상태, URL 만료와 7일 보관 시각. 같은 예약 ID의 재요청은 같은 자산 행을 사용 |
+| `apps/server/src/http/pages.ts`                                     | 인증·입력 검증·에러 변환과 page repository 호출, Bento 저장 조율 담당                                                                         |
+| `packages/db/src/repositories/page.ts`                              | 페이지 조회·수정 SQL과 page 및 Bento 저장 트랜잭션을 처리                                                                                     |
+| `packages/domain/src/bento.ts`                                      | DB에 의존하지 않는 net-diff 적용, 중복 검사, 최종 스냅샷과 저장 정책                                                                          |
+| `packages/db/src/repositories/bento.ts`                             | 페이지 스코프 벌크 변경 SQL. 정책을 적용하고 전달받은 DB/트랜잭션 안에서 동작                                                                 |
+| `packages/db/src/repositories/bento-media.ts`                       | 미디어 예약·첨부·삭제 상태의 DB 연산. R2 직접 삭제는 하지 않                                                                                  |
+| `apps/server/src/bento-media.ts`                                    | R2 `HEAD`로 업로드 확인과 파일 타입·크기 검증                                                                                                 |
+| `apps/server/src/bento-link-preview.ts`                             | 제공자 추출과 일반 HTML fallback을 조율하고 표준 metadata를 반환. DB 쓰기 없음                                                                |
+| `apps/server/src/bento-link-provider-registry.ts`                   | 문자열 provider ID를 선택적 추출 함수에 연결. 등록되지 않은 provider도 일반 HTML 경로로 처리                                                  |
+| `apps/server/src/bento-link-provider-<provider>.ts`                 | 공식/비공식 API 또는 provider별 HTML 규칙을 통한 추출. 외부 I/O만 담당하고 DB·UI presentation은 모름                                          |
+| `apps/web/src/features/page/api.ts`, `queries.ts`                   | handle 페이지 스냅샷 조회와 페이지 전체 저장 API                                                                                              |
+| `apps/web/src/features/page/hooks/use-page-autosave.ts`             | page 필드와 Bento 변경을 모으는 단일 1.5초 debounce와 저장 요청 소유자                                                                        |
+| `apps/web/src/features/bento/api.ts`                                | 미디어 업로드·링크 preview 호출. Bento batch 저장은 page 저장 API가 담당                                                                      |
+| `apps/web/src/features/bento/commands.ts`, `reducer.ts`, `batch.ts` | 순수 명령, 드래프트 변경, 저장 기준선과 현재 상태의 net diff 계산                                                                             |
+| `apps/web/src/features/bento/hooks/`                                | Bento 편집과 비동기 업로드 상태. 페이지 전체 저장 큐는 소유하지 않                                                                            |
+| `apps/web/src/features/page/ui/indicator.tsx`                       | 페이지 저장 라우트에서 전달받은 문구 하나만 표시. page 필드와 Bento를 구분하지 않으며 문구·저장 상태를 내부에서 정하지 않음                   |
 
-`apps/web/app/[handle]/page.tsx`가 page snapshot query를 한 번 호출하고
+`apps/web/src/routes/$handle.tsx`가 page snapshot query를 한 번 호출하고
 `profile`과 `bento` UI에 필요한 props를 나눠 전달한다. `profile` feature의 `/me`
 조회는 프로필 설정 화면만 사용한다. 웹 feature끼리는 서로 import하지 않는다. 새
 공용 패키지는 만들지 않는다. 작은 모듈을 조합하는 방식은 참고하되,
@@ -161,8 +166,10 @@ repository 함수를 직접 조합하고, 외부 연동 helper는 `apps/server/s
   upsert하면 그 행을 절대 갱신하지 않고 요청을 거부한다. delete는 반드시
   `id + page_id` 조건으로 수행하며 이미 없는 항목은 성공한 삭제처럼 취급한다.
   소유권 선조회와 무조건적 전역 upsert를 함께 쓰지 않는다.
-- 현재 이슈에서는 entitlement 잠금과 provider별 link enrichment를 추가하지
-  않는다. 각각 P5와 P7의 책임이다.
+- 현재 이슈에서는 entitlement 잠금을 추가하지 않는다. 이는 P5의 책임이다.
+- 링크 preview에는 provider별 추출기를 포함한다. 기존 provider 카탈로그 전체에
+  API 연동을 한꺼번에 구현하지는 않는다. 미등록·미지원 provider는 일반 HTML
+  fallback을 사용하고, provider 추출기는 우선순위에 따라 추가한다.
 
 ## 편집기 상태와 자동 저장
 
@@ -295,10 +302,104 @@ R2 파일과 예약 기록을 함께 정리한다. 이 기간이 지나도록 �
   삭제한다.
 
 **링크:** 붙여넣기 즉시 HTTPS URL을 드래프트에 반영하고 별도 preview 요청으로
-일반 HTML의 제목·설명·이미지·파비콘을 가져온다. 서버는 제한된 바이트/시간, HTTPS
-redirect 재검증, HTML 메타데이터 추출을 담당하고 DB에는 쓰지 않는다. 응답은 요청
-당시 URL과 현재 드래프트 URL이 같은 경우에만 reducer 명령으로 반영한다.
-metadata는 다음 batch 저장에 포함된다. provider별 보강은 제외한다.
+metadata를 가져온다. URL identity는 shared의 provider ID·호스트 resolver를
+사용하고, provider별 화면 presentation도 shared의 별도 정적 설정에서 읽는다.
+서버는 identity와 추출 metadata만 사용하며 presentation 설정을 응답하거나
+저장하지 않는다.
+
+`apps/server/src/bento-link-preview.ts`는 provider registry에 추출 함수가 있으면
+먼저 호출한다. 추출 결과가 비었거나 실패하면 일반 HTML 추출로 fallback한다. 일부
+필드만 얻었으면 provider 결과를 우선하고 비어 있는 필드만 HTML 결과로 보완한다.
+모르는 host와 전용 추출기가 없는 provider는 곧바로 일반 HTML 경로를 사용한다.
+일반 경로는 제목·설명·이미지·사이트 favicon을 읽는다. 모든 외부 조회에 기존
+계획의 HTTPS, redirect 재검증, 제한된 바이트/시간 조건을 적용한다.
+
+preview 요청/응답은 DB를 쓰지 않는다. route는 `{ url }`만 받아 preview
+metadata를 반환하고 item ID나 metadata 저장 요청은 받지 않는다. 웹 reducer는
+요청 URL과 현재 드래프트 URL이 같을 때만 metadata를 반영하며, 다음 page batch
+저장에 포함한다. 화면은 드래프트 URL에서 provider ID를 다시 얻어 shared
+presentation을 적용한다. 응답에 둘 수 있는 favicon은 원본 사이트에서 추출한
+값이며, 사전 지정 provider 아이콘은 presentation 설정에서만 선택한다.
+
+### 링크 provider 경계
+
+- `link-provider-identity.ts`는 provider ID, 호스트 별칭과 필요한 URL 대상
+  판별만 둔다. exact host 또는 점 경계가 있는 subdomain만 매칭하고, 가장
+  구체적인 host가 우선한다. Google처럼 여러 제품 호스트를 가진 회사는 umbrella
+  provider 하나로 묶지 말고 Maps, YouTube 같은 실제 링크 대상으로 나눈다.
+  provider 구분은 fetch 허용 여부를 검증하지 않으므로 서버 URL·redirect 검증은
+  별도 단계로 유지한다.
+- `link-provider-presentation.ts`는 provider ID를 키로 화면 라벨, 사전 지정
+  favicon, 카드 배경, action 버튼 색·문구·variant를 제공한다. React나 server
+  binding 없이 직렬화 가능한 정적 값만 둔다. 기존 시각 값의 출처는
+  `grabbin_old/packages/page-link/src/provider-data.ts`로 한정하고 추출 로직은
+  가져오지 않는다. server는 이 모듈을 import하지 않는다.
+- `bento-link-preview.ts`의 응답과 `bento-item.ts`의 저장 metadata는 추출된
+  사실만 허용한다. 제목·설명·이미지·사이트 favicon과 제한된 provider별 사실
+  데이터를 담되, `presentation`, theme 색, action 라벨과 사전 지정 provider
+  favicon은 허용하지 않는다. 원본 provider API payload는 그대로 반환하지 않는다.
+- provider ID는 열린 문자열 키로 처리하고 registry는 일부 provider만 등록한다.
+  새 provider 추가는 identity 정의, 선택적 presentation 정의, 선택적 서버
+  extractor 등록과 해당 테스트로 끝난다. 새로운 workspace package는 만들지
+  않는다.
+
+### 링크 preview 구현 순서
+
+22a. **Metadata·provider 계약** — `bento-link-preview.ts`의 request/response
+schema, `link-provider-identity.ts`와 `link-provider-presentation.ts`를
+정의한다. shared의 `package.json` export map도 갱신한다. provider identity에는
+Naver, Google 제품 링크, Instagram, X/Twitter, Spotify 등 현재 화면에서 지원할
+host를 등록하고, 스타일 값은 참고 레포의 기존 provider catalog에서 가져온다.
+완료 기준: 동일 resolver가 provider ID와 target을 결정하고 unknown host는
+`generic-web`로 떨어지며, presentation을 preview나 Bento 저장 metadata schema가
+허용하지 않는다.
+
+22b. **일반 HTML 추출기** — `apps/server/src/bento-link-preview.ts`에 제한된
+HTTPS fetch, redirect 재검증, HTML head 메타데이터와 사이트 favicon 추출을 둔다.
+외부 fetch는 주입 가능하게 해 fixture 응답으로 검증한다. 완료 기준: provider
+미등록, HTML metadata 부재, 잘못된 HTML, 크기/시간 초과와 차단 redirect를
+결정적으로 처리한다.
+
+22c. **Provider 추출기 경계** — `bento-link-provider-registry.ts`와 공통
+extractor 입출력 타입을 정의한다. extractor는 metadata의 부분 결과를 반환하고,
+provider ID, URL target, `readServerEnv()`에서 온 필요한 설정, 안전한 fetch만
+받는다. 완료 기준: 등록되지 않은 provider, 성공, 부분 결과, 빈 결과, 예외가
+orchestrator에서 구분된다.
+
+22d. **대표 provider 연결** — 우선 Instagram(서버 전용 `INSTAGRAM_SESSION_ID`를
+쓰는 비공식 API), Spotify(참고 레포의 `spotify-url-info` 방식, Worker 호환성과
+의존성 조건 확인 후 추가), YouTube(공식 Data API와 `YOUTUBE_API_KEY`)처럼 방식이
+다른 provider를 별도 파일로 연결한다. X, Naver, Google 등 나머지 provider는
+identity/presentation은 등록할 수 있고, 전용 extractor가 없으면 일반 HTML을
+사용한다. 비밀 설정이 추가되면 `apps/server/src/env.ts`,
+`apps/server/.env.example`, `ServerBindings`와 production secret 검증 경로를
+함께 갱신한다. 완료 기준: provider 값이 HTML fallback보다 우선하고, fallback은
+누락 필드만 채우며 credential은 로그·응답에 나타나지 않는다.
+
+22e. **HTTP 경로 연결** — `POST /v1/pages/:handle/link-preview`를
+`apps/server/src/http/pages.ts`에 추가하고 `{ url }`를 검증한 뒤 page 소유권을
+확인하고 orchestrator를 부른다. route는 HTTP 상태와 계약만 담당하며
+`bento-link-preview.ts`는 DB에 쓰지 않는다. 완료 기준: 잘못된 URL/비소유 page가
+fetch에 도달하지 않고 성공 응답에 presentation이 없으며, 새 metadata 저장 전용
+DB 경로가 생기지 않는다.
+
+22f. **웹 드래프트·화면 연결** — `apps/web/src/features/bento/api.ts`에서
+preview를 호출하고 reducer 명령에 결과를 적용한다. reducer는 요청 URL과 현재
+URL이 같은 경우에만 metadata를 바꾼다. Bento link UI는 shared identity
+resolver와 presentation map으로 아이콘·색·action을 렌더링하며, metadata만 기존
+page autosave batch에 넣는다. 완료 기준: 늦게 도착한 이전 URL 응답은 무시되고,
+스타일 값은 API payload와 저장 batch에서 빠진다.
+
+각 단위는 네트워크 fixture 기반 테스트를 먼저 작성한다. 테스트 파일은
+`packages/shared/src/__tests__/link-provider.test.ts`,
+`packages/shared/src/__tests__/bento-link-preview.test.ts`,
+`apps/server/src/__tests__/bento-link-preview.test.ts`, 기존
+`apps/server/src/__tests__/app.test.ts`의 route 검증, 새
+`apps/web/src/features/bento/__tests__/reducer.test.ts`로 둔다. 최소 검증은
+resolver host 경계와 unknown host, preview contract의 presentation 제외,
+provider 성공/빈 결과/예외 시 fallback, partial merge 우선순위, outbound 제한,
+stale URL 응답 무시, metadata만 batch에 포함되는지다. 실제 외부 provider 호출과
+session ID를 테스트에 요구하지 않는다.
 
 ## 작은 모듈을 만드는 순서
 
@@ -383,16 +484,21 @@ transaction** 안에서 처리되는지, Bento 저장이 실패하면 전체 저
 21. **주간 미디어 정리** — `apps/cron`이 삭제 대기 파일과 만료된 미사용 예약을
     정리한다. 완료 기준: R2 삭제 실패는 다음 주 실행에서 이어서 처리되고, Bento
     저장 요청은 R2 파일을 지우지 않는다.
-22. **링크 미리보기** — `apps/server/src/bento-link-preview.ts`가 HTTPS
-    페이지에서 제목, 설명, 이미지 등을 읽는다. 완료 기준: DB를 바꾸지 않고,
-    화면의 URL이 요청 URL과 같을 때만 결과를 반영한다.
+22. **링크 미리보기** — 22a–22f 순서로 shared identity/presentation과 metadata
+    계약, 일반 HTML parser, 확장 가능한 provider registry, 대표 extractor, HTTP
+    route, web reducer/UI를 연결한다. 완료 기준: 전용 provider 추출 실패 시
+    제한된 HTML fallback을 사용하고, 알 수 없는 provider도 미리보기가 가능하며,
+    DB/API 응답에는 preset 스타일이 없고, URL이 요청 URL과 같을 때만 reducer가
+    metadata를 반영한다.
 23. **화면 조립** — page 조회, Bento 화면 변경, 자동 저장, 실패 문구를 UI에
     연결한다. 완료 기준: Bento 편집이 page autosave 흐름에 포함된다.
     새로고침하면 저장된 값이 보이고, 저장 실패 때 편집 중인 값과 실패 문구가
     남는다.
 24. **전체 흐름 확인** — 좁은 범위의 서버 테스트로 page+Bento 동시 저장, 한쪽
     실패 시 전체 취소, 다른 page ID 거부, 미디어 상태 변경과 cron 정리를
-    확인한다. UI는 수동으로 저장 전 생성 후 삭제와 새로고침 시 미저장 변경
+    확인한다. 링크 preview는 provider 추출 성공/실패 fallback, stale URL 결과
+    무시와 응답·저장 batch에 presentation이 없는지 확인한다. UI는 수동으로
+    provider별 화면 스타일 적용, 저장 전 생성 후 삭제와 새로고침 시 미저장 변경
     폐기를 확인한다.
 
 이 문서는 설계 결과만 담는다. 여기서는 코드 작성이나 테스트 실행을 하지 않는다.
