@@ -4,9 +4,8 @@ Link-in-bio service, rebuilt as a [Vite+](https://viteplus.dev) (`vp`) monorepo
 for Cloudflare Workers. The previous implementation lives on the `v1` branch
 (reference for UI copy, layout and visual design only; see `AGENTS.md`).
 
-- `apps/web`: [vinext](https://github.com/cloudflare/vinext) (Next.js App Router
-  on Vite) with a Hono API under `/v1/*` (via one catch-all route handler),
-  served by one Worker.
+- `apps/web`: [TanStack Start](https://tanstack.com/start) on Cloudflare
+  Workers, forwarding `/v1/*` to the Hono API Worker through a service binding.
 - `apps/cron`: a Worker with a `scheduled` handler for weekly media cleanup,
   Sundays at 07:00 UTC (16:00 KST).
 - `packages/db` (Drizzle), `packages/subscription` (Creem and subscription
@@ -30,8 +29,8 @@ for Cloudflare Workers. The previous implementation lives on the `v1` branch
 
 ## Scripts
 
-- `bun run dev` starts the web app (vinext + Hono) on <http://localhost:3000>;
-  `bun run dev:cron` starts the cron Worker.
+- `bun run dev` starts the web app (TanStack Start) and Hono API Workers
+  locally; `bun run dev:cron` starts the cron Worker.
 - `bun run check` generates Worker types, runs `vp check` (format, lint, type
   check) and `check:architecture` (layout rules and dependency-cruiser).
 - `bun run check:fix` applies safe lint fixes and formats the code. Run

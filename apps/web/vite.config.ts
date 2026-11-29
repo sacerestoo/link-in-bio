@@ -1,21 +1,22 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import react from "@vitejs/plugin-react";
 import { realpathSync } from "node:fs";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import vinext from "vinext";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import { loadLocalEnv } from "./env.config";
 import { sentryBuildPlugins } from "./sentry.config";
 
-export default defineConfig(({ mode, command }) => {
-  if (command === "serve" && mode !== "test") loadLocalEnv();
+export default defineConfig(({ command, mode }) => {
+  if (mode !== "test") loadLocalEnv();
 
   return {
     server: { host: "localhost", port: 3000, strictPort: true },
     build: { sourcemap: command === "build" },
+    envPrefix: "VITE_",
     resolve: {
-      alias: [{ find: /^@\//u, replacement: `${import.meta.dirname}/` }],
+      alias: [{ find: /^@\//u, replacement: `${import.meta.dirname}/src/` }],
     },
     environments: {
       rsc: { optimizeDeps: { exclude: ["@tanstack/react-query"] } },
@@ -23,33 +24,33 @@ export default defineConfig(({ mode, command }) => {
       client: { optimizeDeps: { exclude: ["@tanstack/react-query"] } },
     },
     test: {
+      environment: "happy-dom",
       include: ["**/*.test.ts"],
-      exclude: ["node_modules/**", "dist/**", ".vinext/**", ".wrangler/**"],
+      exclude: ["node_modules/**", "dist/**", ".wrangler/**"],
       alias: {
-        // Tests import server modules directly, as the react-server condition
-        // does at runtime. vinext rejects the same import from client bundles.
-        "server-only": join(
-          realpathSync(
-            fileURLToPath(new URL("node_modules/server-only", import.meta.url)),
+        // Unit tests run in Node; the Workers runtime is only needed by dev,
+        // build and preview.
+        "server-only": realpathSync(
+          fileURLToPath(
+            new URL("node_modules/server-only/empty.js", import.meta.url),
           ),
-          "empty.js",
         ),
         "cloudflare:workers": fileURLToPath(
           new URL("test-env.ts", import.meta.url),
         ),
       },
     },
-    // Unit tests run in Node; the Workers runtime is only needed by dev,
-    // build and preview.
     plugins:
       mode === "test"
         ? []
         : lazyPlugins(() => [
             tailwindcss(),
-            vinext(),
             cloudflare({
-              viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
+              viteEnvironment: { name: "ssr" },
+              config: { main: "./src/server.ts" },
             }),
+            tanstackStart({ srcDirectory: "src" }),
+            react(),
             ...sentryBuildPlugins(command),
           ]),
   };

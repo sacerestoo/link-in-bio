@@ -9,10 +9,8 @@ import { createFixture, removeFixtures, type Fixture } from "../fixture.ts";
 const repositoryRoot = fileURLToPath(new URL("../../../", import.meta.url));
 
 const sourceRoots = [
-  "apps/web/app",
+  "apps/web/src",
   "apps/server/src",
-  "apps/web/features",
-  "apps/web/lib",
   "apps/cron/src",
   "packages/db/src",
   "packages/domain/src",
@@ -27,7 +25,7 @@ const tsconfig = JSON.stringify({
   compilerOptions: {
     baseUrl: ".",
     paths: {
-      "@/*": ["./apps/web/*"],
+      "@/*": ["./apps/web/src/*"],
       "@grabbin/db": ["./packages/db/src/client.ts"],
       "@grabbin/domain/*": ["./packages/domain/src/*"],
       "@grabbin/subscription/*": ["./packages/subscription/src/*"],
@@ -96,9 +94,9 @@ describe("dependency-cruiser database boundary", (): void => {
     const fixture = createFixture("depcruise-db-");
     writeAll(fixture, {
       "packages/db/src/client.ts": "export const schema = {};\n",
-      "apps/web/app/page.tsx":
+      "apps/web/src/routes/index.tsx":
         'import { schema } from "@grabbin/db";\nexport const page = schema;\n',
-      "apps/web/lib/api-client.ts":
+      "apps/web/src/lib/api-client.ts":
         'import type { AppType } from "@grabbin/server";\nexport type Client = AppType;\n',
       "apps/server/src/app.ts": "export type AppType = unknown;\n",
       "apps/server/src/http/auth.ts":
@@ -138,17 +136,17 @@ describe("dependency-cruiser layering", (): void => {
   it("rejects imports that cross package and app layers", (): void => {
     const fixture = createFixture("depcruise-layers-");
     writeAll(fixture, {
-      "apps/web/app/layout.tsx": "export const layout = true;\n",
-      "apps/web/lib/env.ts": "export const env = true;\n",
+      "apps/web/src/routes/__root.tsx": "export const layout = true;\n",
+      "apps/web/src/lib/env.ts": "export const env = true;\n",
       "packages/shared/src/types/leak.ts":
         'import { cn } from "@grabbin/ui/lib/utils";\nexport const leak = cn;\n',
       "packages/ui/src/lib/utils.ts":
-        'import { layout } from "@/app/layout";\nexport const cn = layout;\n',
+        'import { layout } from "@/routes/__root";\nexport const cn = layout;\n',
       "packages/db/src/client.ts":
         'import { cn } from "@grabbin/ui/lib/utils";\nexport const schema = cn;\n',
       "apps/cron/src/index.ts":
         'import { env } from "../../web/lib/env";\nexport const job = env;\n',
-      "apps/web/features/auth/ui/form.tsx":
+      "apps/web/src/features/auth/ui/form.tsx":
         'import { schema } from "@grabbin/db";\nexport const form = schema;\n',
     });
 
@@ -159,10 +157,45 @@ describe("dependency-cruiser layering", (): void => {
         "shared-not-to-app-code",
         "database-not-to-web-code",
         "database-modules-only-from-configured-boundary",
-        "app-only-from-app",
+        "route-only-from-routes",
         "feature-ui-not-to-data-modules",
       ]),
     );
+  });
+
+  it("allows route imports from test files", (): void => {
+    const fixture = createFixture("depcruise-app-tests-allowed-");
+    writeAll(fixture, {
+      "apps/web/src/routes/__root.tsx": "export const layout = true;\n",
+      "apps/web/tests/lib/layout.test.ts":
+        'import { layout } from "@/routes/__root";\nexport const route = layout;\n',
+    });
+
+    expect(cruiseViolations(fixture)).toEqual(new Set());
+  });
+
+  it("rejects route imports from runtime files", (): void => {
+    const fixture = createFixture("depcruise-app-runtime-rejected-");
+    writeAll(fixture, {
+      "apps/web/src/routes/__root.tsx": "export const layout = true;\n",
+      "apps/web/src/lib/routes.ts":
+        'import { layout } from "@/routes/__root";\nexport const route = layout;\n',
+    });
+
+    expect(cruiseViolations(fixture)).toEqual(
+      new Set(["route-only-from-routes"]),
+    );
+  });
+
+  it("allows the generated route tree to import route modules", (): void => {
+    const fixture = createFixture("depcruise-start-app-boundary-");
+    writeAll(fixture, {
+      "apps/web/src/routes/__root.tsx": "export const layout = true;\n",
+      "apps/web/src/routeTree.gen.ts":
+        'import { layout } from "@/routes/__root";\nexport const route = layout;\n',
+    });
+
+    expect(cruiseViolations(fixture)).toEqual(new Set());
   });
 });
 
@@ -170,11 +203,12 @@ describe("dependency-cruiser feature rules", (): void => {
   it("rejects dependencies between feature domains", (): void => {
     const fixture = createFixture("depcruise-features-");
     writeAll(fixture, {
-      "apps/web/app/layout.tsx":
+      "apps/web/src/routes/__root.tsx":
         'import { auth } from "@/features/auth/root";\nexport const layout = auth;\n',
-      "apps/web/features/auth/root.ts":
+      "apps/web/src/features/auth/root.ts":
         'import { request } from "@/features/requests/root";\nexport const auth = request;\n',
-      "apps/web/features/requests/root.ts": "export const request = true;\n",
+      "apps/web/src/features/requests/root.ts":
+        "export const request = true;\n",
     });
 
     expect(cruiseViolations(fixture)).toContain("features-not-to-features");
@@ -185,8 +219,8 @@ describe("dependency-cruiser orphan rule", (): void => {
   it("rejects feature modules that no app module imports", (): void => {
     const fixture = createFixture("depcruise-orphans-");
     writeAll(fixture, {
-      "apps/web/app/layout.tsx": "export const layout = true;\n",
-      "apps/web/features/feedback/ui/orphan.tsx": "export {};\n",
+      "apps/web/src/routes/__root.tsx": "export const layout = true;\n",
+      "apps/web/src/features/feedback/ui/orphan.tsx": "export {};\n",
     });
 
     expect(cruiseViolations(fixture)).toContain("no-orphans-in-web-code");

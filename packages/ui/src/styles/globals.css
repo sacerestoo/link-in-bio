@@ -12,8 +12,7 @@
 
 /* Tailwind scans the shared components and every app that consumes them. */
 @source "../components";
-@source "../../../../apps/web/app";
-@source "../../../../apps/web/features";
+@source "../../../../apps/web/src";
 
 @custom-variant dark (&:is(.dark *));
 

@@ -227,8 +227,8 @@ const noPageSetQueryData = defineRule({
   create(context) {
     const filename = context.filename.replaceAll("\\", "/");
     if (
-      !filename.includes("/apps/web/app/") &&
-      !filename.startsWith("apps/web/app/")
+      !filename.includes("/apps/web/src/routes/") &&
+      !filename.startsWith("apps/web/src/routes/")
     ) {
       return {};
     }

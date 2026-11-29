@@ -11,16 +11,15 @@ const enabledLintProfiles = {
   react: true,
   vitePlus: true,
   tanstackQuery: true,
-  nextApp: true,
+  webApp: true,
 } as const satisfies LintProfileSelection;
 
 const generatedPatterns = [
   "**/node_modules/**",
   "**/dist/**",
   "**/.wrangler/**",
-  "**/.vinext/**",
-  "**/.next/**",
   "**/.cloudflare/**",
+  "**/routeTree.gen.ts",
   "**/worker-configuration.d.ts",
   "packages/db/src/migrations/**",
 ];

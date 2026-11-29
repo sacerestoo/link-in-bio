@@ -1,6 +1,6 @@
 import type { Variable } from "vite-plus/lint/plugins";
 import { dirname, posix, resolve, sep } from "node:path";
-import type { RuleContext } from "../next-app/directives-shared.ts";
+import type { RuleContext } from "../rule-context.ts";
 import {
   getChild,
   getName,
@@ -9,7 +9,7 @@ import {
   type AstNode,
 } from "../naming/ast-utils.ts";
 
-export const contractHelpersModule = "@/shared/lib/contract";
+export const contractHelpersModule = "@/lib/contract";
 const contractModulePath = /^features\/[a-z0-9-]+\/contracts(?:\.ts)?$/u;
 const absoluteContractModulePath =
   /\/features\/[a-z0-9-]+\/contracts(?:\.ts)?$/u;
@@ -45,7 +45,7 @@ export const bodyReaders = new Set([
   "json",
   "text",
 ]);
-export const responseClasses = new Set(["NextResponse", "Response"]);
+export const responseClasses = new Set(["Response"]);
 export const tableSchemaFactories = new Set([
   "createInsertSchema",
   "createSelectSchema",

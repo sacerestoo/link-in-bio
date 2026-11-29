@@ -1,7 +1,6 @@
 import type { ReactElement } from "react";
 import { Button } from "@grabbin/ui/components/button";
 import CircleFadingArrowUp from "lucide-react/icons/circle-fading-arrow-up";
-import Image from "next/image";
 
 type ImagePickerButtonProps = Readonly<{
   image: string | undefined;
@@ -26,13 +25,11 @@ export default function ImagePickerButton({
       onClick={onClick}
     >
       {image !== undefined && image !== "" ? (
-        <Image
+        <img
           src={image}
           alt=""
           width={96}
           height={96}
-          // Picked images are local object or data URLs.
-          unoptimized
           className="size-full rounded-full object-cover profile-image-outline"
         />
       ) : (

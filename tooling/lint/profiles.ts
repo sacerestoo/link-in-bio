@@ -1,8 +1,5 @@
 import type { OxlintConfig } from "vite-plus/lint";
-import {
-  architectureDirectories,
-  webSourceGlobs,
-} from "../architecture/paths.ts";
+import { webSourceGlobs } from "../architecture/paths.ts";
 import {
   commonJsPlugins,
   commonLintCategories,
@@ -11,22 +8,16 @@ import {
   commonRuleOverrides,
   commonRules,
 } from "./common";
-import {
-  nextAppJsPlugins,
-  nextAppOverrides,
-  nextAppRules,
-  nextAppWebPlugins,
-  nextAppWebRules,
-} from "./next-app";
 import { reactJsPlugins, reactLint } from "./react";
 import { tanstackQueryJsPlugins, tanstackQueryRules } from "./tanstack-query";
 import { vitePlusJsPlugins, vitePlusRules } from "./vite-plus";
+import { webAppJsPlugins, webAppOverrides, webAppRules } from "./web-app";
 
 export type LintProfileSelection = Readonly<{
   react: boolean;
   vitePlus: boolean;
   tanstackQuery: boolean;
-  nextApp: boolean;
+  webApp: boolean;
 }>;
 
 function reactOverrides(selection: LintProfileSelection) {
@@ -34,14 +25,8 @@ function reactOverrides(selection: LintProfileSelection) {
   return [
     {
       files: webSourceGlobs,
-      plugins: [
-        ...reactLint.plugins,
-        ...(selection.nextApp ? nextAppWebPlugins : []),
-      ],
-      rules: {
-        ...reactLint.rules,
-        ...(selection.nextApp ? nextAppWebRules : {}),
-      },
+      plugins: [...reactLint.plugins],
+      rules: reactLint.rules,
     },
   ] satisfies NonNullable<OxlintConfig["overrides"]>;
 }
@@ -54,25 +39,19 @@ export function createLintConfig(selection: LintProfileSelection) {
       ...(selection.react ? reactJsPlugins : []),
       ...(selection.vitePlus ? vitePlusJsPlugins : []),
       ...(selection.tanstackQuery ? tanstackQueryJsPlugins : []),
-      ...(selection.nextApp ? nextAppJsPlugins : []),
+      ...(selection.webApp ? webAppJsPlugins : []),
     ],
     categories: commonLintCategories,
     rules: {
       ...commonRules,
       ...(selection.vitePlus ? vitePlusRules : {}),
       ...(selection.tanstackQuery ? tanstackQueryRules : {}),
-      ...(selection.nextApp ? nextAppRules : {}),
+      ...(selection.webApp ? webAppRules : {}),
     },
     options: commonLintOptions,
     overrides: [
       ...reactOverrides(selection),
-      {
-        files: [`${architectureDirectories.app}/layout.tsx`],
-        rules: {
-          "import/no-unassigned-import": ["error", { allow: ["**/*.css"] }],
-        },
-      },
-      ...(selection.nextApp ? nextAppOverrides : []),
+      ...(selection.webApp ? webAppOverrides : []),
       ...commonRuleOverrides,
     ],
   } satisfies OxlintConfig;

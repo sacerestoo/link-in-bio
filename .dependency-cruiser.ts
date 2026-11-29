@@ -11,7 +11,8 @@ function escapePattern(path: string): string {
 const directory = (key: keyof typeof architectureDirectories): string =>
   escapePattern(architectureDirectories[key]);
 
-const appPath = directory("app");
+const routesPath = escapePattern(`${architectureDirectories.src}/routes`);
+const routeTreePath = `${directory("src")}/routeTree\\.gen\\.ts$`;
 const httpPath = directory("http");
 const featurePath = directory("features");
 const cronPath = directory("cron");
@@ -26,6 +27,7 @@ const sharedForbiddenPath = `^(?:${applicationDirectories
   .filter((path) => path !== architectureDirectories.shared)
   .map((path) => escapePattern(path))
   .join("|")})/`;
+const runtimeImporterPath = `^(?!.*(?:${testPath}))`;
 
 export default {
   forbidden: [
@@ -116,17 +118,20 @@ export default {
       to: { path: `^(?:apps|${uiPath}|${subscriptionPath})/` },
     },
     {
-      name: "app-only-from-app",
+      name: "route-only-from-routes",
       comment:
-        "apps/web/app holds route entrypoints; nothing outside it may import them.",
+        "TanStack route files stay in src/routes; only the generated router tree and test files may import them from outside the route directory.",
       severity: "error",
-      from: { pathNot: `^${appPath}/` },
-      to: { path: `^${appPath}/` },
+      from: {
+        path: runtimeImporterPath,
+        pathNot: `^(?:${routesPath}/|${routeTreePath})`,
+      },
+      to: { path: `^${routesPath}/` },
     },
     {
       name: "feature-ui-not-to-data-modules",
       comment:
-        "Feature UI renders on the client; it reaches data through actions.ts or api.ts, never packages/db or packages/subscription.",
+        "Feature UI renders on the client; it reaches data through api.ts or Server Functions, never packages/db or packages/subscription.",
       severity: "error",
       from: { path: `^${featurePath}/[^/]+/ui/` },
       to: {
@@ -136,7 +141,8 @@ export default {
     },
     {
       name: "no-orphans-in-web-code",
-      comment: "HTTP route and feature source files should be used by the app.",
+      comment:
+        "HTTP route and feature source files should be used by the application.",
       severity: "error",
       from: {
         orphan: true,

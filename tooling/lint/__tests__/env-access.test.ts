@@ -19,8 +19,8 @@ tester.run("no-direct-env", envAccessPlugin.rules["no-direct-env"], {
     { code: 'import { getEnv } from "@/env"; const { A } = getEnv();' },
     { code: 'import { waitUntil } from "cloudflare:workers";' },
     {
-      code: "const url = process.env.NEXT_PUBLIC_R2_PUBLIC_URL;",
-      filename: "apps/web/features/page/queries.ts",
+      code: "const url = import.meta.env.VITE_R2_PUBLIC_URL;",
+      filename: "apps/web/src/features/page/queries.ts",
     },
     { code: "const env = { A: 1 }; const value = env.A;" },
     { code: "const value = process.cwd();" },
@@ -33,7 +33,7 @@ tester.run("no-direct-env", envAccessPlugin.rules["no-direct-env"], {
     },
     {
       code: "const secret = process.env.R2_SECRET_ACCESS_KEY;",
-      filename: "apps/web/features/page/queries.ts",
+      filename: "apps/web/src/features/page/queries.ts",
       errors: [{ messageId: "processEnv" }],
     },
     {
@@ -76,13 +76,13 @@ it("enables the rule except for app env readers, server bindings, config files, 
     react: false,
     vitePlus: false,
     tanstackQuery: false,
-    nextApp: false,
+    webApp: false,
   });
   expect(config.rules["env-access/no-direct-env"]).toBe("error");
   expect(config.overrides).toContainEqual({
     files: [
-      "apps/web/lib/env.ts",
-      "apps/web/features/app-shell/ui/providers.tsx",
+      "apps/web/src/lib/env.ts",
+      "apps/web/src/features/app-shell/ui/providers.tsx",
       "apps/server/src/index.ts",
       "apps/server/src/env.ts",
       "apps/server/env.config.ts",

@@ -19,8 +19,8 @@ const noHardcodedQueryKeys = queryPlugin.rules["no-hardcoded-query-keys"];
 const noQueryKeyHelperFunctions =
   queryPlugin.rules["no-query-key-helper-functions"];
 const noPageSetQueryData = queryPlugin.rules["no-page-set-query-data"];
-const queriesFile = "apps/web/features/projects/queries.ts";
-const queryHookFile = "apps/web/features/projects/hooks/use-projects.ts";
+const queriesFile = "apps/web/src/features/projects/queries.ts";
+const queryHookFile = "apps/web/src/features/projects/hooks/use-projects.ts";
 
 tester.run("canonical-query-definitions", canonicalQueryDefinitions, {
   valid: [
@@ -35,12 +35,12 @@ tester.run("canonical-query-definitions", canonicalQueryDefinitions, {
   ],
   invalid: [
     {
-      filename: "apps/web/features/projects/use-projects.ts",
+      filename: "apps/web/src/features/projects/use-projects.ts",
       code: 'import { queryOptions } from "@tanstack/react-query"; queryOptions({ queryKey: [] });',
       errors: [{ message: /only from the feature/u }],
     },
     {
-      filename: "apps/web/features/projects/use-projects.ts",
+      filename: "apps/web/src/features/projects/use-projects.ts",
       code: 'import * as query from "@tanstack/react-query"; query.queryOptions({ queryKey: [] });',
       errors: [{ message: /only from the feature/u }],
     },
@@ -88,7 +88,7 @@ tester.run("canonical-query-hooks", canonicalQueryHooks, {
   ],
   invalid: [
     {
-      filename: "apps/web/features/projects/ui/projects.tsx",
+      filename: "apps/web/src/features/projects/ui/projects.tsx",
       code: `import { useQuery } from "@tanstack/react-query";
         function Projects() { return useQuery({ queryKey: [], queryFn: load }); }`,
       errors: [
@@ -119,20 +119,20 @@ tester.run("no-hardcoded-query-keys", noHardcodedQueryKeys, {
         };`,
     },
     {
-      filename: "apps/web/features/projects/use-projects.ts",
+      filename: "apps/web/src/features/projects/use-projects.ts",
       code: 'import { projectQueries } from "./queries"; client.getQueryData(projectQueries.byId("project-1"));',
     },
     {
-      filename: "apps/web/features/projects/use-project-mutations.ts",
+      filename: "apps/web/src/features/projects/use-project-mutations.ts",
       code: `import { projectQueries as keys } from "./queries";
         client.invalidateQueries({ queryKey: keys.byId("project-1") });`,
     },
     {
-      filename: "apps/web/features/projects/use-project-mutations.ts",
+      filename: "apps/web/src/features/projects/use-project-mutations.ts",
       code: 'const metadata = { queryKey: ["display-only"] };',
     },
     {
-      filename: "apps/web/features/projects/use-project-mutations.ts",
+      filename: "apps/web/src/features/projects/use-project-mutations.ts",
       code: 'import { projectQueries } from "./queries"; client.getQueryData(projectQueries.byId("project-1"));',
     },
   ],
@@ -144,32 +144,32 @@ tester.run("no-hardcoded-query-keys", noHardcodedQueryKeys, {
       errors: [{ message: /query key factory/u }],
     },
     {
-      filename: "apps/web/features/projects/use-project-mutations.ts",
+      filename: "apps/web/src/features/projects/use-project-mutations.ts",
       code: 'import { userKeys } from "./keys"; client.invalidateQueries({ queryKey: userKeys.list() });',
       errors: [{ message: /queries\.ts/u }],
     },
     {
-      filename: "apps/web/features/projects/use-project-mutations.ts",
+      filename: "apps/web/src/features/projects/use-project-mutations.ts",
       code: 'import { projectQueries } from "./queries"; client.getQueryData(projectQueries.checkAvailability("project-1"));',
       errors: [{ message: /queries\.ts/u }],
     },
     {
-      filename: "apps/web/features/projects/use-project-mutations.ts",
+      filename: "apps/web/src/features/projects/use-project-mutations.ts",
       code: 'client.invalidateQueries({ queryKey: ["users"] });',
       errors: [{ message: /queries\.ts/u }],
     },
     {
-      filename: "apps/web/features/projects/use-project-mutations.ts",
+      filename: "apps/web/src/features/projects/use-project-mutations.ts",
       code: 'import { projectsQueryKey } from "./queries"; client.getQueryData(projectsQueryKey());',
       errors: [{ message: /queries\.ts/u }],
     },
     {
-      filename: "apps/web/features/projects/use-project-mutations.ts",
+      filename: "apps/web/src/features/projects/use-project-mutations.ts",
       code: 'import { projectsQueryKey } from "./queries"; function run(projectsQueryKey: () => string[]) { client.getQueryData(projectsQueryKey()); }',
       errors: [{ message: /queries\.ts/u }],
     },
     {
-      filename: "apps/web/features/projects/use-project-mutations.ts",
+      filename: "apps/web/src/features/projects/use-project-mutations.ts",
       code: 'import { projectsQueryKey } from "./queries"; function run() { const projectsQueryKey = () => ["fake"]; client.getQueryData(projectsQueryKey()); }',
       errors: [{ message: /queries\.ts/u }],
     },
@@ -188,7 +188,7 @@ tester.run("no-query-key-helper-functions", noQueryKeyHelperFunctions, {
         };`,
     },
     {
-      filename: "apps/web/features/projects/use-projects.ts",
+      filename: "apps/web/src/features/projects/use-projects.ts",
       code: 'const projectsQueryKey = () => ["projects"] as const;',
     },
   ],
@@ -213,17 +213,17 @@ tester.run("no-query-key-helper-functions", noQueryKeyHelperFunctions, {
 tester.run("no-page-set-query-data", noPageSetQueryData, {
   valid: [
     {
-      filename: "apps/web/app/[handle]/page.tsx",
+      filename: "apps/web/src/routes/$handle.tsx",
       code: "queryClient.query({ queryKey: pageQueryKey(handle), queryFn: getPage });",
     },
     {
-      filename: "apps/web/features/auth/ui/change-handle-form.tsx",
+      filename: "apps/web/src/features/auth/ui/change-handle-form.tsx",
       code: "queryClient.setQueryData(pageQueryKey(handle), page);",
     },
   ],
   invalid: [
     {
-      filename: "apps/web/app/[handle]/page.tsx",
+      filename: "apps/web/src/routes/$handle.tsx",
       code: "queryClient.setQueryData(pageQueryKey(handle), page);",
       errors: [{ message: /queryClient\.query/u }],
     },

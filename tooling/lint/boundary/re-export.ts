@@ -1,5 +1,5 @@
 import { defineRule } from "vite-plus/lint/plugins";
-import type { RuleContext } from "../next-app/directives-shared.ts";
+import type { RuleContext } from "../rule-context.ts";
 import { getChild, getString, isAstNode } from "../naming/ast-utils.ts";
 
 export const noReExport = defineRule({

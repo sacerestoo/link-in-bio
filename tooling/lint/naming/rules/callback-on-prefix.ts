@@ -85,9 +85,7 @@ const inspectPropsType = (
     }
     inspectedProps.add(member);
     const name = getPropertyName(member);
-    const isNextErrorReset =
-      name === "reset" && context.filename.endsWith("/apps/web/app/error.tsx");
-    if (!isNextErrorReset) reportName(context, member, name, "prop");
+    reportName(context, member, name, "prop");
   });
 };
 

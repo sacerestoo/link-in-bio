@@ -33,7 +33,7 @@ export type ArchitectureConfig<
   packageManifest: string;
   workspaces: WorkspaceConfig;
   cssDirectory: string;
-  /** CSS files allowed outside cssDirectory, e.g. Next.js `app/globals.css`. */
+  /** CSS files allowed outside cssDirectory. */
   allowedCssFiles: readonly string[];
   dependencyCruiserConfig: string;
   typeScriptConfig: string;

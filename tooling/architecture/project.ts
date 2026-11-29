@@ -5,11 +5,11 @@ const configExtensions = [".js", ".cjs", ".mjs", ".ts", ".cts", ".mts"];
 // Source roots of each workspace package. Lint globs, dependency-cruiser
 // layers and the shape checks all read these paths.
 const directories = {
-  app: "apps/web/app",
+  src: "apps/web/src",
   http: "apps/server/src/http",
   server: "apps/server/src",
-  features: "apps/web/features",
-  lib: "apps/web/lib",
+  features: "apps/web/src/features",
+  lib: "apps/web/src/lib",
   cron: "apps/cron/src",
   db: "packages/db/src",
   contracts: "packages/contracts/src",
@@ -23,11 +23,9 @@ const directories = {
 export const architecture = {
   directories,
   applicationDirectoryKeys: [
-    "app",
+    "src",
     "http",
     "server",
-    "features",
-    "lib",
     "cron",
     "db",
     "contracts",
@@ -37,7 +35,7 @@ export const architecture = {
     "ui",
     "shared",
   ],
-  webDirectoryKeys: ["app", "features", "ui"],
+  webDirectoryKeys: ["src"],
   // packages/db, pg and drizzle-orm are the database layer.
   databaseModulePathPatterns: [
     "packages/db/",
@@ -63,12 +61,10 @@ export const architecture = {
   generatedDirectories: [
     ".cloudflare",
     ".git",
-    ".next",
     ".pytest_cache",
     ".ruff_cache",
     ".venv",
     ".vercel",
-    ".vinext",
     ".wrangler",
     "__pycache__",
     "dist",
@@ -89,12 +85,6 @@ export const architecture = {
         "apps/cron/vite.config.ts",
       ],
       prefix: "vite.config.",
-      extensions: configExtensions,
-    },
-    {
-      name: "Next config",
-      expectedPaths: ["apps/web/next.config.ts"],
-      prefix: "next.config.",
       extensions: configExtensions,
     },
     {
@@ -132,7 +122,7 @@ export const architecture = {
     ],
   },
   cssDirectory: "packages/ui/src/styles",
-  allowedCssFiles: ["apps/web/app/globals.css"],
+  allowedCssFiles: ["apps/web/src/styles.css"],
   dependencyCruiserConfig: ".dependency-cruiser.ts",
   typeScriptConfig: "tsconfig.json",
 } satisfies ArchitectureConfig<typeof directories>;

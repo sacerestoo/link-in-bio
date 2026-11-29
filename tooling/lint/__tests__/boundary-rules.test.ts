@@ -14,7 +14,7 @@ const tester = new RuleTester({
 });
 const rules = boundaryPlugin.rules;
 const helpers =
-  "import { jsonResponse, parseInput, readJson } from '@/shared/lib/contract';";
+  "import { jsonResponse, parseInput, readJson } from '@/lib/contract';";
 const contracts =
   "import { createItemInput, itemOutput } from '@/features/items/contracts';";
 
@@ -37,7 +37,7 @@ tester.run("no-raw-body-read", rules["no-raw-body-read"], {
       errors: [{ messageId: "respond" }],
     },
     {
-      code: "export function GET() { return NextResponse.json(rows); }",
+      code: "export function GET() { return Response.json(rows); }",
       errors: [{ messageId: "respond" }],
     },
   ],
@@ -61,7 +61,7 @@ tester.run(
       },
       {
         code: `${helpers} import { createItemInput } from '../../features/items/contracts'; readJson(createItemInput, request);`,
-        filename: "/repo/app/api/route.ts",
+        filename: "/repo/src/routes/api.ts",
       },
     ],
     invalid: [
@@ -93,40 +93,6 @@ tester.run(
     ],
   },
 );
-
-tester.run("server-action-input", rules["server-action-input"], {
-  valid: [
-    `'use server'; ${helpers}${contracts} export async function createItem(raw) { const input = parseInput(createItemInput, raw); return input.name; }`,
-    `'use server'; ${helpers}${contracts} export const renameItem = async (raw) => { const input = parseInput(createItemInput, raw); return input; };`,
-    "'use server'; export async function signOut() { await clear(); }",
-  ],
-  invalid: [
-    {
-      code: "export async function save() {}",
-      errors: [{ messageId: "directive" }],
-    },
-    {
-      code: "'use server'; export async function save(input) { await db.insert(items).values(input); }",
-      errors: [{ messageId: "unvalidated" }],
-    },
-    {
-      code: `'use server'; ${helpers}${contracts} export async function save(raw) { parseInput(createItemInput, raw); return raw.name; }`,
-      errors: [{ messageId: "unvalidated" }],
-    },
-    {
-      code: "'use server'; export async function save({ name }) { return name; }",
-      errors: [{ messageId: "pattern" }],
-    },
-    {
-      code: "'use server'; export function save() {}",
-      errors: [{ messageId: "notAsync" }],
-    },
-    {
-      code: "'use server'; export const limit = 10;",
-      errors: [{ messageId: "export" }],
-    },
-  ],
-});
 
 tester.run("contract-explicit-pick", rules["contract-explicit-pick"], {
   valid: [
@@ -174,7 +140,6 @@ it("registers the boundary rules", () => {
   expect(Object.keys(rules)).toEqual([
     "no-raw-body-read",
     "contract-from-contracts-module",
-    "server-action-input",
     "contract-explicit-pick",
     "no-re-export",
   ]);

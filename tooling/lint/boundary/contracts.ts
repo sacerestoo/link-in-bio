@@ -1,5 +1,5 @@
 import { defineRule } from "vite-plus/lint/plugins";
-import type { RuleContext } from "../next-app/directives-shared.ts";
+import type { RuleContext } from "../rule-context.ts";
 import {
   getChild,
   getChildren,
@@ -24,9 +24,9 @@ export const noRawBodyRead = defineRule({
         "Read request and response bodies only through a valibot contract",
     },
     messages: {
-      read: "Do not call `.{{method}}()` on a body here. Use `readJson(contract, request)` from @/shared/lib/contract so the input is parsed by a contract from features/<name>/contracts.ts.",
+      read: "Do not call `.{{method}}()` on a body here. Use `readJson(contract, request)` from @/lib/contract so the input is parsed by a contract from features/<name>/contracts.ts.",
       respond:
-        "Do not build JSON with `{{owner}}.json()`. Return `jsonResponse(contract, data)` from @/shared/lib/contract so the response is parsed by its contract and unlisted columns are stripped.",
+        "Do not build JSON with `{{owner}}.json()`. Return `jsonResponse(contract, data)` from @/lib/contract so the response is parsed by its contract and unlisted columns are stripped.",
     },
   },
   create(context: Readonly<RuleContext>) {

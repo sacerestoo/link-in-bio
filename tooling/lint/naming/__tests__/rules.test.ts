@@ -36,8 +36,8 @@ tester.run("callback-on-prefix", callbackOnPrefix, {
     "function Button() { return <button onRender={() => {}} />; }",
     "function Button() { return <Widget {...{ onRender: () => {} }} />; }",
     {
-      code: "export default function RootError({ reset: onReset }: { reset: () => void }) { return <button onClick={onReset} />; }",
-      filename: "/repo/apps/web/app/error.tsx",
+      code: "export default function RootError({ onReset }: { onReset: () => void }) { return <button onClick={onReset} />; }",
+      filename: "/repo/apps/web/src/features/app-shell/ui/root-error.tsx",
     },
     "function Button() { return <Widget ref={(element) => { void element; }} />; }",
   ],

@@ -11,20 +11,17 @@ import {
   findClientServerOnlyPaths,
   readModuleKind,
   type CruiseModule,
-} from "./next-app/client-boundary.ts";
-import { checkDatabaseShape } from "./next-app/db-schema.ts";
+} from "./web-app/client-boundary.ts";
+import { checkDatabaseShape } from "./web-app/db-schema.ts";
 import {
+  checkTanStackStartShape,
   databaseArchitecture,
-  nextAppArchitecture,
   serverOnlyModules,
-} from "./next-app/project.ts";
-import {
-  checkNextAppShape,
-  checkServerOnlyMarkers,
-} from "./next-app/route-files.ts";
+} from "./web-app/project.ts";
+import { checkServerOnlyMarkers } from "./web-app/server-only.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const webDependencyDirectoryKeys = ["app", "features", "lib"] as const;
+const webDependencyDirectoryKeys = ["src"] as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -55,9 +52,9 @@ const getString = (value: unknown, key: string, fallback: string): string => {
 };
 const architectureErrors = [
   ...checkArchitectureShape(root, architecture),
-  ...checkNextAppShape(root, nextAppArchitecture),
   ...checkDatabaseShape(root, databaseArchitecture),
   ...checkServerOnlyMarkers(root, serverOnlyModules),
+  ...checkTanStackStartShape(root),
 ];
 
 if (architectureErrors.length > 0) {

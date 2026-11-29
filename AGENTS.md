@@ -26,19 +26,19 @@ Codex reads this file and the nested `AGENTS.md` files in `apps/*` and
 
 Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 
-| Path                    | Role                                                                     |
-| ----------------------- | ------------------------------------------------------------------------ |
-| `apps/web`              | vinext (Next.js App Router on Vite), routes `/v1/*` to the server Worker |
-| `apps/server`           | Hono API and Better Auth on its own Cloudflare Worker                    |
-| `apps/cron`             | Cloudflare Worker, weekly media cleanup Sundays at 07:00 UTC (16:00 KST) |
-| `apps/scrapper`         | Python URL metadata API, deployed on Vercel                              |
-| `packages/db`           | Drizzle schema, repositories and client. Server-only                     |
-| `packages/domain`       | Business rules and schemas grouped by domain                             |
-| `packages/subscription` | Server-side Creem and subscription integrations                          |
-| `packages/contracts`    | Shared API contracts and provider URL classification rules               |
-| `packages/ui`           | shadcn components, `cn`, hooks and the Tailwind stylesheet               |
-| `packages/shared`       | Types and valibot schemas shared by apps and packages                    |
-| `tooling/`              | Lint plugins, architecture checks and their tests                        |
+| Path                    | Role                                                                      |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `apps/web`              | TanStack Start on Cloudflare Workers, routes `/v1/*` to the server Worker |
+| `apps/server`           | Hono API and Better Auth on its own Cloudflare Worker                     |
+| `apps/cron`             | Cloudflare Worker, weekly media cleanup Sundays at 07:00 UTC (16:00 KST)  |
+| `apps/scrapper`         | Python URL metadata API, deployed on Vercel                               |
+| `packages/db`           | Drizzle schema, repositories and client. Server-only                      |
+| `packages/domain`       | Business rules and schemas grouped by domain                              |
+| `packages/subscription` | Server-side Creem and subscription integrations                           |
+| `packages/contracts`    | Shared API contracts and provider URL classification rules                |
+| `packages/ui`           | shadcn components, `cn`, hooks and the Tailwind stylesheet                |
+| `packages/shared`       | Types and valibot schemas shared by apps and packages                     |
+| `tooling/`              | Lint plugins, architecture checks and their tests                         |
 
 - Add a workspace package only by also adding it to
   `tooling/architecture/project.ts`; `bun run check:architecture` rejects
@@ -73,16 +73,19 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
   server Hono app type for its API client.
 - `packages/domain` owns business constraints and domain errors. It may depend
   on `packages/shared`, but `packages/shared` never imports domain code.
-- Inside `apps/web`: `app/` holds only Next.js route and metadata files; only
-  `app/` imports `app/`; features do not import other features; feature UI never
-  imports `packages/db` or `packages/subscription`.
+- Inside `apps/web`: `src/routes/` holds TanStack Start route modules,
+  `src/features/` holds route-independent behavior, and `src/lib/` holds app
+  wiring. `src/` also holds the Start Worker entry. Features do not import route
+  modules or other features; feature UI never imports `packages/db` or
+  `packages/subscription`.
 
-## vinext and Workers
+## TanStack Start and Workers
 
-- Write standard Next.js App Router code under `apps/web/app/`. Check vinext's
-  docs before relying on a Next.js feature it may not support yet.
-- `apps/web/wrangler.jsonc` `main` points at `apps/web/worker.ts`. It wraps
-  vinext's App Router handler with Sentry and forwards `/v1/*` through its
+- Web routes live under `apps/web/src/routes/` and server-side work uses
+  TanStack Start Server Functions. Follow the official TanStack Start and
+  Cloudflare Workers documentation when adding framework features.
+- `apps/web/wrangler.jsonc` uses `apps/web/src/server.ts` as the Worker entry.
+  It wraps Start's request handler with Sentry and forwards `/v1/*` through its
   `SERVER` service binding.
 - Root `bun run dev` starts web on port 3000 and server on port 3001 as separate
   local Workers; the service binding connects them.
@@ -94,14 +97,15 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
   service layer. The API app composes routers in `apps/server/src/app.ts`. API
   route handlers do not belong under the web app.
 - `apps/server/src/auth.ts` owns the Better Auth configuration and server
-  database adapter. Web's `lib/api-client.ts` imports the server app type only.
+  database adapter. Web's `src/lib/api-client.ts` defines browser and Worker API
+  clients; `createServerApiClient` is called only from `.server.ts` modules.
 - Bindings and plain vars live in each app's `wrangler.jsonc`.
   `vp run -r typegen` writes `worker-configuration.d.ts` (gitignored) from it.
-- Read Worker settings through `readWebEnv()` (`apps/web/lib/env.ts`), and
+- Read Worker settings through `readWebEnv()` (`apps/web/src/lib/env.ts`), and
   server and cron settings through `readServerEnv()` (`apps/server/src/env.ts`)
   and `readCronEnv()` (`apps/cron/src/env.ts`). The page query may read only
-  `NEXT_PUBLIC_R2_PUBLIC_URL` directly because it is shared with the browser
-  bundle. The `env-access/no-direct-env` rule rejects direct environment reads
+  `VITE_R2_PUBLIC_URL` directly because it is shared with the browser bundle.
+  The `env-access/no-direct-env` rule rejects direct environment reads
   elsewhere, except app env files, `*.config.ts` and `tooling/`.
 - Keep fake examples next to their use: Neon Local and Drizzle Kit settings in
   the root `.env.example`, web settings in `apps/web/.env.example`, server
@@ -137,32 +141,30 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 Every rule below fails `bun run check` (pre-commit, pre-push and CI). Add a rule
 here only with its enforcer and a test that proves it catches a violation.
 
-| Rule                                                                                             | Enforcer                                                                                                 | Test                                                    |
-| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `packages/db`, `drizzle-orm`, `pg` only from server and cron                                     | oxlint `no-restricted-imports` (`tooling/lint/next-app.ts`) and dependency-cruiser                       | `lint-config.test.ts`, `dependency-rules.test.ts`       |
-| `packages/ui` never imports `packages/db`, `packages/subscription`, or app code                  | dependency-cruiser `ui-not-to-database`, `ui-only-to-shared` + oxlint                                    | `dependency-rules.test.ts`                              |
-| Packages never import apps; app runtime code stays separate; `shared` imports no workspace code  | dependency-cruiser                                                                                       | `dependency-rules.test.ts`                              |
-| Every `@grabbin/*` import resolves (declared dependency)                                         | dependency-cruiser `workspace-imports-must-resolve`                                                      | `dependency-rules.test.ts`                              |
-| Approved workspace packages, root folders, one config file per expected path                     | `tooling/architecture/check.ts`                                                                          | `check.test.ts`                                         |
-| `pgTable`/`pgEnum` only in `packages/db/src/schema/<domain>.ts`; each registered in `client.ts`  | oxlint (`drizzle-orm/pg-core`) and `tooling/next-app/db-schema.ts`                                       | `lint-config.test.ts`, `db-schema.test.ts`              |
-| Contracts derive from tables only in `features/<domain>/contracts.ts`, with `pick`               | oxlint (`drizzle-valibot`), `boundary/contract-explicit-pick`, `boundary/contract-from-contracts-module` | `boundary-rules.test.ts`                                |
-| No raw body reads in routes, Hono routes, actions, `api.ts`, `proxy.ts`                          | `boundary/no-raw-body-read`                                                                              | `boundary-rules.test.ts`, `lint-config.test.ts`         |
-| Server action args pass through `parseInput(contract, arg)`                                      | `boundary/server-action-input`                                                                           | `boundary-rules.test.ts`                                |
-| No re-export barrels                                                                             | `boundary/no-re-export`                                                                                  | `boundary-rules.test.ts`                                |
-| Route modules export only Next.js names, with literal segment config                             | `next-app/route-module-exports`, `next-app/static-segment-config`                                        | `next-app-rules.test.ts`                                |
-| `app/` holds only route and metadata files; kebab segments; no `_private`; one `proxy.ts`        | `tooling/next-app/route-files.ts`                                                                        | `route-files.test.ts`                                   |
-| `app/api/` holds no files; API requests go through the server Worker                             | `tooling/next-app/route-files.ts`                                                                        | `route-files.test.ts`                                   |
-| `"use client"`/`"use server"` only at the top; no inline server actions; no success-flag effects | `next-app/*` rules                                                                                       | `next-app-rules.test.ts`                                |
-| Server-only modules import `server-only`; no `"use client"` module reaches them                  | `checkServerOnlyMarkers`, `tooling/next-app/client-boundary.ts`                                          | `client-boundary.test.ts`                               |
-| Env reads only in env readers, Worker entrypoints, configs and tooling                           | `env-access/no-direct-env`                                                                               | `env-access.test.ts`, `lint-config.test.ts`             |
-| Function-valued callback parameters and component props use the `on` prefix                      | `codebase/callback-on-prefix`                                                                            | `naming/__tests__/rules.test.ts`, `lint-config.test.ts` |
-| `fetch` only in `features/<domain>/api.ts`, server and cron Worker code                          | oxlint `no-restricted-globals`                                                                           | `lint-config.test.ts`                                   |
-| Naming (PascalCase types, hook names, kebab files), no `.js` sources, test file names            | `codebase/*`, `react-codebase/*`, `testing/*`, `unicorn/filename-case`                                   | `naming/__tests__`, `testing.test.ts`                   |
-| Next.js core-web-vitals, React Compiler and TanStack Query rules                                 | oxlint `nextjs`, `react`, `@tanstack/query`, `query/*`                                                   | `query.test.ts`                                         |
-| Feature `queryOptions` and custom `useQuery` hooks in `features/<domain>/queries.ts`             | `query/canonical-query-*`; architecture `featureSubdirectories`                                          | `query.test.ts`, `check.test.ts`                        |
-| No standalone `*QueryKey` helpers in feature `queries.ts`                                        | `query/no-query-key-helper-functions`                                                                    | `query.test.ts`                                         |
-| No `queryClient.setQueryData` calls in `apps/web/app/**`                                         | `query/no-page-set-query-data`                                                                           | `query.test.ts`                                         |
-| Type errors anywhere                                                                             | `vp check` (type-aware lint with `typeCheck`) and `vp run -r typecheck`                                  | —                                                       |
+| Rule                                                                                                | Enforcer                                                                                                 | Test                                                    |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `packages/db`, `drizzle-orm`, `pg` only from server and cron                                        | oxlint `no-restricted-imports` (`tooling/lint/web-app.ts`) and dependency-cruiser                        | `lint-config.test.ts`, `dependency-rules.test.ts`       |
+| `packages/ui` never imports `packages/db`, `packages/subscription`, or app code                     | dependency-cruiser `ui-not-to-database`, `ui-only-to-shared` + oxlint                                    | `dependency-rules.test.ts`                              |
+| Packages never import apps; app runtime code stays separate; `shared` imports no workspace code     | dependency-cruiser                                                                                       | `dependency-rules.test.ts`                              |
+| Every `@grabbin/*` import resolves (declared dependency)                                            | dependency-cruiser `workspace-imports-must-resolve`                                                      | `dependency-rules.test.ts`                              |
+| Approved workspace packages, root folders, one config file per expected path                        | `tooling/architecture/check.ts`                                                                          | `check.test.ts`                                         |
+| `pgTable`/`pgEnum` only in `packages/db/src/schema/<domain>.ts`; each registered in `client.ts`     | oxlint (`drizzle-orm/pg-core`) and `tooling/web-app/db-schema.ts`                                        | `lint-config.test.ts`, `db-schema.test.ts`              |
+| Contracts derive from tables only in `features/<domain>/contracts.ts`, with `pick`                  | oxlint (`drizzle-valibot`), `boundary/contract-explicit-pick`, `boundary/contract-from-contracts-module` | `boundary-rules.test.ts`                                |
+| No raw body reads in Hono routes and feature `api.ts` modules                                       | `boundary/no-raw-body-read`                                                                              | `boundary-rules.test.ts`, `lint-config.test.ts`         |
+| No re-export barrels                                                                                | `boundary/no-re-export`                                                                                  | `boundary-rules.test.ts`                                |
+| TanStack route modules are imported only by the generated router tree or route tests                | dependency-cruiser `route-only-from-routes`                                                              | `dependency-rules.test.ts`                              |
+| Web uses TanStack Start with Vite Plus and Cloudflare; no compatibility adapters or tests in `src/` | `tooling/web-app/tanstack-start.ts`                                                                      | `tanstack-start.test.ts`                                |
+| Client boundaries stay in UI folders; success effects use mutation callbacks                        | `web-app/client-directive-placement`, `web-app/no-success-flag-effect`                                   | `web-app-rules.test.ts`                                 |
+| Server-only modules import `server-only`; no client module reaches them                             | `checkServerOnlyMarkers`, `tooling/web-app/client-boundary.ts`                                           | `client-boundary.test.ts`                               |
+| Env reads only in env readers, Worker entrypoints, configs and tooling                              | `env-access/no-direct-env`                                                                               | `env-access.test.ts`, `lint-config.test.ts`             |
+| Function-valued callback parameters and component props use the `on` prefix                         | `codebase/callback-on-prefix`                                                                            | `naming/__tests__/rules.test.ts`, `lint-config.test.ts` |
+| `fetch` only in `features/<domain>/api.ts`, server and cron Worker code                             | oxlint `no-restricted-globals`                                                                           | `lint-config.test.ts`                                   |
+| Naming (PascalCase types, hook names, kebab files), no `.js` sources, test file names               | `codebase/*`, `react-codebase/*`, `testing/*`, `unicorn/filename-case`                                   | `naming/__tests__`, `testing.test.ts`                   |
+| React Compiler and TanStack Query rules                                                             | oxlint `react`, `@tanstack/query`, `query/*`                                                             | `query.test.ts`                                         |
+| Feature `queryOptions` and custom `useQuery` hooks in `features/<domain>/queries.ts`                | `query/canonical-query-*`; architecture `featureSubdirectories`                                          | `query.test.ts`, `check.test.ts`                        |
+| No standalone `*QueryKey` helpers in feature `queries.ts`                                           | `query/no-query-key-helper-functions`                                                                    | `query.test.ts`                                         |
+| No `queryClient.setQueryData` calls in `apps/web/src/routes/**`                                     | `query/no-page-set-query-data`                                                                           | `query.test.ts`                                         |
+| Type errors anywhere                                                                                | `vp check` (type-aware lint with `typeCheck`) and `vp run -r typecheck`                                  | —                                                       |
 
 Reviewed by hand: whether a picked field set is right for a contract, whether an
 action's authorization is correct, and whether a new route, helper or lookup is
