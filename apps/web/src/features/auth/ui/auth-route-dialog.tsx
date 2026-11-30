@@ -1,13 +1,19 @@
 "use client";
 
 import type { AuthMode } from "@/lib/auth-types";
+import { authQueries } from "@/features/auth/queries";
 import {
   AuthRouteDialogSurface,
   useAuthDialogNavigation,
 } from "@/features/auth/ui/auth-route-dialog-surface";
 import SocialAuthForm from "@/features/auth/ui/social-auth-form";
 import { getStringSearchParam } from "@/lib/get-string-search-param";
-import { useLocation } from "@tanstack/react-router";
+import {
+  useQuery,
+  type QueryKey,
+  type UseQueryOptions,
+} from "@tanstack/react-query";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { overlay } from "overlay-kit";
 import {
   useEffect,
@@ -18,6 +24,13 @@ import {
 } from "react";
 
 const authDrawerMediaQuery = "(max-width: 639px)";
+
+type AuthRouteDialogProps<
+  TPageData extends Readonly<{ handle: string }> | null,
+  TQueryKey extends QueryKey,
+> = Readonly<{
+  myPageQuery: UseQueryOptions<TPageData, Error, TPageData, TQueryKey>;
+}>;
 
 function subscribeToAuthDrawerViewport(onStoreChange: () => void): () => void {
   const query = window.matchMedia(authDrawerMediaQuery);
@@ -43,22 +56,52 @@ function useIsMobileAuthViewport(): boolean {
   );
 }
 
-export default function AuthRouteDialog({
-  isEnabled,
-}: Readonly<{ isEnabled: boolean }>): null {
+export default function AuthRouteDialog<
+  TPageData extends Readonly<{ handle: string }> | null,
+  TQueryKey extends QueryKey,
+>({ myPageQuery }: AuthRouteDialogProps<TPageData, TQueryKey>): null {
   const maskedLocation = useLocation({
     select: (location) => location.maskedLocation,
   });
+  const pathname = maskedLocation?.pathname;
+  const isAuthMasked = pathname === "/sign-in" || pathname === "/sign-up";
+  const myPage = useQuery(
+    authQueries.maskedRoutePageQueryOptions(myPageQuery, isAuthMasked),
+  );
+  const handle = myPage.data?.handle;
+  const navigate = useNavigate();
   const overlayId = useRef<string | undefined>(undefined);
   const unmountTimeout = useRef<number | undefined>(undefined);
-  const isAuthMasked =
-    isEnabled &&
-    (maskedLocation?.pathname === "/sign-in" ||
-      maskedLocation?.pathname === "/sign-up");
+  const isPageCheckResolved = myPage.data !== undefined || myPage.isError;
+  const isAuthDialogEnabled =
+    isAuthMasked &&
+    isPageCheckResolved &&
+    !myPage.isFetching &&
+    (myPage.data === null || myPage.isError);
   const isMobile = useIsMobileAuthViewport();
 
   useEffect(() => {
-    if (isAuthMasked) {
+    if (
+      !isAuthMasked ||
+      handle === undefined ||
+      myPage.isFetching ||
+      myPage.isError
+    ) {
+      return;
+    }
+
+    void navigate({
+      to: "/$handle",
+      params: { handle },
+      replace: true,
+      resetScroll: false,
+    }).catch((error: unknown) => {
+      console.error("Failed to redirect a signed-in user.", error);
+    });
+  }, [handle, isAuthMasked, myPage.isError, myPage.isFetching, navigate]);
+
+  useEffect(() => {
+    if (isAuthDialogEnabled) {
       if (unmountTimeout.current !== undefined) {
         window.clearTimeout(unmountTimeout.current);
         unmountTimeout.current = undefined;
@@ -92,7 +135,7 @@ export default function AuthRouteDialog({
       },
       isMobile ? 500 : 200,
     );
-  }, [isAuthMasked, isMobile]);
+  }, [isAuthDialogEnabled, isMobile]);
 
   return null;
 }

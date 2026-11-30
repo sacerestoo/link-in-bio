@@ -3,14 +3,13 @@ import type { ReactNode } from "react";
 import NotFound from "@/features/app-shell/ui/not-found";
 import { Providers } from "@/features/app-shell/ui/providers";
 import { RootError } from "@/features/app-shell/ui/root-error";
-import { AuthRouteDialogHost } from "@/features/auth/ui/auth-route-dialog-host";
-import { useMyPage } from "@/features/page/queries";
+import AuthRouteDialog from "@/features/auth/ui/auth-route-dialog";
+import { pageQueries } from "@/features/page/queries";
 import {
   createRootRouteWithContext,
   HeadContent,
   Outlet,
   Scripts,
-  useLocation,
 } from "@tanstack/react-router";
 import stylesUrl from "../styles.css?url";
 
@@ -25,6 +24,8 @@ const jsonLd = {
   url: "https://grabbin.me",
   logo: "https://grabbin.me/favicon.svg",
 };
+
+const myPageQueryOptions = pageQueries.myPage();
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
@@ -65,38 +66,11 @@ function RootComponent(): ReactNode {
           }}
         />
         <Providers queryClient={queryClient}>
-          <RootContent />
+          <Outlet />
+          <AuthRouteDialog myPageQuery={myPageQueryOptions} />
         </Providers>
         <Scripts />
       </body>
     </html>
-  );
-}
-
-function RootContent(): ReactNode {
-  const isAuthMasked = useLocation({
-    select: (location) => {
-      const pathname = location.maskedLocation?.pathname;
-      return pathname === "/sign-in" || pathname === "/sign-up";
-    },
-  });
-
-  return (
-    <>
-      <Outlet />
-      {isAuthMasked ? <MaskedAuthRouteDialog /> : null}
-    </>
-  );
-}
-
-function MaskedAuthRouteDialog(): ReactNode {
-  const myPage = useMyPage({ revalidateOnEnable: true });
-
-  return (
-    <AuthRouteDialogHost
-      page={myPage.data}
-      isFetching={myPage.isFetching}
-      isError={myPage.isError}
-    />
   );
 }
