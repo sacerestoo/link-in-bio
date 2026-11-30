@@ -1,3 +1,4 @@
+import NotFound from "@/features/app-shell/ui/not-found";
 import { getPublicProfileRouteState } from "@/features/page/page.functions";
 import { pageQueries, usePage } from "@/features/page/queries";
 import CreateYoursLink from "@/features/page/ui/create-yours-link";
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/$handle")({
   },
   headers: () => ({ "Cache-Control": "private, no-store" }),
   component: ProfileRoute,
+  notFoundComponent: NotFound,
 });
 
 function ProfileRoute() {

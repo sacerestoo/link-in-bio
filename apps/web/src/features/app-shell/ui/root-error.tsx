@@ -2,7 +2,10 @@
 
 import { Button } from "@grabbin/ui/components/button";
 import * as Sentry from "@sentry/react";
+import { Link } from "@tanstack/react-router";
+import RotateCcw from "lucide-react/icons/rotate-ccw";
 import { useEffect } from "react";
+import { Logo } from "./logo";
 
 export type RootErrorProps = Readonly<{
   error: unknown;
@@ -17,20 +20,35 @@ export function RootError({ error, reset }: RootErrorProps) {
   }, [error]);
 
   return (
-    <main className="grid min-h-svh place-items-center px-6 py-16 text-center">
-      <section>
-        <h1 className="text-6xl font-semibold">500</h1>
-        <p className="mt-4 text-sm text-muted-foreground">
-          Something went wrong. Please try again.
+    <main className="flex min-h-svh flex-col items-center justify-center gap-4 px-6 py-16">
+      <div className="flex max-w-2xs flex-col items-center gap-1 text-center">
+        <Logo className="mb-2 size-12" />
+        <h1 className="text-base font-medium">Something went wrong</h1>
+        <p className="text-[13px] text-muted-foreground">
+          Please try again or go back to home.
         </p>
+      </div>
+      <div className="flex items-center gap-2">
         <Button
-          className="mt-6"
-          variant="secondary"
+          variant="outline"
+          size={"sm"}
+          className={"rounded-full"}
           onClick={reset}
         >
+          <RotateCcw />
           Try again
         </Button>
-      </section>
+        <Button
+          nativeButton={false}
+          variant={"secondary"}
+          size={"sm"}
+          className={"rounded-full py-3.5"}
+          onClick={reset}
+          render={<Link to="/" />}
+        >
+          Home
+        </Button>
+      </div>
     </main>
   );
 }

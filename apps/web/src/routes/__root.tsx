@@ -1,11 +1,11 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import NotFound from "@/features/app-shell/ui/not-found";
 import { Providers } from "@/features/app-shell/ui/providers";
 import { RootError } from "@/features/app-shell/ui/root-error";
 import {
   createRootRouteWithContext,
   HeadContent,
-  Link,
   Outlet,
   Scripts,
 } from "@tanstack/react-router";
@@ -43,7 +43,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     }),
     component: RootComponent,
     errorComponent: RootError,
-    notFoundComponent: RootNotFound,
+    notFoundComponent: NotFound,
   },
 );
 
@@ -67,24 +67,5 @@ function RootComponent(): ReactNode {
         <Scripts />
       </body>
     </html>
-  );
-}
-
-function RootNotFound(): ReactNode {
-  return (
-    <main className="grid min-h-svh place-items-center px-6 py-16 text-center">
-      <section>
-        <h1 className="text-6xl font-semibold">404</h1>
-        <p className="mt-4 text-sm text-muted-foreground">
-          This page could not be found.
-        </p>
-        <Link
-          className="mt-6 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
-          to="/"
-        >
-          Home
-        </Link>
-      </section>
-    </main>
   );
 }
