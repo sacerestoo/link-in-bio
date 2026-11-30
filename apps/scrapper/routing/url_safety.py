@@ -107,7 +107,10 @@ def validate_public_url(value: object) -> str:
 
         found_public_address = False
         for record in records:
-            address_text = record[4][0].split("%", 1)[0]
+            sockaddr_host = record[4][0]
+            if not isinstance(sockaddr_host, str):
+                continue
+            address_text = sockaddr_host.split("%", 1)[0]
             try:
                 address = ipaddress.ip_address(address_text)
             except ValueError:

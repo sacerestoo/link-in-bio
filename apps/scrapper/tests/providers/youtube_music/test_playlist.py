@@ -2,7 +2,10 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import (
+    as_str,
+    assert_common_response,
+)
 
 LIVE_URL = LIVE_TARGET_URLS["youtube_music"]["playlist"]
 PLAYLIST_ID = "PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI"
@@ -30,5 +33,5 @@ def test_youtube_music_playlist_live_response_matches_contract(mode, expected_fe
     assert provider_data["track_count"] > 0
     assert isinstance(provider_data["owner_name"], str)
     assert provider_data["owner_name"]
-    assert provider_data["owner_image_url"].startswith("https://")
+    assert as_str(provider_data["owner_image_url"]).startswith("https://")
     assert provider_data["playlist_image_url"] == response["image_url"]

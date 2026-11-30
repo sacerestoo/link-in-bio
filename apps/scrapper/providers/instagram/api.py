@@ -318,7 +318,7 @@ def extract_profile_provider_data(
                 provider_data[f"{field}_approximate"] = False
         return provider_data
 
-    provider_data: dict[str, object] = {
+    provider_data = {
         "username": _username(metadata),
         "recent_posts": _recent_posts(page, metadata),
     }

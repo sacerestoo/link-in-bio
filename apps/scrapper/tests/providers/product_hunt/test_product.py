@@ -4,7 +4,7 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import as_mappings, assert_common_response
 
 PRODUCT_URLS = (
     (LIVE_TARGET_URLS["product_hunt"]["product"], "cursor"),
@@ -43,7 +43,7 @@ def test_product_hunt_product_live_response_matches_contract(
     assert provider_data["votes_count"] >= 0
     if expected_slug == "cursor":
         assert any(
-            isinstance(maker.get("profile_image"), str)
-            and maker["profile_image"].startswith("https://")
-            for maker in provider_data["makers"]
+            isinstance(image := maker.get("profile_image"), str)
+            and image.startswith("https://")
+            for maker in as_mappings(provider_data["makers"])
         )

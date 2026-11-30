@@ -9,6 +9,7 @@ from scrapling.fetchers import Fetcher, FetcherSession
 
 from contracts.errors import MetadataRequestError
 from contracts.response import ExtractedMetadata
+from contracts.source import FetchedPage
 from sources.fetcher import FETCH_OPTIONS, FetchMode, fetch_page
 
 _API_BASE_URL = "https://api.github.com"
@@ -371,7 +372,7 @@ def _canonical_url(value: object, fallback: str) -> str:
 
 
 def extract_profile_metadata(
-    page: object,
+    page: FetchedPage,
     requested_url: str,
     final_url: str,
     provider: str,
@@ -432,7 +433,7 @@ def extract_profile_provider_data(
 
 
 def extract_repository_metadata(
-    page: object,
+    page: FetchedPage,
     requested_url: str,
     final_url: str,
     provider: str,

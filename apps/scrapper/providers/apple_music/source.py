@@ -20,7 +20,7 @@ class _JsonLdParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if (
             tag == "script"
-            and dict(attrs).get("type", "").casefold() == "application/ld+json"
+            and (dict(attrs).get("type") or "").casefold() == "application/ld+json"
         ):
             self._active = True
             self._parts = []

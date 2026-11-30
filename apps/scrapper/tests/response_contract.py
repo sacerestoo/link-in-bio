@@ -8,6 +8,26 @@ from contracts.settings import ADAPTIVE_SELECTORS_ENABLED
 from sources.fetcher import FETCH_OPTIONS
 
 
+def as_str(value: object) -> str:
+    assert isinstance(value, str), value
+    return value
+
+
+def as_int(value: object) -> int:
+    assert isinstance(value, int) and not isinstance(value, bool), value
+    return value
+
+
+def as_mapping(value: object) -> Mapping[str, object]:
+    assert isinstance(value, Mapping), value
+    return value
+
+
+def as_mappings(value: object) -> list[Mapping[str, object]]:
+    assert isinstance(value, list), value
+    return [as_mapping(item) for item in value]
+
+
 def _assert_snake_case_keys(value: object) -> None:
     if isinstance(value, Mapping):
         for key, item in value.items():
@@ -25,7 +45,8 @@ def assert_common_response(response: Mapping[str, object], requested_url: str) -
     assert MetadataResponse.__required_keys__ <= response.keys()
     assert response["requested_url"] == requested_url
     assert isinstance(response["final_url"], str) and response["final_url"]
-    assert 200 <= response["http_status"] < 300
+    http_status = response["http_status"]
+    assert isinstance(http_status, int) and 200 <= http_status < 300
     assert isinstance(response["title"], str)
     assert isinstance(response["description"], str)
     assert isinstance(response["image_url"], str)

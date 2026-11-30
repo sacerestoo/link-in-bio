@@ -1,14 +1,27 @@
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal, Protocol
 
 from contracts.response import ExtractedMetadata, FetcherName
+
+FetchMode = Literal["fetcher", "session"]
+
+
+class FetchedPage(Protocol):
+    """The response fields extractors read from a fetched or synthetic page."""
+
+    @property
+    def status(self) -> int: ...
+
+    @property
+    def url(self) -> str: ...
+
 
 PageFetcher = Callable[..., Any]
 MetadataExtractor = Callable[[Any, str, str, str], ExtractedMetadata]
 ProviderDataExtractor = Callable[[Any, ExtractedMetadata], dict[str, object]]
 TargetTypeResolver = Callable[[Any, ExtractedMetadata], str | None]
-ProviderTargetResolver = Callable[[Any, str, str, str], tuple[str, str] | None]
+ProviderTargetResolver = Callable[[Any, str, str, FetchMode], tuple[str, str] | None]
 
 
 @dataclass(frozen=True, slots=True)

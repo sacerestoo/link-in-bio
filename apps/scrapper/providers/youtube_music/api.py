@@ -12,7 +12,13 @@ from providers.youtube.api import (
     _extract_channel_provider_data,
     _extract_video_provider_data,
 )
-from sources.fetcher import FETCH_OPTIONS, FetchMode, fetch_page, post_page
+from sources.fetcher import (
+    FETCH_OPTIONS,
+    FetchMode,
+    PageSession,
+    fetch_page,
+    post_page,
+)
 
 _API_BASE_URL = "https://music.youtube.com/youtubei/v1"
 _CLIENT_NAME_ID = "67"  # WEB_REMIX
@@ -64,7 +70,7 @@ def _api_request(
     config: Mapping[str, object],
     mode: FetchMode,
     referer: str,
-    session: FetcherSession | None = None,
+    session: PageSession | None = None,
 ):
     context = _mapping(config.get("INNERTUBE_CONTEXT"))
     client = _mapping(context.get("client"))
@@ -110,7 +116,7 @@ def _fetch_youtube_music_page(
     url: str,
     mode: FetchMode,
     headers: Mapping[str, str] | None = None,
-    session: FetcherSession | None = None,
+    session: PageSession | None = None,
 ):
     html_page = fetch_page(url, mode, headers, session=session)
     if not 200 <= html_page.status < 300:

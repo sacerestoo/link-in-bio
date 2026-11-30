@@ -2,7 +2,12 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import (
+    as_mapping,
+    as_mappings,
+    as_str,
+    assert_common_response,
+)
 
 LIVE_URL = LIVE_TARGET_URLS["spotify"]["track"]
 RESOURCE_ID = "5nTtCOCds6I0PHMNtqelas"
@@ -29,14 +34,14 @@ def test_spotify_track_live_response_contains_embed_preview_and_tracks(
     assert provider_data["resource_type"] == "track"
     assert provider_data["resource_id"] == RESOURCE_ID
     assert provider_data["spotify_uri"] == f"spotify:track:{RESOURCE_ID}"
-    preview = provider_data["preview"]
+    preview = as_mapping(provider_data["preview"])
     assert preview["type"] == "track"
     assert preview["title"] == response["title"] == "Immaterial"
     assert preview["track"] == "Immaterial"
     assert preview["artist"] == "SOPHIE"
-    assert preview["image"].startswith("https://")
-    assert preview["audio"].startswith("https://")
+    assert as_str(preview["image"]).startswith("https://")
+    assert as_str(preview["audio"]).startswith("https://")
     assert preview["link"] == LIVE_URL
-    tracks = provider_data["tracks"]
+    tracks = as_mappings(provider_data["tracks"])
     assert len(tracks) == 1
     assert tracks[0]["name"] == "Immaterial"
