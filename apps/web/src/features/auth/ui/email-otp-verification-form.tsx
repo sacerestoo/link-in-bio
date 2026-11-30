@@ -6,7 +6,7 @@ import {
   verifyEmailOtp,
 } from "@/features/auth/auth";
 import { Button } from "@grabbin/ui/components/button";
-import { Field, FieldError, FieldLabel } from "@grabbin/ui/components/field";
+import { Field, FieldLabel } from "@grabbin/ui/components/field";
 import {
   InputOTP,
   InputOTPGroup,
@@ -116,9 +116,6 @@ function VerificationCode({
           ))}
         </InputOTPGroup>
       </InputOTP>
-      {error.length === 0 ? null : (
-        <FieldError className="text-xs">{error}</FieldError>
-      )}
     </Field>
   );
 }
@@ -128,11 +125,11 @@ function UseDifferentEmailButton({
 }: Readonly<{ onClick: () => void }>): ReactNode {
   return (
     <Button
-      className="font-medium text-muted-foreground"
+      className="-mx-2 text-[13px] font-normal text-muted-foreground"
       onClick={onClick}
-      size="xs"
+      size="default"
       type="button"
-      variant="link"
+      variant="ghost"
     >
       Use a different email
     </Button>
@@ -155,27 +152,27 @@ function VerificationActions({
   onVerify: () => void;
 }>): ReactNode {
   return (
-    <Field className="gap-4">
+    <Field className="gap-4 pb-6">
       <Button
-        className="w-full rounded-lg"
+        className="w-full rounded-full font-normal"
         disabled={!canVerify || isSigningIn}
         onClick={onVerify}
         pending={isSigningIn}
-        size="2xl"
+        size="lg"
         type="button"
         variant="outline"
       >
         Verify code
       </Button>
-      <div className="flex flex-col items-center gap-1">
+      <div className="flex flex-row items-center justify-between gap-0">
         <Button
-          className="w-full rounded-full text-muted-foreground"
+          className="-mx-2 text-[13px] font-normal text-muted-foreground"
           disabled={isSending}
           onClick={onResend}
           pending={isSending}
-          size="xs"
+          size="default"
           type="button"
-          variant="link"
+          variant="ghost"
         >
           Resend code
         </Button>
@@ -195,19 +192,21 @@ export default function EmailOtpVerificationForm({
 
   return (
     <section className="w-full rounded-2xl bg-background">
-      <header className="mb-6 space-y-1 text-center">
-        <h1 className="text-xl font-medium tracking-tight">Check your inbox</h1>
+      <header className="mb-6 space-y-1 p-4 pt-0 pb-2 text-center">
+        <h1 className="text-base font-medium tracking-tight">
+          Check your inbox
+        </h1>
         <div>
-          <p className="text-sm text-balance text-muted-foreground">
+          <p className="text-[13px] text-balance text-muted-foreground">
             We sent a verification code to{" "}
             <strong className="font-medium text-foreground">{email}</strong>
           </p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             It expires in 5 minutes.
           </p>
         </div>
       </header>
-      <div className="grid w-full gap-4">
+      <div className="grid w-full gap-4 px-6">
         <VerificationCode
           error={state.error}
           onChange={(value) => {

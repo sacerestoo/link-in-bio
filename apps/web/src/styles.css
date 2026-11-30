@@ -1,2 +1,28 @@
 @import "@grabbin/ui/styles/globals.css";
+
+.bencho-image-accordion {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.bencho-image-accordion__cell {
+  position: relative;
+  flex-basis: 0;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bencho-image-accordion__cell img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
 @import "@grabbin/ui/styles/drawer.css";

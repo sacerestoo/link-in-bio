@@ -1,3 +1,4 @@
+import AuthDialogLink from "@/lib/auth-dialog-link";
 import { Link } from "@tanstack/react-router";
 
 export function PublicFooter() {
@@ -26,13 +27,9 @@ export function PublicFooter() {
           </Link>
         </li>
         <li>
-          <Link
-            to="/sign-in"
-            search={{ redirectTo: undefined }}
-            className="transition-colors hover:text-foreground focus-visible:text-foreground"
-          >
+          <AuthDialogLink className="transition-colors hover:text-foreground focus-visible:text-foreground">
             Sign in
-          </Link>
+          </AuthDialogLink>
         </li>
         <li>
           <Link

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import NotFound from "@/features/app-shell/ui/not-found";
 import { Providers } from "@/features/app-shell/ui/providers";
 import { RootError } from "@/features/app-shell/ui/root-error";
+import AuthRouteDialog from "@/features/auth/ui/auth-route-dialog";
 import {
   createRootRouteWithContext,
   HeadContent,
@@ -63,6 +64,7 @@ function RootComponent(): ReactNode {
         />
         <Providers queryClient={queryClient}>
           <Outlet />
+          <AuthRouteDialog />
         </Providers>
         <Scripts />
       </body>

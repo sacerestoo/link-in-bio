@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactElement } from "react";
+import AuthDialogLink from "@/lib/auth-dialog-link";
 import { Button } from "@grabbin/ui/components/button";
 import { cn } from "@grabbin/ui/lib/utils";
-import { Link } from "@tanstack/react-router";
 
 type CreateYoursLinkProps = Pick<
   ComponentProps<typeof Button>,
@@ -21,13 +21,7 @@ export default function CreateYoursLink({
       variant={variant}
       size={size}
       className={cn("rounded-full", className)}
-      render={
-        <Link
-          to="/sign-in"
-          search={{ redirectTo: undefined }}
-          preload={false}
-        />
-      }
+      render={<AuthDialogLink />}
     >
       Create yours
     </Button>

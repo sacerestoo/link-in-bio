@@ -33,7 +33,7 @@ export default function HandleForm({
   );
   return (
     <form
-      className="space-y-3"
+      className="mx-6 space-y-3"
       onSubmit={(event) => {
         event.preventDefault();
         onConfirmed(handleInput);
@@ -50,12 +50,12 @@ export default function HandleForm({
         value={handleInput}
       />
       <Button
-        className="w-full rounded-xl"
+        className="w-full rounded-full"
         disabled={checking || checkedHandle !== handleInput}
         pending={checking}
         type="submit"
         variant="outline"
-        size="2xl"
+        size="lg"
       >
         Continue
       </Button>

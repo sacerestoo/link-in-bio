@@ -1,30 +1,50 @@
 "use client";
 
+import type { AuthMode, AuthRouteChangeHandler } from "@/lib/auth-types";
 import { socialProviders, type SocialProvider } from "@/features/auth/auth";
 import EmailOtpForm from "@/features/auth/ui/email-otp-form";
 import EmailOtpVerificationForm from "@/features/auth/ui/email-otp-verification-form";
 import HandleForm from "@/features/auth/ui/handle-form";
+import ImageAccordion from "@/features/auth/ui/image-accordion";
 import { Button } from "@grabbin/ui/components/button";
 import { Link } from "@tanstack/react-router";
 import { Activity, type ReactNode } from "react";
 
-export type AuthMode = "sign-in" | "sign-up";
-
 function SignUpLink({
   mode,
   redirectTo,
-}: Readonly<{ mode: AuthMode; redirectTo: string | undefined }>): ReactNode {
+  onAuthRouteChange,
+}: Readonly<{
+  mode: AuthMode;
+  redirectTo: string | undefined;
+  onAuthRouteChange: AuthRouteChangeHandler | undefined;
+}>): ReactNode {
   const isSignUp = mode === "sign-up";
   const to = isSignUp ? "/sign-in" : "/sign-up";
+  const nextMode = isSignUp ? "sign-in" : "sign-up";
 
   return (
-    <p className="mt-6 text-center text-xs text-muted-foreground">
+    <p className="mt-2 p-3 pb-5 text-center text-xs text-muted-foreground">
       {isSignUp ? "Already have an account? " : "Don't have an account? "}
       <Link
-        className="font-medium text-brand underline-offset-4 hover:underline"
+        className="text-brand underline-offset-2 hover:underline"
         to={to}
         search={{ redirectTo }}
         preload={false}
+        onClick={(event) => {
+          if (
+            onAuthRouteChange === undefined ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          ) {
+            return;
+          }
+          event.preventDefault();
+          onAuthRouteChange(nextMode);
+        }}
       >
         {isSignUp ? "Sign in" : "Register"}
       </Link>
@@ -40,27 +60,28 @@ function SocialProviderButtons({
   onSignIn: (provider: SocialProvider) => void;
 }>): ReactNode {
   return (
-    <div className="flex justify-center gap-3">
+    <div className="grid grid-cols-3 gap-1">
       {socialProviders.map((provider) => (
         <Button
           key={provider.id}
           aria-label={provider.label}
-          className="size-12 rounded-full"
+          className="w-full rounded-md font-normal"
           disabled={pendingProvider !== undefined}
           pending={pendingProvider === provider.id}
           onClick={() => {
             onSignIn(provider.id);
           }}
           type="button"
-          variant="secondary"
-          size="icon-lg"
+          variant="outline"
+          size="lg"
         >
           <img
             alt=""
-            height={20}
+            height={16}
             src={provider.icon}
-            width={20}
+            width={16}
           />
+          {provider.label}
         </Button>
       ))}
     </div>
@@ -71,10 +92,12 @@ function AuthFeedback({
   mode,
   errorMessage,
   redirectTo,
+  onAuthRouteChange,
 }: Readonly<{
   mode: AuthMode;
   errorMessage: string | undefined;
   redirectTo: string | undefined;
+  onAuthRouteChange: AuthRouteChangeHandler | undefined;
 }>): ReactNode {
   return (
     <>
@@ -88,22 +111,28 @@ function AuthFeedback({
       )}
       <SignUpLink
         mode={mode}
+        onAuthRouteChange={onAuthRouteChange}
         redirectTo={redirectTo}
       />
     </>
   );
 }
 
-function AuthHeading({ title }: Readonly<{ title: string }>): ReactNode {
+function AuthHeading({
+  title,
+  description,
+}: Readonly<{ title: string; description: string }>): ReactNode {
   return (
-    <header className="mb-6 space-y-1 text-center">
-      <h1 className="text-xl font-medium tracking-tight">{title}</h1>
+    <header className="mb-4 space-y-1 text-center">
+      <h1 className="text-base font-medium tracking-tight">{title}</h1>
+      <p className="text-[13px] text-muted-foreground">{description}</p>
     </header>
   );
 }
 
 type AuthPanelProps = Readonly<{
   mode: AuthMode;
+  onAuthRouteChange?: AuthRouteChangeHandler;
   initialHandle: string | undefined;
   redirectTo: string | undefined;
   confirmedHandle: string | undefined;
@@ -124,6 +153,7 @@ type AuthStartStageProps = Omit<
 
 function AuthStartStage({
   mode,
+  onAuthRouteChange,
   initialHandle,
   redirectTo,
   confirmedHandle,
@@ -139,11 +169,18 @@ function AuthStartStage({
     ? "Choose your handle"
     : mode === "sign-up"
       ? "Create your account"
-      : "Good to see you again";
+      : "Sign in to Grabbin";
+  const description =
+    mode === "sign-up"
+      ? "Customize your page. Everything you need is here."
+      : "Good to see you again.";
 
   return (
     <section className="rounded-2xl bg-background">
-      <AuthHeading title={title} />
+      <AuthHeading
+        title={title}
+        description={description}
+      />
       {isChoosingHandle ? (
         <HandleForm
           initialHandle={initialHandle}
@@ -151,8 +188,15 @@ function AuthStartStage({
           onInvalidInitialHandle={onInvalidInitialHandle}
         />
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="mx-6 flex flex-col gap-4">
           <EmailOtpForm onOtpSent={onOtpSent} />
+
+          <div className="flex items-center gap-3">
+            <div className="h-[0.5px] flex-1 bg-border" />
+            <p className="text-[13px] text-muted-foreground/40">or</p>
+            <div className="h-[0.5px] flex-1 bg-border" />
+          </div>
+
           <SocialProviderButtons
             onSignIn={onSignIn}
             pendingProvider={pendingProvider}
@@ -162,6 +206,7 @@ function AuthStartStage({
       <AuthFeedback
         errorMessage={errorMessage}
         mode={mode}
+        onAuthRouteChange={onAuthRouteChange}
         redirectTo={redirectTo}
       />
     </section>
@@ -171,6 +216,7 @@ function AuthStartStage({
 export default function AuthPanel(props: AuthPanelProps): ReactNode {
   const {
     mode,
+    onAuthRouteChange,
     emailOtp,
     initialHandle,
     redirectTo,
@@ -185,13 +231,17 @@ export default function AuthPanel(props: AuthPanelProps): ReactNode {
   } = props;
 
   return (
-    <div className="w-full max-w-sm">
+    <div className="mx-auto w-full max-w-sm">
+      <div className="mb-4 flex justify-center p-4 pb-2">
+        <ImageAccordion />
+      </div>
       <Activity mode={emailOtp === undefined ? "visible" : "hidden"}>
         <AuthStartStage
           confirmedHandle={confirmedHandle}
           errorMessage={errorMessage}
           initialHandle={initialHandle}
           mode={mode}
+          onAuthRouteChange={onAuthRouteChange}
           onConfirmed={onConfirmed}
           onInvalidInitialHandle={onInvalidInitialHandle}
           onOtpSent={onOtpSent}

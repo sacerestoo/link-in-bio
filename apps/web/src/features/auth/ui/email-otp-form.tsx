@@ -25,7 +25,7 @@ function EmailField({
   onChange: (email: string) => void;
 }>): ReactNode {
   return (
-    <Field>
+    <Field className="min-w-0 flex-1">
       <FieldLabel
         className="sr-only"
         htmlFor="email"
@@ -42,7 +42,7 @@ function EmailField({
         }}
         placeholder="Email"
         required
-        size="2xl"
+        size="lg"
         type="email"
         value={email}
       />
@@ -95,21 +95,21 @@ export default function EmailOtpForm({
         void submit(event, email);
       }}
     >
-      <FieldGroup className="gap-4">
+      <FieldGroup className="flex flex-row items-center gap-2.5">
         <EmailField
           email={email}
           errorMessage={errorMessage}
           onChange={setEmail}
         />
-        <Field>
+        <Field className="w-fit shrink-0">
           <Button
-            className="w-full rounded-xl"
+            className="w-fit rounded-full font-normal"
             pending={isPending}
-            size="2xl"
+            size="lg"
             type="submit"
-            variant="default"
+            variant="outline"
           >
-            Send OTP
+            Send code
           </Button>
         </Field>
       </FieldGroup>
