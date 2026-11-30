@@ -65,10 +65,7 @@ function HandleInputControl({
   onChange: (value: string) => void;
 }>): ReactNode {
   return (
-    <InputGroup
-      size="2xl"
-      variant="flat"
-    >
+    <InputGroup size="lg">
       <InputGroupInput
         autoCapitalize="none"
         autoComplete="off"
@@ -98,7 +95,10 @@ function HandleStatusAddon({
   if (!checking && !isValid) return null;
 
   return (
-    <InputGroupAddon align="inline-end">
+    <InputGroupAddon
+      align="inline-end"
+      className="pr-0.5"
+    >
       {checking ? (
         <Loading className="size-4" />
       ) : (
