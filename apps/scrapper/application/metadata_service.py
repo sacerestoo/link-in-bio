@@ -1,7 +1,7 @@
 import logging
 from urllib.parse import urlsplit
 
-from contracts.errors import MetadataRequestError
+from contracts.errors import MetadataRequestError, UpstreamResponseError
 from contracts.response import FetcherName, MetadataResponse, build_metadata_response
 from contracts.settings import MAX_HTML_BYTES
 from routing import validate_public_url
@@ -93,6 +93,8 @@ def process_metadata_request(
         or page.headers.get("cf-mitigated", "")
     ).casefold()
     if not 200 <= page_status < 300 or challenge_action == "challenge":
+        if provider in _TOKEN_PROVIDERS and page_status == 401:
+            raise UpstreamResponseError(page_status)
         logger.warning(
             "Metadata source returned status %s for %s; returning fallback metadata.",
             page_status,
