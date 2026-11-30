@@ -82,10 +82,25 @@ export const pageQueries = {
     }),
 };
 
-export const useMyPage = (enabled = true) =>
+type UseMyPageOptions = Readonly<{
+  enabled?: boolean;
+  revalidateOnEnable?: boolean;
+}>;
+
+export const useMyPage = ({
+  enabled = true,
+  revalidateOnEnable = false,
+}: UseMyPageOptions = {}) =>
   useQuery({
     ...pageQueries.myPage(),
     enabled,
+    ...(revalidateOnEnable
+      ? {
+          staleTime: 0,
+          refetchOnWindowFocus: false,
+          refetchOnReconnect: false,
+        }
+      : {}),
     select: (page) => (page === null ? null : selectProfileFields(page)),
   });
 

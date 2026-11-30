@@ -4,6 +4,7 @@ import NotFound from "@/features/app-shell/ui/not-found";
 import { Providers } from "@/features/app-shell/ui/providers";
 import { RootError } from "@/features/app-shell/ui/root-error";
 import AuthRouteDialog from "@/features/auth/ui/auth-route-dialog";
+import { pageQueries } from "@/features/page/queries";
 import {
   createRootRouteWithContext,
   HeadContent,
@@ -23,6 +24,8 @@ const jsonLd = {
   url: "https://grabbin.me",
   logo: "https://grabbin.me/favicon.svg",
 };
+
+const myPageQueryOptions = pageQueries.myPage();
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
@@ -64,7 +67,7 @@ function RootComponent(): ReactNode {
         />
         <Providers queryClient={queryClient}>
           <Outlet />
-          <AuthRouteDialog />
+          <AuthRouteDialog myPageQuery={myPageQueryOptions} />
         </Providers>
         <Scripts />
       </body>
