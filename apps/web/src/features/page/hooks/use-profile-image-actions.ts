@@ -171,7 +171,6 @@ export const useProfileImageActions = (
     void removeImageAndClearLocalPreview({
       onRemove: async () => {
         await remove.mutateAsync();
-        updateProfileImageCache(queryClient, handle, null);
       },
       onLocalPreviewUrlChange: setLocalPreviewUrl,
     });

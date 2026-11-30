@@ -29,6 +29,9 @@ export type PageSaveVariables = Readonly<{
 type PageSaveContext = Readonly<{
   previousPage: PageResponse | undefined;
 }>;
+type RemoveProfileImageContext = Readonly<{
+  previousImage: Pick<PageResponse, "imageKey" | "imageCrop"> | undefined;
+}>;
 
 export const pageMutationKeys = {
   savePage: (handle: Handle) =>
@@ -214,8 +217,40 @@ export const pageMutations = {
       },
     }),
   removeImage: (handle: Handle) =>
-    mutationOptions({
+    mutationOptions<void, Error, void, RemoveProfileImageContext>({
       mutationKey: [...pageQueries.byHandle(handle), "profile-image-remove"],
       mutationFn: () => removeProfileImage(handle),
+      onMutate: async (...args) => {
+        const [, { client }] = args;
+        await client.cancelQueries({
+          queryKey: pageQueries.byHandle(handle),
+        });
+        const previousImage = client.getQueryData<PageResponse>(
+          pageQueries.byHandle(handle),
+        );
+        if (previousImage !== undefined)
+          client.setQueryData<PageResponse>(
+            pageQueries.byHandle(handle),
+            (page) =>
+              page ? { ...page, imageKey: null, imageCrop: null } : page,
+          );
+        return {
+          previousImage:
+            previousImage === undefined
+              ? undefined
+              : {
+                  imageKey: previousImage.imageKey,
+                  imageCrop: previousImage.imageCrop,
+                },
+        };
+      },
+      onError: (...args) => {
+        const [, , context, { client }] = args;
+        if (context?.previousImage !== undefined)
+          client.setQueryData<PageResponse>(
+            pageQueries.byHandle(handle),
+            (page) => (page ? { ...page, ...context.previousImage } : page),
+          );
+      },
     }),
 };
