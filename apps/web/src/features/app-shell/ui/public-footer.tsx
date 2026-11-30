@@ -71,7 +71,7 @@ export function PublicFooter() {
             href="https://discord.gg/U4NNF9hMms"
             target="_blank"
             rel="noreferrer"
-            className="transition-colors hover:text-foreground focus-visible:text-foreground"
+            className="relative top-px transition-colors hover:text-foreground focus-visible:text-foreground"
           >
             Community
           </a>
