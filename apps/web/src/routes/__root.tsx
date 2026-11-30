@@ -74,26 +74,29 @@ function RootComponent(): ReactNode {
 }
 
 function RootContent(): ReactNode {
-  const maskedLocation = useLocation({
-    select: (location) => location.maskedLocation,
-  });
-  const isAuthMasked =
-    maskedLocation?.pathname === "/sign-in" ||
-    maskedLocation?.pathname === "/sign-up";
-  const myPage = useMyPage({
-    enabled: isAuthMasked,
-    revalidateOnEnable: true,
+  const isAuthMasked = useLocation({
+    select: (location) => {
+      const pathname = location.maskedLocation?.pathname;
+      return pathname === "/sign-in" || pathname === "/sign-up";
+    },
   });
 
   return (
     <>
       <Outlet />
-      <AuthRouteDialogHost
-        isAuthMasked={isAuthMasked}
-        page={myPage.data}
-        isFetching={myPage.isFetching}
-        isError={myPage.isError}
-      />
+      {isAuthMasked ? <MaskedAuthRouteDialog /> : null}
     </>
+  );
+}
+
+function MaskedAuthRouteDialog(): ReactNode {
+  const myPage = useMyPage({ revalidateOnEnable: true });
+
+  return (
+    <AuthRouteDialogHost
+      page={myPage.data}
+      isFetching={myPage.isFetching}
+      isError={myPage.isError}
+    />
   );
 }

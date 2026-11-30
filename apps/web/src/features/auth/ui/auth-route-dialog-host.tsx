@@ -3,14 +3,12 @@ import { useEffect, type ReactElement } from "react";
 import AuthRouteDialog from "./auth-route-dialog";
 
 type AuthRouteDialogHostProps = Readonly<{
-  isAuthMasked: boolean;
   page: Readonly<{ handle: string }> | null | undefined;
   isFetching: boolean;
   isError: boolean;
 }>;
 
 export function AuthRouteDialogHost({
-  isAuthMasked,
   page,
   isFetching,
   isError,
@@ -19,7 +17,7 @@ export function AuthRouteDialogHost({
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!isAuthMasked || handle === undefined || isFetching || isError) {
+    if (handle === undefined || isFetching || isError) {
       return;
     }
 
@@ -31,14 +29,11 @@ export function AuthRouteDialogHost({
     }).catch((error: unknown) => {
       console.error("Failed to redirect a signed-in user.", error);
     });
-  }, [handle, isAuthMasked, isError, isFetching, navigate]);
+  }, [handle, isError, isFetching, navigate]);
 
   const isPageCheckResolved = page !== undefined || isError;
   const isEnabled =
-    isAuthMasked &&
-    isPageCheckResolved &&
-    !isFetching &&
-    (page === null || isError);
+    isPageCheckResolved && !isFetching && (page === null || isError);
 
   return <AuthRouteDialog isEnabled={isEnabled} />;
 }
