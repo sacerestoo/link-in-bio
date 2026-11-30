@@ -2,7 +2,10 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import (
+    as_str,
+    assert_common_response,
+)
 
 LIVE_URL = LIVE_TARGET_URLS["linkedin"]["profile"]
 
@@ -18,4 +21,4 @@ def test_linkedin_profile_live_response_matches_contract():
     assert provider_data["person_slug"] == "satyanadella"
     assert provider_data["full_name"]
     assert provider_data["headline"]
-    assert provider_data["profile_image_url"].startswith("https://")
+    assert as_str(provider_data["profile_image_url"]).startswith("https://")

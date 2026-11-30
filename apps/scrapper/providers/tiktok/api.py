@@ -2,6 +2,7 @@ import json
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 from urllib.parse import quote, unquote, urlsplit
 
 from yt_dlp import YoutubeDL
@@ -9,15 +10,18 @@ from yt_dlp.utils import DownloadError, ExtractorError
 
 from contracts.errors import MetadataRequestError
 from contracts.response import ExtractedMetadata
+from contracts.source import FetchedPage
 from sources.fetcher import FetchMode
+
+if TYPE_CHECKING:
+    from yt_dlp import _Params
 
 _HANDLE = re.compile(r"[A-Za-z0-9._]{1,30}")
 _VIDEO_ID = re.compile(r"[0-9]{1,40}")
 _TIKTOK_FAVICON = "https://www.tiktok.com/favicon.ico"
-_YDL_OPTIONS = {
+_YDL_OPTIONS: "_Params" = {
     "quiet": True,
     "no_warnings": True,
-    "skip_download": True,
     "noplaylist": True,
     "socket_timeout": 12,
     "retries": 1,
@@ -287,7 +291,7 @@ def _fetch_video(
 
 
 def _extract_profile_metadata(
-    page: object,
+    page: FetchedPage,
     requested_url: str,
     final_url: str,
     provider: str,
@@ -319,7 +323,7 @@ def _extract_profile_provider_data(
 
 
 def _extract_video_metadata(
-    page: object,
+    page: FetchedPage,
     requested_url: str,
     final_url: str,
     provider: str,

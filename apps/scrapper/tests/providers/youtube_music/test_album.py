@@ -2,7 +2,10 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import (
+    as_str,
+    assert_common_response,
+)
 
 ALBUM_URLS = (
     (LIVE_TARGET_URLS["youtube_music"]["album"], "MPREb_IInSY5QXXrW"),
@@ -40,5 +43,5 @@ def test_youtube_music_album_live_response_matches_contract(
     assert provider_data["total_duration_seconds"] > 0
     assert isinstance(provider_data["artist_name"], str)
     assert provider_data["artist_name"]
-    assert provider_data["artist_image_url"].startswith("https://")
+    assert as_str(provider_data["artist_image_url"]).startswith("https://")
     assert provider_data["album_image_url"] == response["image_url"]

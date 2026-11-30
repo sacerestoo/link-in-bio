@@ -6,6 +6,7 @@ from urllib.parse import unquote, urlencode, urlsplit
 
 from contracts.errors import MetadataRequestError
 from contracts.response import ExtractedMetadata
+from contracts.source import FetchedPage
 from sources.fetcher import FetchMode, fetch_page
 
 _API_BASE_URL = "https://api.twitch.tv/helix"
@@ -107,7 +108,7 @@ def _first_item(page: object, kind: str) -> dict[str, object]:
     return item
 
 
-def _synthetic_page(page: object, kind: str, **data: object) -> TwitchApiPage:
+def _synthetic_page(page: FetchedPage, kind: str, **data: object) -> TwitchApiPage:
     return TwitchApiPage(
         body=json.dumps({"kind": kind, **data}, ensure_ascii=False).encode("utf-8"),
         status=page.status,
@@ -177,7 +178,7 @@ def _resource(page: object, kind: str) -> Mapping[str, object]:
 
 
 def _extract_profile_metadata(
-    page: object,
+    page: FetchedPage,
     requested_url: str,
     final_url: str,
     provider: str,
@@ -239,7 +240,7 @@ def _thumbnail_url(value: object) -> str:
 
 
 def _extract_video_metadata(
-    page: object,
+    page: FetchedPage,
     requested_url: str,
     final_url: str,
     provider: str,

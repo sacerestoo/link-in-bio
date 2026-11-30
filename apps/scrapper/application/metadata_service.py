@@ -2,7 +2,12 @@ import logging
 from urllib.parse import urlsplit
 
 from contracts.errors import MetadataRequestError, UpstreamResponseError
-from contracts.response import FetcherName, MetadataResponse, build_metadata_response
+from contracts.response import (
+    ExtractedMetadata,
+    FetcherName,
+    MetadataResponse,
+    build_metadata_response,
+)
 from contracts.settings import MAX_HTML_BYTES
 from routing import validate_public_url
 from sources.fetcher import FetchMode
@@ -19,7 +24,7 @@ def _build_fallback_response(
     target: str,
     fetcher: FetcherName,
 ) -> MetadataResponse:
-    metadata = {
+    metadata: ExtractedMetadata = {
         "requested_url": requested_url,
         "final_url": final_url,
         "provider": provider,

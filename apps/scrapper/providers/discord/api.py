@@ -5,6 +5,7 @@ from urllib.parse import quote, urlencode, urlsplit
 
 from contracts.errors import MetadataRequestError
 from contracts.response import ExtractedMetadata
+from contracts.source import FetchedPage
 from sources.fetcher import FetchMode, fetch_page
 
 _API_BASE_URL = "https://discord.com/api/v10/invites"
@@ -84,7 +85,7 @@ def _invite_matches_request(payload: Mapping[str, object], requested_url: str) -
 
 
 def extract_metadata(
-    page: object,
+    page: FetchedPage,
     requested_url: str,
     final_url: str,
     provider: str,

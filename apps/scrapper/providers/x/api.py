@@ -167,6 +167,11 @@ def _extract_metadata(
 ) -> ExtractedMetadata:
     payload = _tweet_payload(page, requested_url)
     user = payload["user"]
+    if not isinstance(user, dict):  # _tweet_payload already rejected this.
+        raise MetadataRequestError(
+            "The X Syndication API returned an incomplete post.",
+            502,
+        )
     screen_name = _safe_handle(user.get("screen_name"))
     tweet_id = payload["id_str"]
     canonical_url = (
@@ -378,4 +383,5 @@ def _extract_profile_provider_data(
         body.decode("utf-8", errors="replace") if isinstance(body, bytes) else str(body)
     )
     raw_count = _RAW_FOLLOWER_COUNT.search(html)
-    return _parse_follower_count(raw_count.group(1)) if raw_count else {}
+    parsed = _parse_follower_count(raw_count.group(1)) if raw_count else None
+    return parsed or {}

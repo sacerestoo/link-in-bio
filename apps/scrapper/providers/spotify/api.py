@@ -10,6 +10,8 @@ from datetime import UTC, datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from urllib.parse import parse_qs, quote, unquote, urljoin, urlsplit
 
+from scrapling.parser import Selector
+
 from contracts.errors import MetadataRequestError
 from contracts.response import ExtractedMetadata
 from contracts.settings import MAX_HTML_BYTES
@@ -143,7 +145,7 @@ def _fetch_artist_share_metadata(
     return description or None, _monthly_listeners_from_description(description)
 
 
-def _script_entity(page: object) -> dict[str, object] | None:
+def _script_entity(page: Selector) -> dict[str, object] | None:
     scripts = page.css("body script")
     for marker in ("resource", "initial-state", "__NEXT_DATA__"):
         script = next(
@@ -316,18 +318,14 @@ def _get_images(data: Mapping[str, object]) -> list[Mapping[str, object]]:
     return [item for item in candidates if isinstance(item, Mapping)]
 
 
+def _image_width(image: Mapping[str, object]) -> int:
+    width = image.get("width")
+    return width if isinstance(width, int) and not isinstance(width, bool) else 0
+
+
 def _largest_image_url(data: Mapping[str, object]) -> str | None:
     images = _get_images(data)
-    image = max(
-        images,
-        key=lambda item: (
-            item.get("width")
-            if isinstance(item.get("width"), int)
-            and not isinstance(item.get("width"), bool)
-            else 0
-        ),
-        default=None,
-    )
+    image = max(images, key=_image_width, default=None)
     url = image.get("url") if image is not None else None
     return url if isinstance(url, str) and url else None
 

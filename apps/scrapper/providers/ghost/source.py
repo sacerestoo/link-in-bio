@@ -77,7 +77,7 @@ class _JsonLdParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if (
             tag == "script"
-            and dict(attrs).get("type", "").casefold() == "application/ld+json"
+            and (dict(attrs).get("type") or "").casefold() == "application/ld+json"
         ):
             self._active = True
             self._parts = []
@@ -154,33 +154,24 @@ def _plain_text(value: object, limit: int = 2000) -> str:
     return " ".join(" ".join(parser.parts).split())[:limit]
 
 
+def _entity_types(entity: dict[str, object]) -> set[object]:
+    value = entity.get("@type")
+    return set(value) if isinstance(value, list) else {value}
+
+
 def _entity(page: Any, *, post: bool) -> dict[str, object]:
     entities = _json_entities(page)
     post_types = {"Article", "BlogPosting", "NewsArticle"}
     if post:
         return next(
-            (
-                entity
-                for entity in entities
-                if set(
-                    entity.get("@type", [])
-                    if isinstance(entity.get("@type"), list)
-                    else [entity.get("@type")]
-                )
-                & post_types
-            ),
+            (entity for entity in entities if _entity_types(entity) & post_types),
             {},
         )
     return next(
         (
             entity
             for entity in entities
-            if set(
-                entity.get("@type", [])
-                if isinstance(entity.get("@type"), list)
-                else [entity.get("@type")]
-            )
-            & {"WebSite", "Organization", "Blog"}
+            if _entity_types(entity) & {"WebSite", "Organization", "Blog"}
         ),
         entities[0] if entities else {},
     )
@@ -309,7 +300,7 @@ def resolve_ghost_provider_target(
     page: Any,
     requested_url: str,
     final_url: str,
-    mode: str,
+    mode: FetchMode,
 ) -> tuple[str, str] | None:
     if not _is_ghost_page(page, requested_url, final_url, mode):
         return None
@@ -364,6 +355,7 @@ def _post_data(page: Any, metadata: ExtractedMetadata) -> dict[str, object]:
         or metadata["image_url"]
     )
     content = _string(api.get("html"))
+    tags = api.get("tags")
     return {
         "post_slug": slug,
         "title": headline or metadata["title"],
@@ -383,10 +375,10 @@ def _post_data(page: Any, metadata: ExtractedMetadata) -> dict[str, object]:
         "feature_image_url": image,
         "tags": [
             _string(tag.get("name"))
-            for tag in api.get("tags", [])
+            for tag in tags
             if isinstance(tag, dict) and _string(tag.get("name"))
         ]
-        if isinstance(api.get("tags"), list)
+        if isinstance(tags, list)
         else [],
         "reading_time_minutes": api.get("reading_time"),
         "content_html": content[:30_000],

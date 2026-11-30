@@ -2,7 +2,10 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import (
+    as_int,
+    assert_common_response,
+)
 
 LIVE_URL = LIVE_TARGET_URLS["apple_music"]["playlist"]
 
@@ -18,4 +21,4 @@ def test_apple_music_playlist_live_response_matches_contract():
     assert response["provider"] == "apple_music"
     assert response["target_type"] == "playlist"
     assert provider_data["playlist_id"] == "pl.606afcbb70264d2eb2b51d8dbcfa6a12"
-    assert provider_data["track_count"] > 0
+    assert as_int(provider_data["track_count"]) > 0

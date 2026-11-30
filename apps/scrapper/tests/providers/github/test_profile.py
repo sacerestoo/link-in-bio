@@ -5,7 +5,10 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import (
+    as_str,
+    assert_common_response,
+)
 
 USER_PROFILE_URL = LIVE_TARGET_URLS["github"]["user_profile"]
 ORGANIZATION_PROFILE_URL = LIVE_TARGET_URLS["github"]["organization_profile"]
@@ -28,7 +31,7 @@ def test_github_user_profile_live_response_matches_contract(mode, expected_fetch
     assert type(provider_data["followers"]) is int
     assert provider_data["followers"] >= 0
     if os.environ.get("GITHUB_TOKEN"):
-        graph = json.loads(provider_data["github_contribution_graph"])
+        graph = json.loads(as_str(provider_data["github_contribution_graph"]))
         assert type(graph["total_contributions"]) is int
         assert graph["weeks"]
 

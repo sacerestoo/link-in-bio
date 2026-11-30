@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 
 from contracts.errors import MetadataRequestError
 from contracts.response import ExtractedMetadata
+from contracts.source import FetchedPage
 from sources.fetcher import FetchMode, fetch_page
 
 _API_BASE_URL = "https://api-channel.sooplive.com/v1.1/channel"
@@ -80,7 +81,7 @@ def _canonical_url(requested_url: str) -> str:
 
 
 def extract_metadata(
-    page: object,
+    page: FetchedPage,
     requested_url: str,
     final_url: str,
     provider: str,

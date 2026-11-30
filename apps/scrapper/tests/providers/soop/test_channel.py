@@ -2,7 +2,10 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import (
+    as_str,
+    assert_common_response,
+)
 
 LIVE_URL = LIVE_TARGET_URLS["soop"]["channel"]
 USER_ID = "devil0108"
@@ -35,6 +38,6 @@ def test_soop_channel_live_response_matches_contract(mode, expected_fetcher):
     assert (
         isinstance(provider_data["profile_text"], str) and provider_data["profile_text"]
     )
-    assert provider_data["profile_image"].startswith("https://")
+    assert as_str(provider_data["profile_image"]).startswith("https://")
     assert type(provider_data["favorite_count"]) is int
     assert provider_data["favorite_count"] > 0

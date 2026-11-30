@@ -2,7 +2,10 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import (
+    as_int,
+    assert_common_response,
+)
 
 LIVE_URL = LIVE_TARGET_URLS["medium"]["author"]
 
@@ -16,4 +19,4 @@ def test_medium_author_live_response_matches_contract():
     assert response["provider"] == "medium"
     assert response["target_type"] == "author"
     assert provider_data["handle"] == "levelsio"
-    assert provider_data["story_count"] > 0
+    assert as_int(provider_data["story_count"]) > 0

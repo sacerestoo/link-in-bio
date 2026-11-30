@@ -23,7 +23,7 @@ class _JsonScriptParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if (
             tag == "script"
-            and dict(attrs).get("type", "").casefold() == "application/json"
+            and (dict(attrs).get("type") or "").casefold() == "application/json"
         ):
             self._current_script = []
 

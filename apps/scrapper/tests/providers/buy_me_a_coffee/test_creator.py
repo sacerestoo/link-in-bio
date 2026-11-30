@@ -2,7 +2,10 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import (
+    as_str,
+    assert_common_response,
+)
 
 LIVE_URL = LIVE_TARGET_URLS["buy_me_a_coffee"]["creator"]
 FETCH_MODES = (("fetcher", "Fetcher"), ("session", "FetcherSession"))
@@ -27,4 +30,4 @@ def test_buy_me_a_coffee_creator_live_response_matches_contract(mode, expected_f
     assert isinstance(provider_data["bio"], str) and provider_data["bio"]
     assert type(provider_data["supporter_count"]) is int
     assert provider_data["supporter_count"] > 0
-    assert provider_data["profile_image_url"].startswith("https://")
+    assert as_str(provider_data["profile_image_url"]).startswith("https://")

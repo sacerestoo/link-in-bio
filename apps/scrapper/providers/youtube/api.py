@@ -7,6 +7,7 @@ from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 
 from contracts.errors import MetadataRequestError
 from contracts.response import ExtractedMetadata
+from contracts.source import FetchedPage
 from sources.fetcher import FetchMode, fetch_page
 
 _API_BASE_URL = "https://www.googleapis.com/youtube/v3"
@@ -71,7 +72,7 @@ def _first_item(payload: dict[str, object]) -> dict[str, object] | None:
     return next((item for item in items if isinstance(item, dict)), None)
 
 
-def _synthetic_page(page: object, kind: str, **data: object) -> YouTubeApiPage:
+def _synthetic_page(page: FetchedPage, kind: str, **data: object) -> YouTubeApiPage:
     payload = {"kind": kind, **data}
     return YouTubeApiPage(
         body=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
@@ -240,7 +241,7 @@ def _resource(page: object, kind: str) -> tuple[dict[str, object], dict[str, obj
 
 
 def _extract_channel_metadata(
-    page: object,
+    page: FetchedPage,
     requested_url: str,
     final_url: str,
     provider: str,
@@ -305,7 +306,7 @@ def _extract_channel_provider_data(
 
 
 def _extract_video_metadata(
-    page: object,
+    page: FetchedPage,
     requested_url: str,
     final_url: str,
     provider: str,

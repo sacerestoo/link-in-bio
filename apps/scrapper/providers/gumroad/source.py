@@ -4,7 +4,7 @@ import re
 from urllib.parse import quote, urlsplit
 
 from contracts.response import ExtractedMetadata
-from contracts.source import MetadataSource
+from contracts.source import FetchedPage, MetadataSource
 from sources.fetcher import FetchMode, fetch_page
 
 
@@ -50,7 +50,7 @@ def _plain_text(value: object, limit: int = 2000) -> str:
 
 
 def extract_creator_metadata(
-    page: object, requested_url: str, final_url: str, provider: str
+    page: FetchedPage, requested_url: str, final_url: str, provider: str
 ) -> ExtractedMetadata:
     data = _payload(page)
     profile_url = str(data.get("profile_url") or requested_url)
@@ -99,7 +99,7 @@ def extract_creator_data(page, metadata: ExtractedMetadata) -> dict[str, object]
 
 
 def extract_product_metadata(
-    page: object, requested_url: str, final_url: str, provider: str
+    page: FetchedPage, requested_url: str, final_url: str, provider: str
 ) -> ExtractedMetadata:
     data = _payload(page)
     canonical = str(data.get("url") or requested_url)

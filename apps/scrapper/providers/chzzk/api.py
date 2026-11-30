@@ -7,6 +7,7 @@ from urllib.parse import urlencode, urlsplit
 
 from contracts.errors import MetadataRequestError
 from contracts.response import ExtractedMetadata
+from contracts.source import FetchedPage
 from sources.fetcher import FetchMode, fetch_page
 
 _API_BASE_URL = "https://openapi.chzzk.naver.com/open/v1"
@@ -84,7 +85,7 @@ def _decode_page(page: object) -> dict[str, object]:
     return payload
 
 
-def _synthetic_page(page: object, payload: dict[str, object]) -> ChzzkApiPage:
+def _synthetic_page(page: FetchedPage, payload: dict[str, object]) -> ChzzkApiPage:
     return ChzzkApiPage(
         body=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
         status=page.status,
@@ -143,7 +144,7 @@ def _canonical_url(requested_url: str) -> str:
 
 
 def extract_metadata(
-    page: object,
+    page: FetchedPage,
     requested_url: str,
     final_url: str,
     provider: str,
