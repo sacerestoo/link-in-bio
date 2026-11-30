@@ -4,6 +4,10 @@
   access. `src/app.ts` composes Hono routes from `src/http/`.
 - The web Worker forwards `/v1/*` through its `SERVER` service binding. Keep
   `workers_dev` disabled so this API is reached through the binding.
+- Provider access tokens are managed by `apps/token-manager`; call its Durable
+  Object through the `TOKEN_MANAGER` cross-Worker binding. Keep token
+  credentials and encryption settings out of this app. Both production and
+  staging bind to the single production Token Manager Worker.
 - `src/env.ts` validates server settings. Put local values in `.env.local` using
   the names in `.env.example`.
 - Run the Worker on `http://localhost:3001`; its dev port is fixed.

@@ -155,20 +155,21 @@ Vercel CLI가 필요합니다. Scrapper 프로젝트의 root directory가
 
 Vercel 프로젝트에는 `SCRAPPER_API_TOKEN`, CHZZK의 `CHZZK_CLIENT_ID`와
 `CHZZK_CLIENT_SECRET`, 그리고 YouTube API 키, GitHub 토큰, Product Hunt 토큰을
-설정합니다. Twitch 앱의 `TWITCH_CLIENT_ID`와 `TWITCH_CLIENT_SECRET`, Token
-Manager 암호화 키 `TOKEN_ENCRYPTION_KEY`는 API Worker의
-`SERVER_ENV_PRODUCTION`에 두며, Token Manager는 Twitch access token을 Durable
-Object 저장소에 암호화합니다. `SCRAPPER_API_TOKEN`과 Scrapper endpoint URL은
-`apps/server`의 `SERVER_ENV_PRODUCTION`에도 설정하고, URL은 `/api/metadata`
-경로까지 포함해야 합니다.
+설정합니다. Twitch 앱의 `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`과 Token
+Manager 암호화 키 `TOKEN_ENCRYPTION_KEY`는 기존 API Worker 배포 설정에서 자동
+분리되어 production Token Manager Worker에만 전달됩니다. Server Worker 설정에는
+포함되지 않으며, 별도 production 설정은 필요하지 않습니다. Token Manager Worker
+하나가 Twitch access token을 Durable Object 저장소에 암호화합니다.
+`SCRAPPER_API_TOKEN`과 Scrapper endpoint URL도 `SERVER_ENV_PRODUCTION`에
+설정하고, URL은 `/api/metadata` 경로까지 포함해야 합니다.
 
 Vercel CLI 계정에 로그인한 뒤 `apps/scrapper` 프로젝트 루트에서 production
 deployment를 실행합니다.
 
     vercel deploy --prod
 
-Production 전환은 API Worker를 먼저 배포한 뒤 Scrapper를 배포합니다. 두 배포가
-적용된 다음 Vercel에서 `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `REDIS_URL`,
-`KV_URL`, `KV_REST_API_URL`, `KV_REST_API_TOKEN`,
-`KV_REST_API_READ_ONLY_TOKEN`을 제거합니다. YouTube, GitHub, Product Hunt 토큰은
-Scrapper 환경변수에 남깁니다.
+Production 전환은 Token Manager Worker를 먼저 배포해 기존 Durable Object
+namespace를 이전한 뒤 API Worker와 Scrapper를 배포합니다. 전환이 적용된 다음
+Vercel에서 `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `REDIS_URL`, `KV_URL`,
+`KV_REST_API_URL`, `KV_REST_API_TOKEN`, `KV_REST_API_READ_ONLY_TOKEN`을
+제거합니다. YouTube, GitHub, Product Hunt 토큰은 Scrapper 환경변수에 남깁니다.

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   getProductionKeyErrors,
   productionSecretKeys,
+  splitServerSettings,
 } from "./check-prod-keys.ts";
 import { readDotenvEntries } from "./dotenv.ts";
 
@@ -13,19 +14,21 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const workers = {
   web: {
     env: "WEB_ENV_PRODUCTION",
-    config: "apps/web/wrangler.jsonc",
     builtConfig: "apps/web/dist/server/wrangler.json",
     secrets: productionSecretKeys.web,
   },
   server: {
     env: "SERVER_ENV_PRODUCTION",
-    config: "apps/server/wrangler.jsonc",
     builtConfig: "apps/server/dist/grabbin_server/wrangler.json",
     secrets: productionSecretKeys.server,
   },
+  "token-manager": {
+    env: "SERVER_ENV_PRODUCTION",
+    builtConfig: "apps/token-manager/dist/grabbin_token_manager/wrangler.json",
+    secrets: productionSecretKeys.tokenManager,
+  },
   cron: {
     env: "CRON_ENV_PRODUCTION",
-    config: "apps/cron/wrangler.jsonc",
     builtConfig: "apps/cron/dist/grabbin_cron/wrangler.json",
     secrets: productionSecretKeys.cron,
   },
@@ -67,12 +70,17 @@ function readSettings(worker: Worker): Record<string, string> {
   if (raw === undefined || raw.trim() === "") {
     throw new Error(`Missing production setting: ${workers[worker].env}`);
   }
-  return Object.fromEntries(
+  const settings = Object.fromEntries(
     [...readDotenvEntries(raw, workers[worker].env)].map(([key, entry]) => [
       key,
       entry.value,
     ]),
   );
+  if (worker === "server" || worker === "token-manager") {
+    const split = splitServerSettings(settings);
+    return worker === "server" ? split.server : split.tokenManager;
+  }
+  return settings;
 }
 
 function runBuild(
@@ -123,33 +131,23 @@ function runDryRun(
   );
 }
 
-function uploadSecrets(
+function deployBuild(
   worker: Worker,
-  secretsFile: string,
+  varArgs: string[],
   env: NodeJS.ProcessEnv,
+  secretsFile: string,
 ): void {
   run(
     "bunx",
     [
       "wrangler",
-      "secret",
-      "bulk",
-      secretsFile,
+      "deploy",
       "--config",
-      workers[worker].config,
+      workers[worker].builtConfig,
+      ...varArgs,
+      "--secrets-file",
+      secretsFile,
     ],
-    env,
-  );
-}
-
-function deployBuild(
-  worker: Worker,
-  varArgs: string[],
-  env: NodeJS.ProcessEnv,
-): void {
-  run(
-    "bunx",
-    ["wrangler", "deploy", "--config", workers[worker].builtConfig, ...varArgs],
     env,
   );
 }
@@ -181,8 +179,7 @@ function deploy(worker: Worker): void {
 
     runBuild(worker, vars, settings);
     runDryRun(worker, varArgs, buildCheckEnv());
-    uploadSecrets(worker, secretsFile, deployEnv);
-    deployBuild(worker, varArgs, deployEnv);
+    deployBuild(worker, varArgs, deployEnv, secretsFile);
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
   }
@@ -190,8 +187,13 @@ function deploy(worker: Worker): void {
 
 function main(): void {
   const worker = process.argv[2];
-  if (worker !== "web" && worker !== "server" && worker !== "cron") {
-    throw new Error("Choose one Worker: web, server or cron.");
+  if (
+    worker !== "web" &&
+    worker !== "server" &&
+    worker !== "token-manager" &&
+    worker !== "cron"
+  ) {
+    throw new Error("Choose one Worker: web, server, token-manager or cron.");
   }
   const errors = getProductionKeyErrors(process.env);
   if (errors.length > 0) {

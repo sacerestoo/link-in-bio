@@ -27,13 +27,18 @@ function dotenv(settings: Record<string, string>): string {
     .join("\n");
 }
 
+function serverProductionSettings(): Record<string, string> {
+  return {
+    ...settingsFromExample("apps/server/.env.example"),
+    ...settingsFromExample("apps/token-manager/.env.example"),
+  };
+}
+
 const validBindings = {
   CLOUDFLARE_API_TOKEN: "test-token",
   CLOUDFLARE_ACCOUNT_ID: "0123456789abcdef0123456789abcdef",
   WEB_ENV_PRODUCTION: dotenv(settingsFromExample("apps/web/.env.example")),
-  SERVER_ENV_PRODUCTION: dotenv(
-    settingsFromExample("apps/server/.env.example"),
-  ),
+  SERVER_ENV_PRODUCTION: dotenv(serverProductionSettings()),
   CRON_ENV_PRODUCTION: dotenv(settingsFromExample("apps/cron/.env.example")),
 };
 
@@ -45,7 +50,7 @@ describe("getProductionKeyErrors accepts", (): void => {
 
 describe("getProductionKeyErrors reports", (): void => {
   it("missing settings without exposing values", (): void => {
-    const serverSettings = settingsFromExample("apps/server/.env.example");
+    const serverSettings = serverProductionSettings();
     delete serverSettings.BETTER_AUTH_SECRET;
     const errors = getProductionKeyErrors({
       ...validBindings,
@@ -68,7 +73,7 @@ describe("getProductionKeyErrors reports", (): void => {
 describe("getProductionKeyErrors rejects", (): void => {
   it("undeclared, blank, and invalidly formatted settings", (): void => {
     const serverSettings = {
-      ...settingsFromExample("apps/server/.env.example"),
+      ...serverProductionSettings(),
       BETTER_AUTH_URL: "not a URL",
       EXTRA_SETTING: "not declared",
       SENTRY_DSN: " ",

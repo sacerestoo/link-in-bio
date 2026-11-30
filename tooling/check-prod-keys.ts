@@ -2,10 +2,14 @@ import { readFileSync } from "node:fs";
 import * as v from "valibot";
 import { cronEnvSchema } from "../apps/cron/src/env.ts";
 import { serverEnvSchema } from "../apps/server/src/env.ts";
+import { tokenManagerEnvSchema } from "../apps/token-manager/src/env.ts";
 import { webEnvSchema } from "../apps/web/src/lib/env-schema.ts";
 import { readDotenvEntries } from "./dotenv.ts";
 
 const root = new URL("../", import.meta.url);
+const tokenManagerSettingNames = new Set(
+  Object.keys(tokenManagerEnvSchema.entries),
+);
 const workerSettings = [
   {
     name: "web",
@@ -24,6 +28,12 @@ const workerSettings = [
     input: "SERVER_ENV_PRODUCTION",
     example: "apps/server/.env.example",
     schema: serverEnvSchema,
+  },
+  {
+    name: "token manager",
+    input: "SERVER_ENV_PRODUCTION",
+    example: "apps/token-manager/.env.example",
+    schema: tokenManagerEnvSchema,
   },
 ] as const;
 
@@ -52,9 +62,8 @@ export const productionSecretKeys = {
     "SENTRY_DSN",
     "CREEM_API_KEY",
     "CREEM_WEBHOOK_SECRET",
-    "TWITCH_CLIENT_SECRET",
-    "TOKEN_ENCRYPTION_KEY",
   ]),
+  tokenManager: new Set(["TWITCH_CLIENT_SECRET", "TOKEN_ENCRYPTION_KEY"]),
 } as const;
 
 const deployKeys = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"] as const;
@@ -66,6 +75,18 @@ function parseSettings(raw: string, input: string): Record<string, string> {
       entry.value,
     ]),
   );
+}
+
+export function splitServerSettings(settings: Record<string, string>): {
+  server: Record<string, string>;
+  tokenManager: Record<string, string>;
+} {
+  const server: Record<string, string> = {};
+  const tokenManager: Record<string, string> = {};
+  for (const [key, value] of Object.entries(settings)) {
+    (tokenManagerSettingNames.has(key) ? tokenManager : server)[key] = value;
+  }
+  return { server, tokenManager };
 }
 
 function validateDeployKeys(
@@ -124,11 +145,16 @@ function validateWorkerSettings(
     return [`Missing production setting: ${worker.input}`];
   }
 
-  let settings: Record<string, unknown>;
+  let settings: Record<string, string>;
   try {
     settings = parseSettings(raw, worker.input);
   } catch (error) {
     return [`${worker.input} is invalid dotenv: ${errorMessage(error)}`];
+  }
+
+  if (worker.name === "server" || worker.name === "token manager") {
+    const split = splitServerSettings(settings);
+    settings = worker.name === "server" ? split.server : split.tokenManager;
   }
 
   const errors = validateSettingNames(
@@ -155,12 +181,13 @@ function errorMessage(error: unknown): string {
 export function getProductionKeyErrors(
   bindings: Readonly<Record<string, string | undefined>>,
 ): string[] {
-  return [
+  const errors = [
     ...validateDeployKeys(bindings),
     ...workerSettings.flatMap((worker) =>
       validateWorkerSettings(worker, bindings[worker.input]),
     ),
   ];
+  return [...new Set(errors)];
 }
 
 if (import.meta.main) {

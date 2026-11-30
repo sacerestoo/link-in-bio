@@ -1,4 +1,5 @@
 import "server-only";
+import type { ProviderAccessToken } from "@grabbin/shared/types/provider-token-manager";
 import { resolveTarget, TargetResolutionError } from "@grabbin/contracts";
 import {
   metadataRequestSchema,
@@ -9,7 +10,6 @@ import { sValidator } from "@hono/standard-validator";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import * as v from "valibot";
-import type { ProviderAccessToken } from "../token-manager";
 import { readServerEnv, type ServerBindings, type ServerEnv } from "../env";
 import { requireSessionUnlessDevelopment } from "../middleware";
 

@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import * as v from "valibot";
 import { cronEnvSchema } from "../apps/cron/src/env.ts";
 import { serverEnvSchema } from "../apps/server/src/env.ts";
+import { tokenManagerEnvSchema } from "../apps/token-manager/src/env.ts";
 import { webEnvSchema } from "../apps/web/src/lib/env-schema.ts";
 import { readDotenvEntries } from "./dotenv.ts";
 
@@ -33,6 +34,10 @@ const examples = [
   {
     path: "apps/server/.env.example",
     names: new Set(Object.keys(serverEnvSchema.entries)),
+  },
+  {
+    path: "apps/token-manager/.env.example",
+    names: new Set(Object.keys(tokenManagerEnvSchema.entries)),
   },
 ] as const;
 for (const { path, names: expectedNames } of examples) {
@@ -69,6 +74,11 @@ const localFiles = [
     path: "apps/server/.env.local",
     schema: serverEnvSchema,
     allowedNames: new Set(Object.keys(serverEnvSchema.entries)),
+  },
+  {
+    path: "apps/token-manager/.env.local",
+    schema: tokenManagerEnvSchema,
+    allowedNames: new Set(Object.keys(tokenManagerEnvSchema.entries)),
   },
 ] as const;
 for (const { path, schema, allowedNames } of localFiles) {
