@@ -1,0 +1,34 @@
+import type { ScrapperMetadataResponse } from "@grabbin/contracts/metadata";
+import { ProviderIcon } from "./provider-icon";
+
+export type ProviderRendererProps = Readonly<{
+  metadata: ScrapperMetadataResponse;
+}>;
+
+export const GenericProviderRenderer = ({
+  metadata,
+}: ProviderRendererProps) => (
+  <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 items-center gap-3">
+      <ProviderIcon
+        key={`${metadata.provider}:${metadata.favicon_url}`}
+        metadata={metadata}
+      />
+      <p className="truncate font-medium">{metadata.title}</p>
+    </div>
+    {metadata.image_url === "" ? (
+      <div
+        aria-hidden="true"
+        className="aspect-video w-full rounded-md bg-secondary object-cover"
+      />
+    ) : (
+      <img
+        alt=""
+        className="aspect-video w-full rounded-md bg-secondary object-cover"
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        src={metadata.image_url}
+      />
+    )}
+  </div>
+);
