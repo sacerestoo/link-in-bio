@@ -15,10 +15,12 @@ def test_substack_subscribe_live_response_matches_contract():
     response = process_metadata_request(
         LIVE_URL, provider="substack", target="subscribe"
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "substack"
+    provider_data = response["provider_data"]
+    assert "publication_name" in provider_data
+    assert "subscribe_url" in provider_data
     assert response["target_type"] == "subscribe"
     assert as_str(provider_data["subscribe_url"]).endswith("/subscribe")
     assert provider_data["publication_name"] == "Astral Codex Ten"

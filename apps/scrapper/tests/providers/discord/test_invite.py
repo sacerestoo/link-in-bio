@@ -10,10 +10,14 @@ LIVE_URL = LIVE_TARGET_URLS["discord"]["invite"]
 @pytest.mark.live
 def test_discord_invite_live_response_matches_contract():
     response = process_metadata_request(LIVE_URL, provider="discord", target="invite")
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "discord"
+    provider_data = response["provider_data"]
+    assert "approximate_member_count" in provider_data
+    assert "approximate_presence_count" in provider_data
+    assert "guild_name" in provider_data
+    assert "invite_code" in provider_data
     assert response["target_type"] == "invite"
     assert provider_data["invite_code"] == "discord-developers"
     assert provider_data["guild_name"] == "Discord Developers"

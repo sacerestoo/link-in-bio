@@ -21,10 +21,13 @@ def test_github_user_profile_live_response_matches_contract(mode, expected_fetch
     response = process_metadata_request(
         USER_PROFILE_URL, provider="github", target="profile", mode=mode
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, USER_PROFILE_URL)
     assert response["provider"] == "github"
+    provider_data = response["provider_data"]
+    assert "followers" in provider_data
+    assert "github_contribution_graph" in provider_data
+    assert "username" in provider_data
     assert response["target_type"] == "profile"
     assert response["fetcher"] == expected_fetcher
     assert provider_data["username"] == "torvalds"
@@ -45,10 +48,15 @@ def test_github_organization_profile_live_response_matches_contract(
     response = process_metadata_request(
         ORGANIZATION_PROFILE_URL, provider="github", target="profile", mode=mode
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, ORGANIZATION_PROFILE_URL)
     assert response["provider"] == "github"
+    provider_data = response["provider_data"]
+    assert "account_type" in provider_data
+    assert "followers" in provider_data
+    assert "public_members" in provider_data
+    assert "public_repos" in provider_data
+    assert "username" in provider_data
     assert response["target_type"] == "profile"
     assert response["fetcher"] == expected_fetcher
     assert response["title"] == "Vercel"

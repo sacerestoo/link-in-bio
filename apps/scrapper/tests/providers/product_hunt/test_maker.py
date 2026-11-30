@@ -21,10 +21,14 @@ def test_product_hunt_maker_live_response_matches_contract(mode, expected_fetche
     response = process_metadata_request(
         LIVE_URL, provider="product_hunt", target="maker", mode=mode
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "product_hunt"
+    provider_data = response["provider_data"]
+    assert "followers_count" in provider_data
+    assert "is_maker" in provider_data
+    assert "name" in provider_data
+    assert "username" in provider_data
     assert response["target_type"] == "maker"
     assert response["fetcher"] == expected_fetcher
     assert provider_data["username"] == "levelsio"

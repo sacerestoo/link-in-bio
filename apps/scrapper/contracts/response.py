@@ -1,29 +1,41 @@
+import json
 import re
 from collections.abc import Mapping
-from typing import Literal, TypedDict
+from importlib.resources import files
+from typing import cast
 
-FetcherName = Literal["Fetcher", "FetcherSession", "yt-dlp"]
+from jsonschema import Draft202012Validator, ValidationError
+
+from contracts.metadata_fields import FetcherName, MetadataFields
+from contracts.provider_data_types import ProviderData
+from contracts.provider_response_types import MetadataResponse
+
+_PROVIDER_DATA_CONTRACT = files("contracts").joinpath("provider_data.schema.json")
+_PROVIDER_DATA_VALIDATOR = Draft202012Validator(
+    json.loads(_PROVIDER_DATA_CONTRACT.read_text())
+)
 
 
-class ExtractedMetadata(TypedDict):
-    requested_url: str
-    final_url: str
+class ProviderDataContractError(ValueError):
+    """Raised when a provider returns fields outside its shared contract."""
+
+
+def validate_provider_data(
+    provider: str,
+    value: Mapping[str, object],
+) -> ProviderData:
+    response_data = {"provider": provider, "provider_data": dict(value)}
+    try:
+        _PROVIDER_DATA_VALIDATOR.validate(response_data)
+    except ValidationError as error:
+        raise ProviderDataContractError(
+            f"Invalid provider_data for {provider}: {error.message}"
+        ) from error
+    return cast(ProviderData, dict(value))
+
+
+class ExtractedMetadata(MetadataFields):
     provider: str
-    http_status: int
-    title: str
-    description: str
-    image_url: str
-    site_name: str
-    type: str
-    canonical_url: str
-    favicon_url: str
-
-
-class MetadataResponse(ExtractedMetadata):
-    target_type: str | None
-    provider_data: dict[str, object]
-    fetcher: FetcherName
-    is_fallback: bool
 
 
 def _snake_case_key(key: object) -> str:
@@ -60,10 +72,17 @@ def build_metadata_response(
     provider_data: Mapping[str, object] | None = None,
     is_fallback: bool = False,
 ) -> MetadataResponse:
-    return {
-        **metadata,
-        "target_type": target_type,
-        "provider_data": _normalize_provider_data(provider_data or {}),
-        "fetcher": fetcher,
-        "is_fallback": is_fallback,
-    }
+    normalized_provider_data = validate_provider_data(
+        metadata["provider"],
+        _normalize_provider_data(provider_data or {}),
+    )
+    return cast(
+        MetadataResponse,
+        {
+            **metadata,
+            "target_type": target_type,
+            "provider_data": normalized_provider_data,
+            "fetcher": fetcher,
+            "is_fallback": is_fallback,
+        },
+    )

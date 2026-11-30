@@ -11,10 +11,22 @@ POST_ID = "1700684364760266"
 @pytest.mark.live
 def test_facebook_post_live_response_matches_contract():
     response = process_metadata_request(LIVE_URL, provider="facebook", target="post")
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "facebook"
+    provider_data = response["provider_data"]
+    assert "author_image_url" in provider_data
+    assert "author_name" in provider_data
+    assert "author_url" in provider_data
+    assert "available" in provider_data
+    assert "comment_count" in provider_data
+    assert "created_at" in provider_data
+    assert "like_count" in provider_data
+    assert "post_id" in provider_data
+    assert "reaction_count" in provider_data
+    assert "share_count" in provider_data
+    assert "text" in provider_data
+    assert "text_excerpt" in provider_data
     assert response["target_type"] == "post"
     assert provider_data["available"] is True
     assert provider_data["post_id"] == POST_ID

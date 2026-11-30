@@ -11,10 +11,13 @@ CUSTOM_DOMAIN_URL = LIVE_TARGET_URLS["ghost"]["custom_domain_post"]
 @pytest.mark.live
 def test_ghost_post_live_response_matches_contract():
     response = process_metadata_request(LIVE_URL, provider="ghost", target="post")
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "ghost"
+    provider_data = response["provider_data"]
+    assert "author_name" in provider_data
+    assert "post_slug" in provider_data
+    assert "published_at" in provider_data
     assert response["target_type"] == "post"
     assert provider_data["post_slug"] == "weeknote-47-landmarks"
     assert provider_data["published_at"]
@@ -30,4 +33,5 @@ def test_ghost_custom_domain_post_is_detected_after_fetch():
     assert_common_response(response, CUSTOM_DOMAIN_URL)
     assert response["provider"] == "ghost"
     assert response["target_type"] == "post"
+    assert "post_slug" in response["provider_data"]
     assert response["provider_data"]["post_slug"]

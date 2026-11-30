@@ -16,10 +16,19 @@ def test_soundcloud_track_live_response_contains_track_details(mode, expected_fe
     response = process_metadata_request(
         LIVE_URL, provider="soundcloud", target="track", mode=mode
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "soundcloud"
+    provider_data = response["provider_data"]
+    assert "artist_name" in provider_data
+    assert "comment_count" in provider_data
+    assert "duration_ms" in provider_data
+    assert "embed" in provider_data
+    assert "likes_count" in provider_data
+    assert "playback_count" in provider_data
+    assert "resource_id" in provider_data
+    assert "resource_type" in provider_data
+    assert "title" in provider_data
     assert response["target_type"] == "track"
     assert response["fetcher"] == expected_fetcher
     assert provider_data["resource_type"] == "track"
@@ -32,5 +41,7 @@ def test_soundcloud_track_live_response_contains_track_details(mode, expected_fe
     assert type(provider_data["comment_count"]) is int
     embed = provider_data["embed"]
     assert isinstance(embed, dict)
+    assert "author_url" in embed
+    assert "player_url" in embed
     assert embed["author_url"].startswith("https://soundcloud.com/")
     assert embed["player_url"].startswith("https://w.soundcloud.com/player/")

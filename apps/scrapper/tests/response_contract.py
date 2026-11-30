@@ -3,7 +3,7 @@ from collections.abc import Mapping
 
 from scrapling.fetchers import Fetcher
 
-from contracts.response import MetadataResponse
+from contracts.metadata_fields import MetadataResponseFields
 from contracts.settings import ADAPTIVE_SELECTORS_ENABLED
 from sources.fetcher import FETCH_OPTIONS
 
@@ -42,7 +42,7 @@ def _assert_snake_case_keys(value: object) -> None:
 def assert_common_response(response: Mapping[str, object], requested_url: str) -> None:
     assert Fetcher.adaptive is ADAPTIVE_SELECTORS_ENABLED
     assert FETCH_OPTIONS["selector_config"]["adaptive"] is ADAPTIVE_SELECTORS_ENABLED
-    assert MetadataResponse.__required_keys__ <= response.keys()
+    assert MetadataResponseFields.__required_keys__ <= response.keys()
     assert response["requested_url"] == requested_url
     assert isinstance(response["final_url"], str) and response["final_url"]
     http_status = response["http_status"]

@@ -16,10 +16,19 @@ def test_soundcloud_user_live_response_contains_profile_counts(mode, expected_fe
     response = process_metadata_request(
         LIVE_URL, provider="soundcloud", target="user", mode=mode
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "soundcloud"
+    provider_data = response["provider_data"]
+    assert "display_name" in provider_data
+    assert "embed" in provider_data
+    assert "followers_count" in provider_data
+    assert "followings_count" in provider_data
+    assert "playlist_count" in provider_data
+    assert "resource_type" in provider_data
+    assert "track_count" in provider_data
+    assert "username" in provider_data
+    assert "verified" in provider_data
     assert response["target_type"] == "user"
     assert response["fetcher"] == expected_fetcher
     assert provider_data["resource_type"] == "user"
@@ -32,5 +41,7 @@ def test_soundcloud_user_live_response_contains_profile_counts(mode, expected_fe
     assert type(provider_data["verified"]) is bool
     embed = provider_data["embed"]
     assert isinstance(embed, dict)
+    assert "author_name" in embed
+    assert "player_url" in embed
     assert embed["author_name"] == "Forss"
     assert embed["player_url"].startswith("https://w.soundcloud.com/player/")

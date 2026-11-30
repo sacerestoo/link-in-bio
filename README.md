@@ -11,7 +11,10 @@ for Cloudflare Workers. The previous implementation lives on the `v1` branch
 - `apps/cron`: a Worker with a `scheduled` handler for weekly media cleanup,
   Sundays at 07:00 UTC (16:00 KST).
 - `packages/db` (Drizzle), `packages/subscription` (Creem and subscription
-  integrations), `packages/ui` (shadcn), `packages/shared` (types and schemas).
+  integrations), `packages/provider-catalog` (provider URL targets, resolver and
+  icon URLs), `packages/contracts` and `packages/domain` (shared contracts and
+  business rules), `packages/ui` (shadcn), `packages/shared` (types and
+  schemas).
 
 ## Setup
 

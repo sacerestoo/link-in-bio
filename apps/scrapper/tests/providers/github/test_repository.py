@@ -14,10 +14,16 @@ def test_github_repository_live_response_matches_contract(mode, expected_fetcher
     response = process_metadata_request(
         REPOSITORY_URL, provider="github", target="repository", mode=mode
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, REPOSITORY_URL)
     assert response["provider"] == "github"
+    provider_data = response["provider_data"]
+    assert "fork_count" in provider_data
+    assert "full_name" in provider_data
+    assert "name" in provider_data
+    assert "owner" in provider_data
+    assert "pushed_at" in provider_data
+    assert "star_count" in provider_data
     assert response["target_type"] == "repository"
     assert response["fetcher"] == expected_fetcher
     assert response["title"] == "vercel/next.js"

@@ -13,10 +13,12 @@ def test_ghost_publication_live_response_matches_contract():
     response = process_metadata_request(
         LIVE_URL, provider="ghost", target="publication"
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "ghost"
+    provider_data = response["provider_data"]
+    assert "publication_description" in provider_data
+    assert "publication_name" in provider_data
     assert response["target_type"] == "publication"
     assert provider_data["publication_name"] == "Cawstonotes"
     assert provider_data["publication_description"]
@@ -31,5 +33,7 @@ def test_ghost_custom_domain_publication_is_detected_after_fetch():
     assert_common_response(response, CUSTOM_DOMAIN_URL)
     assert response["provider"] == "ghost"
     assert response["target_type"] == "publication"
+    assert "publication_name" in response["provider_data"]
+    assert "generator" in response["provider_data"]
     assert response["provider_data"]["publication_name"]
     assert response["provider_data"]["generator"]

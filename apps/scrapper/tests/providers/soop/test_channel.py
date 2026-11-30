@@ -20,10 +20,17 @@ def test_soop_channel_live_response_matches_contract(mode, expected_fetcher):
     response = process_metadata_request(
         LIVE_URL, provider="soop", target="channel", mode=mode
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "soop"
+    provider_data = response["provider_data"]
+    assert "favorite_count" in provider_data
+    assert "profile_image" in provider_data
+    assert "profile_text" in provider_data
+    assert "station_name" in provider_data
+    assert "station_title" in provider_data
+    assert "user_id" in provider_data
+    assert "user_name" in provider_data
     assert response["target_type"] == "channel"
     assert response["fetcher"] == expected_fetcher
     assert provider_data["user_id"] == USER_ID

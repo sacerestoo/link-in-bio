@@ -26,6 +26,12 @@ def test_youtube_music_playlist_live_response_matches_contract(mode, expected_fe
     assert response["target_type"] == "playlist"
     assert response["fetcher"] == expected_fetcher
     provider_data = response["provider_data"]
+    assert "owner_image_url" in provider_data
+    assert "owner_name" in provider_data
+    assert "playlist_id" in provider_data
+    assert "playlist_image_url" in provider_data
+    assert "playlist_title" in provider_data
+    assert "track_count" in provider_data
     assert provider_data["playlist_id"] == PLAYLIST_ID
     assert isinstance(provider_data["playlist_title"], str)
     assert provider_data["playlist_title"]

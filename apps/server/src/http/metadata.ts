@@ -1,16 +1,20 @@
 import type { ProviderAccessToken } from "@grabbin/shared/types/provider-token-manager";
-import { resolveTarget, TargetResolutionError } from "@grabbin/contracts";
 import {
   metadataRequestSchema,
   scrapperMetadataRequestSchema,
   type MetadataRequest,
 } from "@grabbin/contracts/metadata";
+import {
+  resolveTarget,
+  TargetResolutionError,
+} from "@grabbin/provider-catalog/resolve-target";
 import { sValidator } from "@hono/standard-validator";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import * as v from "valibot";
 import { readServerEnv, type ServerBindings, type ServerEnv } from "../env";
 import { requireSessionUnlessDevelopment } from "../middleware";
+import { readScrapperMetadataResponse } from "../scrapper-response";
 
 type TokenManagerStub = ReturnType<
   ServerBindings["TOKEN_MANAGER"]["getByName"]
@@ -191,12 +195,30 @@ export const metadataRoute = new Hono<{
         accessToken,
       );
 
-    return new Response(response.body, {
+    if (!response.ok)
+      return new Response(response.body, {
+        status: response.status,
+        headers: {
+          "Cache-Control": "no-store",
+          "Content-Type":
+            response.headers.get("content-type") ?? "application/json",
+        },
+      });
+
+    let metadata;
+    try {
+      metadata = await readScrapperMetadataResponse(response);
+    } catch {
+      throw new HTTPException(502, {
+        message: "Metadata extractor returned an invalid response.",
+      });
+    }
+
+    return new Response(JSON.stringify(metadata), {
       status: response.status,
       headers: {
         "Cache-Control": "no-store",
-        "Content-Type":
-          response.headers.get("content-type") ?? "application/json",
+        "Content-Type": "application/json",
       },
     });
   },

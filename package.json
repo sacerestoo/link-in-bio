@@ -8,12 +8,13 @@
   ],
   "type": "module",
   "scripts": {
-    "check": "bun run typegen && vp check && bun run check:architecture",
+    "check": "bun run typegen && vp check && bun run check:architecture && bun run check:provider-data-contract",
     "check:architecture": "bun run tooling/check-architecture.ts",
     "check:bundle": "wrangler deploy --dry-run --config apps/token-manager/dist/twitch_token_manager/wrangler.json && wrangler deploy --dry-run --config apps/server/dist/grabbin_server/wrangler.json && wrangler deploy --dry-run --config apps/web/dist/server/wrangler.json && wrangler deploy --dry-run --config apps/cron/dist/grabbin_cron/wrangler.json",
     "check:env": "bun --conditions=react-server tooling/check-env.ts",
     "check:fix": "vp lint --fix && vp fmt .",
     "check:prod-keys": "bun tooling/check-prod-keys.ts",
+    "check:provider-data-contract": "bun tooling/sync-provider-data-contract.ts --check",
     "db:local": "docker compose --env-file .env.local -f compose.neon.yaml up -d",
     "db:local:stop": "docker compose --env-file .env.local -f compose.neon.yaml down",
     "deploy:production": "bun run check:prod-keys && bun run --cwd apps/cron deploy && bun run --cwd apps/token-manager deploy && bun run --cwd apps/server deploy && bun run --cwd apps/web deploy",
@@ -23,6 +24,7 @@
     "lint": "vp lint",
     "prepare": "vp config --no-agent",
     "push:checked": "bun run tooling/push-checked.ts",
+    "sync:provider-data-contract": "bun tooling/sync-provider-data-contract.ts",
     "typecheck": "tsc -p tsconfig.json",
     "typegen": "vp run --no-cache -r typegen",
     "verify": "bun run check && bun run check:env && vp run -r typecheck && vp run -r test && vp run -r build && bun run check:bundle"

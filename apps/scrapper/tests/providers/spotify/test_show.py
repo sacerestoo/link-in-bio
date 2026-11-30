@@ -31,6 +31,11 @@ def test_spotify_show_live_response_contains_embed_preview_and_tracks(
     assert response["fetcher"] == expected_fetcher
     assert response["title"] != "Spotify – Web Player"
     provider_data = response["provider_data"]
+    assert "preview" in provider_data
+    assert "resource_id" in provider_data
+    assert "resource_type" in provider_data
+    assert "spotify_uri" in provider_data
+    assert "tracks" in provider_data
     assert provider_data["resource_type"] == "show"
     assert provider_data["resource_id"] == RESOURCE_ID
     assert provider_data["spotify_uri"] == f"spotify:show:{RESOURCE_ID}"

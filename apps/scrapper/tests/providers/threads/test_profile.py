@@ -14,10 +14,14 @@ USERNAME = "threads"
 @pytest.mark.live
 def test_threads_profile_live_response_matches_contract():
     response = process_metadata_request(LIVE_URL, provider="threads", target="profile")
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "threads"
+    provider_data = response["provider_data"]
+    assert "follower_count" in provider_data
+    assert "follower_count_approximate" in provider_data
+    assert "profile_url" in provider_data
+    assert "username" in provider_data
     assert response["target_type"] == "profile"
     assert provider_data["username"] == USERNAME
     assert as_str(provider_data["profile_url"]).startswith("https://www.threads.com/")

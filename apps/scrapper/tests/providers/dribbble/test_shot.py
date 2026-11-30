@@ -17,10 +17,14 @@ LIVE_URL = LIVE_TARGET_URLS["dribbble"]["shot"]
 )
 def test_dribbble_shot_live_response_matches_contract():
     response = process_metadata_request(LIVE_URL, provider="dribbble", target="shot")
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "dribbble"
+    provider_data = response["provider_data"]
+    assert "author_name" in provider_data
+    assert "image_url" in provider_data
+    assert "shot_id" in provider_data
+    assert "title" in provider_data
     assert response["target_type"] == "shot"
     assert provider_data["shot_id"] == "25892141"
     assert provider_data["title"]

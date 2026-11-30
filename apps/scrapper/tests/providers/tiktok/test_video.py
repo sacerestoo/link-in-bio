@@ -11,10 +11,13 @@ VIDEO_ID = "7047596209028074758"
 @pytest.mark.live
 def test_tiktok_video_live_response_matches_contract():
     response = process_metadata_request(LIVE_URL, provider="tiktok", target="video")
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "tiktok"
+    provider_data = response["provider_data"]
+    assert "username" in provider_data
+    assert "video_id" in provider_data
+    assert "view_count" in provider_data
     assert response["target_type"] == "video"
     assert response["fetcher"] == "yt-dlp"
     assert provider_data["video_id"] == VIDEO_ID

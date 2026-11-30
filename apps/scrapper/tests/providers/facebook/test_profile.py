@@ -11,10 +11,16 @@ USERNAME = "NASA"
 @pytest.mark.live
 def test_facebook_profile_live_response_matches_contract():
     response = process_metadata_request(LIVE_URL, provider="facebook", target="profile")
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "facebook"
+    provider_data = response["provider_data"]
+    assert "description" in provider_data
+    assert "display_name" in provider_data
+    assert "follower_count" in provider_data
+    assert "profile_image_url" in provider_data
+    assert "talking_about_count" in provider_data
+    assert "username" in provider_data
     assert response["target_type"] == "profile"
     assert provider_data["username"] == USERNAME
     assert provider_data["display_name"]

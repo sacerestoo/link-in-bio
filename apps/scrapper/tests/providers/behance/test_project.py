@@ -14,10 +14,12 @@ LIVE_URL = LIVE_TARGET_URLS["behance"]["project"]
 )
 def test_behance_project_live_response_matches_contract():
     response = process_metadata_request(LIVE_URL, provider="behance", target="project")
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "behance"
+    provider_data = response["provider_data"]
+    assert "project_id" in provider_data
+    assert "project_title" in provider_data
     assert response["target_type"] == "project"
     assert provider_data["project_id"] == "22230983"
     assert provider_data["project_title"]

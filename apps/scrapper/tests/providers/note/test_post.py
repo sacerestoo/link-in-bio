@@ -10,10 +10,14 @@ LIVE_URL = LIVE_TARGET_URLS["note"]["post"]
 @pytest.mark.live
 def test_note_post_live_response_matches_contract():
     response = process_metadata_request(LIVE_URL, provider="note", target="post")
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "note"
+    provider_data = response["provider_data"]
+    assert "author_name" in provider_data
+    assert "note_id" in provider_data
+    assert "published_at" in provider_data
+    assert "title" in provider_data
     assert response["target_type"] == "post"
     assert provider_data["note_id"] == "n42bd663f422a"
     assert provider_data["title"]

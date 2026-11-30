@@ -17,10 +17,13 @@ def test_youtube_video_live_response_matches_contract(mode, expected_fetcher):
     response = process_metadata_request(
         LIVE_URL, provider="youtube", target="video", mode=mode
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "youtube"
+    provider_data = response["provider_data"]
+    assert "channel_id" in provider_data
+    assert "video_id" in provider_data
+    assert "view_count" in provider_data
     assert response["target_type"] == "video"
     assert response["fetcher"] == expected_fetcher
     assert provider_data["video_id"] == VIDEO_ID

@@ -23,6 +23,10 @@ def test_youtube_music_video_live_response_matches_contract(mode, expected_fetch
     assert response["target_type"] == "video"
     assert response["fetcher"] == expected_fetcher
     provider_data = response["provider_data"]
+    assert "like_count" in provider_data
+    assert "video_id" in provider_data
+    assert "video_image_url" in provider_data
+    assert "view_count" in provider_data
     assert provider_data["video_id"] == VIDEO_ID
     assert type(provider_data["view_count"]) is int
     assert provider_data["view_count"] > 0

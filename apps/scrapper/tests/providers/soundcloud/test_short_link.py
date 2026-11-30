@@ -16,10 +16,14 @@ def test_soundcloud_short_link_resolves_to_its_resource(mode, expected_fetcher):
     response = process_metadata_request(
         LIVE_URL, provider="soundcloud", target="short_link", mode=mode
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "soundcloud"
+    provider_data = response["provider_data"]
+    assert "embed" in provider_data
+    assert "followers_count" in provider_data
+    assert "resource_type" in provider_data
+    assert "username" in provider_data
     assert response["target_type"] == "user"
     assert response["fetcher"] == expected_fetcher
     assert response["final_url"].startswith("https://soundcloud.com/")
@@ -28,4 +32,5 @@ def test_soundcloud_short_link_resolves_to_its_resource(mode, expected_fetcher):
     assert type(provider_data["followers_count"]) is int
     embed = provider_data["embed"]
     assert isinstance(embed, dict)
+    assert "player_url" in embed
     assert embed["player_url"].startswith("https://w.soundcloud.com/player/")

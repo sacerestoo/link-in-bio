@@ -16,10 +16,14 @@ def test_substack_publication_live_response_matches_contract():
     response = process_metadata_request(
         LIVE_URL, provider="substack", target="publication"
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "substack"
+    provider_data = response["provider_data"]
+    assert "feed_url" in provider_data
+    assert "item_count" in provider_data
+    assert "publication_name" in provider_data
+    assert "publication_url" in provider_data
     assert response["target_type"] == "publication"
     assert provider_data["publication_name"] == "Astral Codex Ten"
     assert as_str(provider_data["publication_url"]).startswith("https://")

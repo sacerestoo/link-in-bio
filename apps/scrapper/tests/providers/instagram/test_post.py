@@ -11,10 +11,15 @@ SHORTCODE = "DgPNN61i4EO"
 @pytest.mark.live
 def test_instagram_post_live_response_matches_contract():
     response = process_metadata_request(LIVE_URL, provider="instagram", target="post")
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "instagram"
+    provider_data = response["provider_data"]
+    assert "caption" in provider_data
+    assert "comment_count" in provider_data
+    assert "like_count" in provider_data
+    assert "shortcode" in provider_data
+    assert "username" in provider_data
     assert response["target_type"] == "post"
     assert provider_data["shortcode"] == SHORTCODE
     assert isinstance(provider_data["username"], str) and provider_data["username"]

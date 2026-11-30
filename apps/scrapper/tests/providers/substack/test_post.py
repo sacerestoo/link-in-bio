@@ -14,10 +14,14 @@ POST_SLUG = "book-review-contest-2026-winners"
 @pytest.mark.live
 def test_substack_post_live_response_matches_contract():
     response = process_metadata_request(LIVE_URL, provider="substack", target="post")
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "substack"
+    provider_data = response["provider_data"]
+    assert "authors" in provider_data
+    assert "permalink" in provider_data
+    assert "published_at" in provider_data
+    assert "slug" in provider_data
     assert response["target_type"] == "post"
     assert provider_data["slug"] == POST_SLUG
     assert as_str(provider_data["permalink"]).endswith(f"/p/{POST_SLUG}")

@@ -2,7 +2,7 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import as_str, assert_common_response
 
 LIVE_URL = LIVE_TARGET_URLS["instagram"]["profile"]
 USERNAME = "stelliveofficial"
@@ -13,10 +13,14 @@ def test_instagram_profile_live_response_matches_contract():
     response = process_metadata_request(
         LIVE_URL, provider="instagram", target="profile"
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "instagram"
+    provider_data = response["provider_data"]
+    assert "follower_count" in provider_data
+    assert "post_count" in provider_data
+    assert "recent_posts" in provider_data
+    assert "username" in provider_data
     assert response["target_type"] == "profile"
     assert provider_data["username"] == USERNAME
     assert type(provider_data["follower_count"]) is int
@@ -30,7 +34,7 @@ def test_instagram_profile_live_response_matches_contract():
     assert all(
         isinstance(post, dict)
         and isinstance(post.get("shortcode"), str)
-        and post.get("permalink", "").startswith("https://www.instagram.com/")
-        and post.get("thumbnail_url", "").startswith("https://")
+        and as_str(post.get("permalink")).startswith("https://www.instagram.com/")
+        and as_str(post.get("thumbnail_url")).startswith("https://")
         for post in recent_posts
     )

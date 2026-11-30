@@ -15,10 +15,13 @@ def test_hashnode_publication_live_response_matches_contract():
     response = process_metadata_request(
         LIVE_URL, provider="hashnode", target="publication"
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "hashnode"
+    provider_data = response["provider_data"]
+    assert "description" in provider_data
+    assert "logo_url" in provider_data
+    assert "publication_name" in provider_data
     assert response["target_type"] == "publication"
     assert provider_data["publication_name"]
     assert provider_data["description"]

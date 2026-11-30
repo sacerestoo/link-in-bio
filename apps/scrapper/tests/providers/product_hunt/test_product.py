@@ -30,10 +30,15 @@ def test_product_hunt_product_live_response_matches_contract(
     response = process_metadata_request(
         live_url, provider="product_hunt", target="product", mode=mode
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, live_url)
     assert response["provider"] == "product_hunt"
+    provider_data = response["provider_data"]
+    assert "makers" in provider_data
+    assert "name" in provider_data
+    assert "slug" in provider_data
+    assert "tagline" in provider_data
+    assert "votes_count" in provider_data
     assert response["target_type"] == "product"
     assert response["fetcher"] == expected_fetcher
     assert provider_data["slug"] == expected_slug

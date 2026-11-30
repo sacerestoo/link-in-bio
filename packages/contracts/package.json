@@ -4,9 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/resolve-target.ts",
     "./metadata": "./src/metadata.ts",
-    "./provider-targets.json": "./src/provider-targets.json"
+    "./provider-data": "./src/provider-data.ts"
   },
   "scripts": {
     "lint": "vp lint",
@@ -14,6 +13,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "typebox": "1.4.6",
     "valibot": "catalog:"
   },
   "devDependencies": {

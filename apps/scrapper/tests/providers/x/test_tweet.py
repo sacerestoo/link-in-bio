@@ -26,10 +26,15 @@ def test_x_tweet_live_response_matches_contract(mode, expected_fetcher):
     response = process_metadata_request(
         LIVE_URL, provider="x", target="tweet", mode=mode
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "x"
+    provider_data = response["provider_data"]
+    assert "entities" in provider_data
+    assert "id_str" in provider_data
+    assert "media_details" in provider_data
+    assert "text" in provider_data
+    assert "user" in provider_data
     assert response["target_type"] == "tweet"
     assert response["fetcher"] == expected_fetcher
     assert REQUIRED_PROVIDER_DATA <= provider_data.keys()

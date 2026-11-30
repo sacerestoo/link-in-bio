@@ -23,6 +23,10 @@ def test_youtube_music_channel_live_response_matches_contract(mode, expected_fet
     assert response["target_type"] == "channel"
     assert response["fetcher"] == expected_fetcher
     provider_data = response["provider_data"]
+    assert "channel_id" in provider_data
+    assert "channel_image_url" in provider_data
+    assert "subscriber_count" in provider_data
+    assert "subscriber_count_approximate" in provider_data
     assert provider_data["channel_id"] == CHANNEL_ID
     assert type(provider_data["subscriber_count"]) is int
     assert provider_data["subscriber_count"] > 0

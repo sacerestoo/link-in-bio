@@ -13,10 +13,13 @@ LIVE_URL = LIVE_TARGET_URLS["patreon"]["creator"]
 @pytest.mark.live
 def test_patreon_creator_live_response_matches_contract():
     response = process_metadata_request(LIVE_URL, provider="patreon", target="creator")
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "patreon"
+    provider_data = response["provider_data"]
+    assert "about" in provider_data
+    assert "creator_name" in provider_data
+    assert "profile_image_url" in provider_data
     assert response["target_type"] == "creator"
     assert provider_data["creator_name"]
     assert provider_data["about"]

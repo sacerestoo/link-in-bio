@@ -10,10 +10,12 @@ LIVE_URL = LIVE_TARGET_URLS["pinterest"]["pin"]
 @pytest.mark.live
 def test_pinterest_pin_live_response_matches_contract():
     response = process_metadata_request(LIVE_URL, provider="pinterest", target="pin")
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "pinterest"
+    provider_data = response["provider_data"]
+    assert "pin_id" in provider_data
+    assert "title" in provider_data
     assert response["target_type"] == "pin"
     assert provider_data["pin_id"] == "99360735500167749"
     assert provider_data["title"]

@@ -25,10 +25,14 @@ def test_twitch_profile_live_response_matches_contract(
         access_token=access_token,
         client_id=client_id,
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "twitch"
+    provider_data = response["provider_data"]
+    assert "follower_count" in provider_data
+    assert "image_url" in provider_data
+    assert "login" in provider_data
+    assert "user_id" in provider_data
     assert response["target_type"] == "profile"
     assert response["fetcher"] == expected_fetcher
     assert provider_data["login"] == LOGIN

@@ -1,3 +1,4 @@
+import { parseScrapperMetadataResponse } from "@grabbin/contracts/metadata";
 import * as v from "valibot";
 import {
   afterEach,
@@ -11,8 +12,40 @@ import { metadataRoute } from "../http/metadata";
 
 const scrapperUrl = "https://scrapper.example.com/api/metadata";
 const twitchUrl = "https://www.twitch.tv/twitch";
-const fallbackMetadata = { title: twitchUrl, is_fallback: true };
-const twitchMetadata = { title: "Twitch", is_fallback: false };
+const fallbackMetadata = parseScrapperMetadataResponse({
+  requested_url: twitchUrl,
+  final_url: twitchUrl,
+  provider: "twitch",
+  http_status: 200,
+  title: twitchUrl,
+  description: "",
+  image_url: "",
+  site_name: "www.twitch.tv",
+  type: "",
+  canonical_url: "",
+  favicon_url: "",
+  target_type: "profile",
+  provider_data: {},
+  fetcher: "Fetcher",
+  is_fallback: true,
+});
+const twitchMetadata = parseScrapperMetadataResponse({
+  requested_url: twitchUrl,
+  final_url: twitchUrl,
+  provider: "twitch",
+  http_status: 200,
+  title: "Twitch",
+  description: "",
+  image_url: "",
+  site_name: "Twitch",
+  type: "",
+  canonical_url: twitchUrl,
+  favicon_url: "",
+  target_type: "profile",
+  provider_data: { display_name: "Twitch", login: "twitch" },
+  fetcher: "Fetcher",
+  is_fallback: false,
+});
 
 const scrapperCallSchema = v.object({ accessToken: v.optional(v.string()) });
 const scrapperCalls: (string | undefined)[] = [];

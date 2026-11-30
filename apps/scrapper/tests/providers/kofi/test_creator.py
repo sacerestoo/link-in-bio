@@ -17,10 +17,16 @@ def test_ko_fi_creator_live_response_matches_contract(mode, expected_fetcher):
     response = process_metadata_request(
         LIVE_URL, provider="ko_fi", target="creator", mode=mode
     )
-    provider_data = response["provider_data"]
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "ko_fi"
+    provider_data = response["provider_data"]
+    assert "bio" in provider_data
+    assert "creator_handle" in provider_data
+    assert "display_name" in provider_data
+    assert "profile_image_url" in provider_data
+    assert "support_url" in provider_data
+    assert "supporter_count" in provider_data
     assert response["target_type"] == "creator"
     assert response["fetcher"] == expected_fetcher
     assert isinstance(provider_data["creator_handle"], str)

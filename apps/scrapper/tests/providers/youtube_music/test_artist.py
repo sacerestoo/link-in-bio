@@ -23,6 +23,12 @@ def test_youtube_music_artist_live_response_matches_contract(mode, expected_fetc
     assert response["target_type"] == "artist"
     assert response["fetcher"] == expected_fetcher
     provider_data = response["provider_data"]
+    assert "artist_id" in provider_data
+    assert "artist_image_url" in provider_data
+    assert "monthly_audience_count" in provider_data
+    assert "monthly_audience_count_approximate" in provider_data
+    assert "subscriber_count" in provider_data
+    assert "subscriber_count_approximate" in provider_data
     assert provider_data["artist_id"] == ARTIST_ID
     assert type(provider_data["subscriber_count"]) is int
     assert provider_data["subscriber_count"] > 0
