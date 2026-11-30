@@ -10,6 +10,7 @@ const root = new URL("../", import.meta.url);
 const tokenManagerSettingNames = new Set(
   Object.keys(tokenManagerEnvSchema.entries),
 );
+const serverSettingNames = new Set(Object.keys(serverEnvSchema.entries));
 const workerSettings = [
   {
     name: "web",
@@ -62,6 +63,8 @@ export const productionSecretKeys = {
     "SENTRY_DSN",
     "CREEM_API_KEY",
     "CREEM_WEBHOOK_SECRET",
+    "TWITCH_CLIENT_SECRET",
+    "TOKEN_ENCRYPTION_KEY",
   ]),
   tokenManager: new Set(["TWITCH_CLIENT_SECRET", "TOKEN_ENCRYPTION_KEY"]),
 } as const;
@@ -84,7 +87,9 @@ export function splitServerSettings(settings: Record<string, string>): {
   const server: Record<string, string> = {};
   const tokenManager: Record<string, string> = {};
   for (const [key, value] of Object.entries(settings)) {
-    (tokenManagerSettingNames.has(key) ? tokenManager : server)[key] = value;
+    if (serverSettingNames.has(key) || !tokenManagerSettingNames.has(key))
+      server[key] = value;
+    if (tokenManagerSettingNames.has(key)) tokenManager[key] = value;
   }
   return { server, tokenManager };
 }

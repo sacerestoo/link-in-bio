@@ -1,4 +1,3 @@
-import "server-only";
 import { schema, type Database } from "@grabbin/db";
 import { API_VERSION } from "@grabbin/shared/api-version";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";

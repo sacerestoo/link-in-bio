@@ -1,4 +1,3 @@
-import "server-only";
 import type { Database } from "@grabbin/db";
 import type { BetterAuthOptions } from "better-auth";
 import type { ServerEnv } from "./env";

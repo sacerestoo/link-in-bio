@@ -1,4 +1,3 @@
-import "server-only";
 import {
   BENTO_MEDIA_MAX_SIZE,
   BentoMediaError,

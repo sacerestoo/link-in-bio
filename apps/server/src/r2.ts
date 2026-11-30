@@ -1,4 +1,3 @@
-import "server-only";
 import { AwsClient } from "aws4fetch";
 import type { ServerBindings } from "./env";
 

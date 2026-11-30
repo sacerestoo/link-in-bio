@@ -1,4 +1,3 @@
-import "server-only";
 import { Hono } from "hono";
 import type { ServerBindings } from "../env";
 import { getAuth } from "../auth";

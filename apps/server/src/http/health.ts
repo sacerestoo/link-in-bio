@@ -1,4 +1,3 @@
-import "server-only";
 import type { HealthStatus } from "@grabbin/domain/health";
 import { Hono } from "hono";
 

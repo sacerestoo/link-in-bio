@@ -10,7 +10,7 @@
   "scripts": {
     "check": "bun run typegen && vp check && bun run check:architecture",
     "check:architecture": "bun run tooling/check-architecture.ts",
-    "check:bundle": "wrangler deploy --dry-run --config apps/token-manager/dist/grabbin_token_manager/wrangler.json && wrangler deploy --dry-run --config apps/server/dist/grabbin_server/wrangler.json && wrangler deploy --dry-run --config apps/web/dist/server/wrangler.json && wrangler deploy --dry-run --config apps/cron/dist/grabbin_cron/wrangler.json",
+    "check:bundle": "wrangler deploy --dry-run --config apps/token-manager/dist/grabbin_token_manager/wrangler.json && wrangler deploy --dry-run --config apps/server/dist/grabbin_cost_db_lock_api/wrangler.json && wrangler deploy --dry-run --config apps/web/dist/server/wrangler.json && wrangler deploy --dry-run --config apps/cron/dist/grabbin_cron/wrangler.json",
     "check:env": "bun --conditions=react-server tooling/check-env.ts",
     "check:fix": "vp lint --fix && vp fmt .",
     "check:prod-keys": "bun tooling/check-prod-keys.ts",

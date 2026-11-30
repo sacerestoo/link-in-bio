@@ -19,7 +19,7 @@ const workers = {
   },
   server: {
     env: "SERVER_ENV_PRODUCTION",
-    builtConfig: "apps/server/dist/grabbin_server/wrangler.json",
+    builtConfig: "apps/server/dist/grabbin_cost_db_lock_api/wrangler.json",
     secrets: productionSecretKeys.server,
   },
   "token-manager": {

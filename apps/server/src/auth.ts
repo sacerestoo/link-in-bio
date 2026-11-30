@@ -1,4 +1,3 @@
-import "server-only";
 import { createDatabase } from "@grabbin/db";
 import { betterAuth } from "better-auth";
 import { readServerEnv, type ServerBindings } from "./env";

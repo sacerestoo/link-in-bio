@@ -1,4 +1,3 @@
-import "server-only";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
 import { getAuth, type Auth } from "./auth";

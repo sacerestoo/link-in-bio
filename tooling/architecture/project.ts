@@ -17,6 +17,7 @@ const directories = {
   domain: "packages/domain/src",
   subscription: "packages/subscription/src",
   email: "packages/email/src",
+  providerTokens: "packages/provider-tokens/src",
   ui: "packages/ui/src",
   shared: "packages/shared/src",
 } as const;
@@ -34,6 +35,7 @@ export const architecture = {
     "domain",
     "subscription",
     "email",
+    "providerTokens",
     "ui",
     "shared",
   ],
@@ -119,6 +121,7 @@ export const architecture = {
       "apps/scrapper",
       "packages/subscription",
       "packages/email",
+      "packages/provider-tokens",
       "packages/db",
       "packages/contracts",
       "packages/domain",

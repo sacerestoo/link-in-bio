@@ -1,4 +1,4 @@
-import "server-only";
+import type { ProviderTokenManager } from "@grabbin/provider-tokens/manager";
 import type { ProviderAccessToken } from "@grabbin/shared/types/provider-token-manager";
 import { resolveTarget, TargetResolutionError } from "@grabbin/contracts";
 import {
@@ -6,16 +6,14 @@ import {
   scrapperMetadataRequestSchema,
   type MetadataRequest,
 } from "@grabbin/contracts/metadata";
+import { createDatabase } from "@grabbin/db";
 import { sValidator } from "@hono/standard-validator";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import * as v from "valibot";
 import { readServerEnv, type ServerBindings, type ServerEnv } from "../env";
 import { requireSessionUnlessDevelopment } from "../middleware";
-
-type TokenManagerStub = ReturnType<
-  ServerBindings["TOKEN_MANAGER"]["getByName"]
->;
+import { createServerProviderTokenManager } from "../provider-tokens";
 
 interface ScrapperRequest {
   url: string;
@@ -65,7 +63,7 @@ async function postToScrapper(
 }
 
 async function getManagedToken(
-  tokenManager: TokenManagerStub,
+  tokenManager: ProviderTokenManager,
   provider: string,
 ): Promise<ProviderAccessToken> {
   try {
@@ -78,7 +76,7 @@ async function getManagedToken(
 }
 
 async function markReauthenticationRequired(
-  tokenManager: TokenManagerStub,
+  tokenManager: ProviderTokenManager,
   provider: string,
   accessToken: string,
 ): Promise<void> {
@@ -90,7 +88,7 @@ async function markReauthenticationRequired(
 }
 
 async function retryUnauthorizedProvider(
-  tokenManager: TokenManagerStub,
+  tokenManager: ProviderTokenManager,
   request: ScrapperRequest,
   serverEnv: ServerEnv,
   provider: string,
@@ -101,20 +99,18 @@ async function retryUnauthorizedProvider(
 
   let currentToken = accessToken;
   let retryResponse = response;
-  if (provider === "twitch") {
-    try {
-      await tokenManager.invalidateAccessToken(
-        provider,
-        currentToken.accessToken,
-      );
-      currentToken = await getManagedToken(tokenManager, provider);
-      retryResponse = await postToScrapper(serverEnv, request, currentToken);
-    } catch (error) {
-      if (error instanceof HTTPException) throw error;
-      throw new HTTPException(503, {
-        message: "Provider authentication is unavailable.",
-      });
-    }
+  try {
+    await tokenManager.invalidateAccessToken(
+      provider,
+      currentToken.accessToken,
+    );
+    currentToken = await getManagedToken(tokenManager, provider);
+    retryResponse = await postToScrapper(serverEnv, request, currentToken);
+  } catch (error) {
+    if (error instanceof HTTPException) throw error;
+    throw new HTTPException(503, {
+      message: "Provider authentication is unavailable.",
+    });
   }
 
   if (targetStatus(retryResponse) === 401)
@@ -163,12 +159,11 @@ export const metadataRoute = new Hono<{
       target: route.target,
       mode: request.mode,
     };
-    const tokenManager =
-      route.provider === "twitch"
-        ? c.env.TOKEN_MANAGER.getByName(route.provider, {
-            locationHint: "apac-se",
-          })
-        : undefined;
+    const tokenManager = createServerProviderTokenManager(
+      route.provider,
+      () => createDatabase(c.env.HYPERDRIVE.connectionString),
+      serverEnv,
+    );
     let accessToken: ProviderAccessToken | undefined;
     if (tokenManager)
       accessToken = await getManagedToken(tokenManager, route.provider);

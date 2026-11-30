@@ -1,4 +1,3 @@
-import "server-only";
 import {
   disabledCreemPaths,
   getCreemSettings,

@@ -71,6 +71,13 @@
       "when": 1795579313640,
       "tag": "20261125040153_spicy_supernaut",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796029381426,
+      "tag": "20261130090301_colossal_toro",
+      "breakpoints": true
     }
   ]
 }

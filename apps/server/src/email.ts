@@ -1,4 +1,3 @@
-import "server-only";
 import type { BetterAuthOptions } from "better-auth";
 import { sendAccountDeletionEmail } from "@grabbin/email/account-deletion";
 import { sendOtpEmail } from "@grabbin/email/otp";

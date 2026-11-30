@@ -1,4 +1,3 @@
-import "server-only";
 import { createDatabase } from "@grabbin/db";
 import {
   renewPendingBentoMediaUpload,

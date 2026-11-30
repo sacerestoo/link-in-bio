@@ -1,4 +1,3 @@
-import "server-only";
 import type { BentoItem } from "@grabbin/domain/bento";
 import { createDatabase } from "@grabbin/db";
 import {

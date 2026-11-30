@@ -49,9 +49,9 @@
         "@grabbin/db": "workspace:*",
         "@grabbin/domain": "workspace:*",
         "@grabbin/email": "workspace:*",
+        "@grabbin/provider-tokens": "workspace:*",
         "@grabbin/shared": "workspace:*",
         "@grabbin/subscription": "workspace:*",
-        "@grabbin/token-manager": "workspace:*",
         "@hono/standard-validator": "^0.4.1",
         "@sentry/cloudflare": "catalog:",
         "aws4fetch": "^1.0.20",
@@ -136,6 +136,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@grabbin/domain": "workspace:*",
+        "@grabbin/provider-tokens": "workspace:*",
         "@grabbin/shared": "workspace:*",
         "drizzle-orm": "catalog:",
         "pg": "^8.23.1",
@@ -163,6 +164,16 @@
       "dependencies": {
         "resend": "^6.38.1",
         "server-only": "catalog:",
+      },
+    },
+    "packages/provider-tokens": {
+      "name": "@grabbin/provider-tokens",
+      "version": "0.0.0",
+      "dependencies": {
+        "@grabbin/shared": "workspace:*",
+      },
+      "devDependencies": {
+        "vite-plus": "catalog:",
       },
     },
     "packages/shared": {
@@ -445,6 +456,8 @@
     "@grabbin/domain": ["@grabbin/domain@workspace:packages/domain"],
 
     "@grabbin/email": ["@grabbin/email@workspace:packages/email"],
+
+    "@grabbin/provider-tokens": ["@grabbin/provider-tokens@workspace:packages/provider-tokens"],
 
     "@grabbin/scrapper": ["@grabbin/scrapper@workspace:apps/scrapper"],
 

@@ -1,5 +1,3 @@
-import "server-only";
-
 export const isPostgresUniqueViolation = (
   error: unknown,
   constraint: string,

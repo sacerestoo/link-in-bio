@@ -26,20 +26,21 @@ Codex reads this file and the nested `AGENTS.md` files in `apps/*` and
 
 Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 
-| Path                    | Role                                                                      |
-| ----------------------- | ------------------------------------------------------------------------- |
-| `apps/web`              | TanStack Start on Cloudflare Workers, routes `/v1/*` to the server Worker |
-| `apps/server`           | Hono API and Better Auth on its own Cloudflare Worker                     |
-| `apps/token-manager`    | Provider token Durable Objects on an isolated Cloudflare Worker           |
-| `apps/cron`             | Cloudflare Worker, weekly media cleanup Sundays at 07:00 UTC (16:00 KST)  |
-| `apps/scrapper`         | Python URL metadata API, deployed on Vercel                               |
-| `packages/db`           | Drizzle schema, repositories and client. Server-only                      |
-| `packages/domain`       | Business rules and schemas grouped by domain                              |
-| `packages/subscription` | Server-side Creem and subscription integrations                           |
-| `packages/contracts`    | Shared API contracts and provider URL classification rules                |
-| `packages/ui`           | shadcn components, `cn`, hooks and the Tailwind stylesheet                |
-| `packages/shared`       | Types and valibot schemas shared by apps and packages                     |
-| `tooling/`              | Lint plugins, architecture checks and their tests                         |
+| Path                       | Role                                                                      |
+| -------------------------- | ------------------------------------------------------------------------- |
+| `apps/web`                 | TanStack Start on Cloudflare Workers, routes `/v1/*` to the server Worker |
+| `apps/server`              | Hono API and Better Auth on its own Cloudflare Worker                     |
+| `apps/token-manager`       | Provider token Durable Objects on an isolated Cloudflare Worker           |
+| `apps/cron`                | Cloudflare Worker, weekly media cleanup Sundays at 07:00 UTC (16:00 KST)  |
+| `apps/scrapper`            | Python URL metadata API, deployed on Vercel                               |
+| `packages/db`              | Drizzle schema, repositories and client. Server-only                      |
+| `packages/domain`          | Business rules and schemas grouped by domain                              |
+| `packages/subscription`    | Server-side Creem and subscription integrations                           |
+| `packages/provider-tokens` | Provider-neutral token lifecycle, encryption and adapter contracts        |
+| `packages/contracts`       | Shared API contracts and provider URL classification rules                |
+| `packages/ui`              | shadcn components, `cn`, hooks and the Tailwind stylesheet                |
+| `packages/shared`          | Types and valibot schemas shared by apps and packages                     |
+| `tooling/`                 | Lint plugins, architecture checks and their tests                         |
 
 - Add a workspace package only by also adding it to
   `tooling/architecture/project.ts`; `bun run check:architecture` rejects
@@ -69,10 +70,13 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 - `packages/subscription` holds server-side Creem and subscription integrations.
   It accesses subscription records through Better Auth's adapter and never
   imports `packages/db` or app code.
+- `packages/provider-tokens` owns shared token lifecycle, encryption and
+  provider adapter contracts. Provider-specific implementations are composed by
+  the server; storage is injected so the package does not depend on `db`.
 - `packages/shared` imports no other workspace code. Packages never import
   `apps/*`; apps do not import each other's runtime code. Web may import the
-  server Hono app type for its API client, and server may import the
-  token-manager class type for its external Durable Object binding.
+  server Hono app type for its API client. The server uses
+  `packages/provider-tokens` for provider-neutral token lifecycle management.
 - `packages/domain` owns business constraints and domain errors. It may depend
   on `packages/shared`, but `packages/shared` never imports domain code.
 - Inside `apps/web`: `src/routes/` holds TanStack Start route modules,
@@ -123,10 +127,10 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
   a plain Worker value, also update `wrangler.jsonc` vars. Local settings go in
   matching `.env.local` files. Production values belong in the GitHub
   `production` environment as `WEB_ENV_PRODUCTION`, `SERVER_ENV_PRODUCTION` and
-  `CRON_ENV_PRODUCTION`. The Deploy job extracts Token Manager settings from
-  `SERVER_ENV_PRODUCTION` and delivers them only to that Worker, so no separate
-  production setting is required. It checks settings against each Worker
-  `.env.example` and schema, then loads secrets with
+  `CRON_ENV_PRODUCTION`. The Deploy job routes `SERVER_ENV_PRODUCTION` settings
+  to the API and Token Manager Workers; the DB-lock API needs the token
+  credentials and encryption key directly. It checks settings against each
+  Worker `.env.example` and schema, then loads secrets with
   `wrangler deploy --secrets-file`. `bun run check:env` fails when schemas and
   examples drift. Never commit a real secret.
 
