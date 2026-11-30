@@ -72,7 +72,7 @@ function ChangeHandleContent({
   ) : (
     <DialogContent
       showCloseButton={false}
-      className={"rounded-4xl sm:max-w-xs"}
+      className={"sm:max-w-xs"}
     >
       <DialogHeader className="mb-8">
         <DialogTitle>Change your handle</DialogTitle>
