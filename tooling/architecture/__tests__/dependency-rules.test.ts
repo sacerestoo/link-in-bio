@@ -145,7 +145,7 @@ describe("dependency-cruiser layering", (): void => {
       "packages/db/src/client.ts":
         'import { cn } from "@grabbin/ui/lib/utils";\nexport const schema = cn;\n',
       "apps/cron/src/index.ts":
-        'import { env } from "../../web/lib/env";\nexport const job = env;\n',
+        'import { env } from "../../web/src/lib/env";\nexport const job = env;\n',
       "apps/web/src/features/auth/ui/form.tsx":
         'import { schema } from "@grabbin/db";\nexport const form = schema;\n',
     });
