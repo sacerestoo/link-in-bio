@@ -66,18 +66,6 @@
         "@cloudflare/workers-types": "catalog:",
       },
     },
-    "apps/token-manager": {
-      "name": "@grabbin/token-manager",
-      "version": "0.0.0",
-      "dependencies": {
-        "@grabbin/shared": "workspace:*",
-        "valibot": "catalog:",
-      },
-      "devDependencies": {
-        "@cloudflare/vite-plugin": "catalog:",
-        "@cloudflare/workers-types": "catalog:",
-      },
-    },
     "apps/web": {
       "name": "@grabbin/web",
       "version": "0.0.0",
@@ -169,9 +157,6 @@
     "packages/provider-tokens": {
       "name": "@grabbin/provider-tokens",
       "version": "0.0.0",
-      "dependencies": {
-        "@grabbin/shared": "workspace:*",
-      },
       "devDependencies": {
         "vite-plus": "catalog:",
       },
@@ -466,8 +451,6 @@
     "@grabbin/shared": ["@grabbin/shared@workspace:packages/shared"],
 
     "@grabbin/subscription": ["@grabbin/subscription@workspace:packages/subscription"],
-
-    "@grabbin/token-manager": ["@grabbin/token-manager@workspace:apps/token-manager"],
 
     "@grabbin/ui": ["@grabbin/ui@workspace:packages/ui"],
 

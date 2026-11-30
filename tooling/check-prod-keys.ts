@@ -2,15 +2,10 @@ import { readFileSync } from "node:fs";
 import * as v from "valibot";
 import { cronEnvSchema } from "../apps/cron/src/env.ts";
 import { serverEnvSchema } from "../apps/server/src/env.ts";
-import { tokenManagerEnvSchema } from "../apps/token-manager/src/env.ts";
 import { webEnvSchema } from "../apps/web/src/lib/env-schema.ts";
 import { readDotenvEntries } from "./dotenv.ts";
 
 const root = new URL("../", import.meta.url);
-const tokenManagerSettingNames = new Set(
-  Object.keys(tokenManagerEnvSchema.entries),
-);
-const serverSettingNames = new Set(Object.keys(serverEnvSchema.entries));
 const workerSettings = [
   {
     name: "web",
@@ -29,12 +24,6 @@ const workerSettings = [
     input: "SERVER_ENV_PRODUCTION",
     example: "apps/server/.env.example",
     schema: serverEnvSchema,
-  },
-  {
-    name: "token manager",
-    input: "SERVER_ENV_PRODUCTION",
-    example: "apps/token-manager/.env.example",
-    schema: tokenManagerEnvSchema,
   },
 ] as const;
 
@@ -66,7 +55,6 @@ export const productionSecretKeys = {
     "TWITCH_CLIENT_SECRET",
     "TOKEN_ENCRYPTION_KEY",
   ]),
-  tokenManager: new Set(["TWITCH_CLIENT_SECRET", "TOKEN_ENCRYPTION_KEY"]),
 } as const;
 
 const deployKeys = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"] as const;
@@ -78,20 +66,6 @@ function parseSettings(raw: string, input: string): Record<string, string> {
       entry.value,
     ]),
   );
-}
-
-export function splitServerSettings(settings: Record<string, string>): {
-  server: Record<string, string>;
-  tokenManager: Record<string, string>;
-} {
-  const server: Record<string, string> = {};
-  const tokenManager: Record<string, string> = {};
-  for (const [key, value] of Object.entries(settings)) {
-    if (serverSettingNames.has(key) || !tokenManagerSettingNames.has(key))
-      server[key] = value;
-    if (tokenManagerSettingNames.has(key)) tokenManager[key] = value;
-  }
-  return { server, tokenManager };
 }
 
 function validateDeployKeys(
@@ -155,11 +129,6 @@ function validateWorkerSettings(
     settings = parseSettings(raw, worker.input);
   } catch (error) {
     return [`${worker.input} is invalid dotenv: ${errorMessage(error)}`];
-  }
-
-  if (worker.name === "server" || worker.name === "token manager") {
-    const split = splitServerSettings(settings);
-    settings = worker.name === "server" ? split.server : split.tokenManager;
   }
 
   const errors = validateSettingNames(

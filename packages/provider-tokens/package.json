@@ -15,9 +15,6 @@
     "test": "vp test run --passWithNoTests",
     "typecheck": "tsc -p tsconfig.json"
   },
-  "dependencies": {
-    "@grabbin/shared": "workspace:*"
-  },
   "devDependencies": {
     "vite-plus": "catalog:"
   }

@@ -53,7 +53,7 @@ const files = {
     'import { createDatabase } from "@grabbin/db";\nexport const service = createDatabase;\n',
   "apps/cron/src/jobs.ts":
     'import { createDatabase } from "@grabbin/db";\n\nexport const database = createDatabase;\n',
-  "apps/token-manager/src/token-manager.ts":
+  "apps/server/src/twitch-provider-token.ts":
     'export const issueToken = async (): Promise<Response> => fetch("https://provider.example/token");\n',
   "apps/web/src/routes/index.tsx":
     'import { createDatabase } from "@grabbin/db";\n\nexport const database = createDatabase;\n',
@@ -118,7 +118,7 @@ describe("lint config wiring", (): void => {
     expect(codesFor("apps/web/src/features/items/queries.ts")).not.toContain(
       "eslint(no-restricted-globals)",
     );
-    expect(codesFor("apps/token-manager/src/token-manager.ts")).not.toContain(
+    expect(codesFor("apps/server/src/twitch-provider-token.ts")).not.toContain(
       "eslint(no-restricted-globals)",
     );
   });

@@ -1,5 +1,4 @@
-import type { ProviderAccessToken } from "@grabbin/shared/types/provider-token-manager";
-import type { ProviderTokenAdapter } from "./types";
+import type { ProviderAccessToken, ProviderTokenAdapter } from "./types";
 import { ProviderTokenError } from "./errors";
 
 export class ProviderTokenManager {

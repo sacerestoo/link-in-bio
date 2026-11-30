@@ -1,5 +1,5 @@
 import type { ProviderTokenManager } from "@grabbin/provider-tokens/manager";
-import type { ProviderAccessToken } from "@grabbin/shared/types/provider-token-manager";
+import type { ProviderAccessToken } from "@grabbin/provider-tokens/types";
 import { resolveTarget, TargetResolutionError } from "@grabbin/contracts";
 import {
   metadataRequestSchema,

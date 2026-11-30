@@ -84,7 +84,7 @@ export const webAppRules = {
     {
       name: "fetch",
       message:
-        "Put browser fetch calls in a feature's api.ts or queries.ts. Server, token-manager and cron Workers may call external services directly.",
+        "Put browser fetch calls in a feature's api.ts or queries.ts. Server and cron Workers may call external services directly.",
     },
   ],
   "web-app/client-directive-placement": "error",
@@ -118,7 +118,6 @@ export const webAppOverrides = [
       `${features}/*/queries.ts`,
       "apps/server/src/**",
       `${cron}/**`,
-      "apps/token-manager/src/**",
     ],
     rules: { "eslint/no-restricted-globals": "off" },
   },

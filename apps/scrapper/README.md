@@ -27,7 +27,7 @@ URL 메타데이터 추출 전용 API입니다. API 서버가 `packages/contract
   전달받은 provider와 target에 맞는 Python handler로 추출합니다.
 - Twitch 인증은 API 서버가 전달한 `accessToken`과 `clientId`를 사용합니다.
   YouTube, GitHub, Product Hunt 토큰은 만료 정책이 없어 Scrapper 환경변수에서
-  읽고 Durable Object가 관리하지 않습니다.
+  읽으며 Twitch provider token 저장소와 별도로 관리합니다.
 - 성공 시 고정 응답 계약을 반환합니다. 잘못된 URL은 `400`, 공인 IP로 확인되지
   않는 주소는 `403`, HTML이 아닌 응답은 `415`, 큰 응답은 `413`을 반환합니다.
 - CHZZK의 `channel` target은 공식 Open API를 사용합니다. 실행 환경에
@@ -155,21 +155,20 @@ Vercel CLI가 필요합니다. Scrapper 프로젝트의 root directory가
 
 Vercel 프로젝트에는 `SCRAPPER_API_TOKEN`, CHZZK의 `CHZZK_CLIENT_ID`와
 `CHZZK_CLIENT_SECRET`, 그리고 YouTube API 키, GitHub 토큰, Product Hunt 토큰을
-설정합니다. Twitch 앱의 `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`과 Token
-Manager 암호화 키 `TOKEN_ENCRYPTION_KEY`는 기존 API Worker 배포 설정에서 자동
-분리되어 production Token Manager Worker에만 전달됩니다. Server Worker 설정에는
-포함되지 않으며, 별도 production 설정은 필요하지 않습니다. Token Manager Worker
-하나가 Twitch access token을 Durable Object 저장소에 암호화합니다.
-`SCRAPPER_API_TOKEN`과 Scrapper endpoint URL도 `SERVER_ENV_PRODUCTION`에
-설정하고, URL은 `/api/metadata` 경로까지 포함해야 합니다.
+설정합니다. Twitch 앱의 `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`과
+`TOKEN_ENCRYPTION_KEY`는 `SERVER_ENV_PRODUCTION`의 API Worker 설정에 둡니다. API
+Worker가 Twitch 토큰을 Neon의 `provider_tokens` 테이블에 암호화해 저장하고,
+Scrapper 요청에 access token과 client ID를 전달합니다. `SCRAPPER_API_TOKEN`과
+Scrapper endpoint URL도 `SERVER_ENV_PRODUCTION`에 설정하고, URL은
+`/api/metadata` 경로까지 포함해야 합니다.
 
 Vercel CLI 계정에 로그인한 뒤 `apps/scrapper` 프로젝트 루트에서 production
 deployment를 실행합니다.
 
     vercel deploy --prod
 
-Production 전환은 Token Manager Worker를 먼저 배포해 기존 Durable Object
-namespace를 이전한 뒤 API Worker와 Scrapper를 배포합니다. 전환이 적용된 다음
-Vercel에서 `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `REDIS_URL`, `KV_URL`,
-`KV_REST_API_URL`, `KV_REST_API_TOKEN`, `KV_REST_API_READ_ONLY_TOKEN`을
-제거합니다. YouTube, GitHub, Product Hunt 토큰은 Scrapper 환경변수에 남깁니다.
+DB Lock 배포 전에 Neon 마이그레이션을 적용하고 API Worker와 Scrapper를
+배포합니다. Twitch 자격 증명, 토큰 암호화 키와 기존 `REDIS_URL`, `KV_URL`,
+`KV_REST_API_URL`, `KV_REST_API_TOKEN`, `KV_REST_API_READ_ONLY_TOKEN`은
+Vercel에서 제거합니다. YouTube, GitHub, Product Hunt 토큰은 Scrapper 환경변수에
+남깁니다.

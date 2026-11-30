@@ -1,9 +1,12 @@
-import type { ProviderAccessToken } from "@grabbin/shared/types/provider-token-manager";
-
 export type ProviderTokenStatus =
   | "active"
   | "refresh_failed"
   | "reauth_required";
+
+export interface ProviderAccessToken {
+  accessToken: string;
+  clientId?: string;
+}
 
 export interface StoredProviderToken {
   provider: string;
