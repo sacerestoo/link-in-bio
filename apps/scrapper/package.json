@@ -6,6 +6,7 @@
     "build": "uv build",
     "lint": "uv run --extra lint ruff check .",
     "test": "uv run --extra test pytest",
+    "test:live": "uv run --extra test pytest -m live",
     "typecheck": "uv run --with basedpyright --all-extras basedpyright"
   }
 }
