@@ -12,7 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as HandleRouteRouteImport } from './routes/$handle/route'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
+import { Route as ChangelogRouteImport } from './routes/changelog'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
@@ -32,9 +35,24 @@ const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChangelogRoute = ChangelogRouteImport.update({
+  id: '/changelog',
+  path: '/changelog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRouteRoute = SettingsRouteRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthSignInRoute = AuthSignInRouteImport.update({
@@ -62,6 +80,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$handle': typeof HandleRouteRoute
   '/settings': typeof SettingsRouteRouteWithChildren
+  '/changelog': typeof ChangelogRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
   '/settings/billing': typeof SettingsBillingRoute
@@ -70,6 +91,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$handle': typeof HandleRouteRoute
+  '/changelog': typeof ChangelogRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
   '/settings/billing': typeof SettingsBillingRoute
@@ -81,6 +105,9 @@ export interface FileRoutesById {
   '/$handle': typeof HandleRouteRoute
   '/_auth': typeof AuthRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
+  '/changelog': typeof ChangelogRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/_auth/sign-in': typeof AuthSignInRoute
   '/_auth/sign-up': typeof AuthSignUpRoute
   '/settings/billing': typeof SettingsBillingRoute
@@ -92,6 +119,9 @@ export interface FileRouteTypes {
     | '/'
     | '/$handle'
     | '/settings'
+    | '/changelog'
+    | '/privacy'
+    | '/terms'
     | '/sign-in'
     | '/sign-up'
     | '/settings/billing'
@@ -100,6 +130,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$handle'
+    | '/changelog'
+    | '/privacy'
+    | '/terms'
     | '/sign-in'
     | '/sign-up'
     | '/settings/billing'
@@ -110,6 +143,9 @@ export interface FileRouteTypes {
     | '/$handle'
     | '/_auth'
     | '/settings'
+    | '/changelog'
+    | '/privacy'
+    | '/terms'
     | '/_auth/sign-in'
     | '/_auth/sign-up'
     | '/settings/billing'
@@ -121,6 +157,9 @@ export interface RootRouteChildren {
   HandleRouteRoute: typeof HandleRouteRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
+  ChangelogRoute: typeof ChangelogRoute
+  PrivacyRoute: typeof PrivacyRoute
+  TermsRoute: typeof TermsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -146,11 +185,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/changelog': {
+      id: '/changelog'
+      path: '/changelog'
+      fullPath: '/changelog'
+      preLoaderRoute: typeof ChangelogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_auth/sign-in': {
@@ -217,6 +277,9 @@ const rootRouteChildren: RootRouteChildren = {
   HandleRouteRoute: HandleRouteRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   SettingsRouteRoute: SettingsRouteRouteWithChildren,
+  ChangelogRoute: ChangelogRoute,
+  PrivacyRoute: PrivacyRoute,
+  TermsRoute: TermsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

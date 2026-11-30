@@ -1,5 +1,6 @@
-import { Button } from "@grabbin/ui/components/button";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { PublicFooter } from "@/features/app-shell/ui/public-footer";
+import { PublicHeader } from "@/features/app-shell/ui/public-header";
+import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -7,23 +8,19 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   return (
-    <div className="min-h-svh">
-      <main className="mx-auto flex min-h-svh w-full max-w-7xl flex-col items-center justify-center px-6 py-20 text-center sm:px-10">
-        <p>Link in bio</p>
-        <Button
-          nativeButton={false}
-          variant="outline"
-          className="px-4"
-          render={
-            <Link
-              to="/sign-in"
-              search={{ redirectTo: undefined }}
-            />
-          }
-        >
-          Sign in
-        </Button>
+    <div className="flex min-h-svh flex-col">
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-4 sm:px-10">
+        <PublicHeader />
+        <section>
+          <div>
+            <h1 className="flex flex-col text-lg leading-tight font-medium">
+              <span>A damn good link-in-bio</span>
+              <span className="text-muted-foreground">Fits for everyone.</span>
+            </h1>
+          </div>
+        </section>
       </main>
+      <PublicFooter />
     </div>
   );
 }
