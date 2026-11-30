@@ -43,15 +43,18 @@ function useIsMobileAuthViewport(): boolean {
   );
 }
 
-export default function AuthRouteDialog(): null {
+export default function AuthRouteDialog({
+  isEnabled,
+}: Readonly<{ isEnabled: boolean }>): null {
   const maskedLocation = useLocation({
     select: (location) => location.maskedLocation,
   });
   const overlayId = useRef<string | undefined>(undefined);
   const unmountTimeout = useRef<number | undefined>(undefined);
   const isAuthMasked =
-    maskedLocation?.pathname === "/sign-in" ||
-    maskedLocation?.pathname === "/sign-up";
+    isEnabled &&
+    (maskedLocation?.pathname === "/sign-in" ||
+      maskedLocation?.pathname === "/sign-up");
   const isMobile = useIsMobileAuthViewport();
 
   useEffect(() => {

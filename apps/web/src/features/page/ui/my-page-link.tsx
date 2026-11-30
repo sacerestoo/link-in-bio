@@ -64,7 +64,9 @@ function MyPageLinkButton({
 export function MyPageLink({
   hasSessionCookie,
 }: Readonly<{ hasSessionCookie: boolean }>): ReactElement | null {
-  const { data: page, isPending } = useMyPage(hasSessionCookie);
+  const { data: page, isPending } = useMyPage({
+    enabled: hasSessionCookie,
+  });
 
   const createYoursLink = (
     <div className="hidden page-wide:block">
