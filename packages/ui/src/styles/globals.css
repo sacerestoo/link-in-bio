@@ -211,5 +211,8 @@
   }
   html {
     @apply font-sans;
+    cursor:
+      url("/cursor.svg") 2 3,
+      auto;
   }
 }
