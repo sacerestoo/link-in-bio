@@ -24,7 +24,7 @@ const workers = {
   },
   "token-manager": {
     env: "SERVER_ENV_PRODUCTION",
-    builtConfig: "apps/token-manager/dist/grabbin_token_manager/wrangler.json",
+    builtConfig: "apps/token-manager/dist/twitch_token_manager/wrangler.json",
     secrets: productionSecretKeys.tokenManager,
   },
   cron: {

@@ -13,7 +13,7 @@
       {
         "name": "TOKEN_MANAGER",
         "class_name": "TokenManager",
-        "script_name": "grabbin-token-manager",
+        "script_name": "twitch-token-manager",
       },
     ],
   },
@@ -21,7 +21,7 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "80e34b5688da42118894ea6d4f1bfadd",
+      "id": "dd7809a8db2a4b69aa50dcc5f0bfdb5f",
       "localConnectionString": "postgres://neon:npg@127.0.0.1:15433/neondb?sslmode=no-verify",
     },
   ],
@@ -38,7 +38,7 @@
           {
             "name": "TOKEN_MANAGER",
             "class_name": "TokenManager",
-            "script_name": "grabbin-token-manager",
+            "script_name": "twitch-token-manager",
           },
         ],
       },

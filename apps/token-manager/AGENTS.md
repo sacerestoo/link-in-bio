@@ -14,9 +14,9 @@
   intentionally not a public API.
 - Compose provider setting schemas into `src/env.ts`; put local values in
   `.env.local` using the names from `.env.example`.
-- Deploy one production Token Manager Worker. Its `TokenManager` namespace is
-  transferred from `grabbin-server`; keep the legacy transfer migration and
-  source class name intact to preserve stored credentials. The staging Server
+- Deploy one production Token Manager Worker, `twitch-token-manager`. Its
+  `TokenManager` class is a SQLite-backed Durable Object created by migration
+  `v1`; keep the class name intact to preserve stored tokens. The staging Server
   uses this production namespace; do not add a staging Token Manager.
 - Run the Worker on `http://localhost:3003`; start it alongside `apps/server` so
   the server's local cross-Worker Durable Object binding can resolve.

@@ -1,6 +1,6 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "grabbin-token-manager",
+  "name": "twitch-token-manager",
   "compatibility_date": "2026-11-13",
   "compatibility_flags": ["nodejs_compat"],
   "placement": { "region": "aws:ap-southeast-1" },
@@ -13,17 +13,6 @@
       { "name": "TOKEN_MANAGER_OBJECT", "class_name": "TokenManager" },
     ],
   },
-  "migrations": [
-    {
-      "tag": "v1",
-      "transferred_classes": [
-        {
-          "from": "TokenManager",
-          "from_script": "grabbin-server",
-          "to": "TokenManager",
-        },
-      ],
-    },
-  ],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TokenManager"] }],
   // Production secrets are loaded by the Deploy job; local values go in .env.local.
 }
