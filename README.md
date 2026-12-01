@@ -7,11 +7,11 @@ for Cloudflare Workers. The previous implementation lives on the `v1` branch
 - `apps/web`: [TanStack Start](https://tanstack.com/start) on Cloudflare
   Workers, forwarding `/v1/*` to the Hono API Worker through a service binding.
 - `apps/server`: Hono API, Better Auth and database access.
+- `apps/token-manager`: provider token Durable Objects and their credentials.
 - `apps/cron`: a Worker with a `scheduled` handler for weekly media cleanup,
   Sundays at 07:00 UTC (16:00 KST).
 - `packages/db` (Drizzle), `packages/subscription` (Creem and subscription
-  integrations), `packages/provider-tokens` (provider-neutral token lifecycle),
-  `packages/ui` (shadcn), `packages/shared` (types and schemas).
+  integrations), `packages/ui` (shadcn), `packages/shared` (types and schemas).
 
 ## Setup
 
@@ -30,8 +30,8 @@ for Cloudflare Workers. The previous implementation lives on the `v1` branch
 
 ## Scripts
 
-- `bun run dev` starts the web app and Hono API locally; `bun run dev:cron`
-  starts the cron Worker.
+- `bun run dev` starts the web app, Hono API and token-manager Workers locally;
+  `bun run dev:cron` starts the cron Worker.
 - `bun run check` generates Worker types, runs `vp check` (format, lint, type
   check) and `check:architecture` (layout rules and dependency-cruiser).
 - `bun run check:fix` applies safe lint fixes and formats the code. Run
@@ -44,10 +44,13 @@ for Cloudflare Workers. The previous implementation lives on the `v1` branch
   `WEB_ENV_PRODUCTION`, `SERVER_ENV_PRODUCTION` and `CRON_ENV_PRODUCTION` in the
   GitHub `production` environment. Each value uses dotenv format and must
   contain real values for every key in the matching Worker `.env.example`.
-  `SERVER_ENV_PRODUCTION` contains API settings, including Twitch credentials
-  and the token encryption key. The deploy workflow checks the names, blank
-  values and env schema before building or deploying. The root `.env.local` is
-  for Neon Local and is never deployed.
+  Deployment extracts Token Manager settings from the existing
+  `SERVER_ENV_PRODUCTION` and sends them only to the production Token Manager
+  Worker; it removes them from the Server Worker settings. No separate
+  Token-Manager production setting is required. The deploy workflow checks the
+  names, blank values and env schema before building or deploying. The root
+  `.env.local` is for Neon Local and is never deployed.
 - `bun run --cwd packages/db db:generate` / `db:migrate` manage migrations.
 - `bun run --cwd apps/web deploy`, `bun run --cwd apps/server deploy` or
-  `bun run --cwd apps/cron deploy` deploy a Worker. Nothing deploys on push.
+  `bun run --cwd apps/token-manager deploy` deploy a Worker. Nothing deploys on
+  push.

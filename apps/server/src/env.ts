@@ -1,4 +1,5 @@
 import type { Hyperdrive } from "@cloudflare/workers-types";
+import type { TokenManager } from "@grabbin/token-manager/token-manager";
 import * as v from "valibot";
 import { serverEnvSchema } from "./env-schema";
 
@@ -14,9 +15,7 @@ export type ServerBindings = {
   LINE_CLIENT_SECRET?: string;
   TWITTER_CLIENT_ID?: string;
   TWITTER_CLIENT_SECRET?: string;
-  TWITCH_CLIENT_ID?: string;
-  TWITCH_CLIENT_SECRET?: string;
-  TOKEN_ENCRYPTION_KEY?: string;
+  TOKEN_MANAGER: DurableObjectNamespace<TokenManager>;
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;
   SENTRY_DSN?: string;

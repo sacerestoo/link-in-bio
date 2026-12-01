@@ -28,7 +28,10 @@ function dotenv(settings: Record<string, string>): string {
 }
 
 function serverProductionSettings(): Record<string, string> {
-  return settingsFromExample("apps/server/.env.example");
+  return {
+    ...settingsFromExample("apps/server/.env.example"),
+    ...settingsFromExample("apps/token-manager/.env.example"),
+  };
 }
 
 const validBindings = {
