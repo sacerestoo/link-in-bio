@@ -15,6 +15,9 @@ export default defineConfig(({ command, mode }) => {
       include: ["src/**/*.test.ts"],
       exclude: ["node_modules/**", "dist/**", ".wrangler/**"],
     },
-    plugins: mode === "test" ? [] : lazyPlugins(() => [cloudflare()]),
+    plugins:
+      mode === "test"
+        ? []
+        : lazyPlugins(() => [cloudflare({ inspectorPort: 0 })]),
   };
 });

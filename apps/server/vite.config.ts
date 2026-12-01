@@ -37,6 +37,9 @@ export default defineConfig(({ command, mode }) => {
         ),
       },
     },
-    plugins: mode === "test" ? [] : lazyPlugins(() => [cloudflare()]),
+    plugins:
+      mode === "test"
+        ? []
+        : lazyPlugins(() => [cloudflare({ inspectorPort: 0 })]),
   };
 });

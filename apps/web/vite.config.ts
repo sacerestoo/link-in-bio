@@ -46,6 +46,7 @@ export default defineConfig(({ command, mode }) => {
         : lazyPlugins(() => [
             tailwindcss(),
             cloudflare({
+              inspectorPort: 0,
               viteEnvironment: { name: "ssr" },
               config: { main: "./src/server.ts" },
             }),
