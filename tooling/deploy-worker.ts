@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   getProductionKeyErrors,
   productionSecretKeys,
+  splitServerSettings,
 } from "./check-prod-keys.ts";
 import { readDotenvEntries } from "./dotenv.ts";
 
@@ -20,6 +21,11 @@ const workers = {
     env: "SERVER_ENV_PRODUCTION",
     builtConfig: "apps/server/dist/grabbin_server/wrangler.json",
     secrets: productionSecretKeys.server,
+  },
+  "token-manager": {
+    env: "SERVER_ENV_PRODUCTION",
+    builtConfig: "apps/token-manager/dist/twitch_token_manager/wrangler.json",
+    secrets: productionSecretKeys.tokenManager,
   },
   cron: {
     env: "CRON_ENV_PRODUCTION",
@@ -70,6 +76,10 @@ function readSettings(worker: Worker): Record<string, string> {
       entry.value,
     ]),
   );
+  if (worker === "server" || worker === "token-manager") {
+    const split = splitServerSettings(settings);
+    return worker === "server" ? split.server : split.tokenManager;
+  }
   return settings;
 }
 
@@ -177,8 +187,13 @@ function deploy(worker: Worker): void {
 
 function main(): void {
   const worker = process.argv[2];
-  if (worker !== "web" && worker !== "server" && worker !== "cron") {
-    throw new Error("Choose one Worker: web, server or cron.");
+  if (
+    worker !== "web" &&
+    worker !== "server" &&
+    worker !== "token-manager" &&
+    worker !== "cron"
+  ) {
+    throw new Error("Choose one Worker: web, server, token-manager or cron.");
   }
   const errors = getProductionKeyErrors(process.env);
   if (errors.length > 0) {

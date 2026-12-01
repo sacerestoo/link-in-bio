@@ -1,19 +1,20 @@
-import type { ProviderTokenManager } from "@grabbin/provider-tokens/manager";
-import type { ProviderAccessToken } from "@grabbin/provider-tokens/types";
+import type { ProviderAccessToken } from "@grabbin/shared/types/provider-token-manager";
 import { resolveTarget, TargetResolutionError } from "@grabbin/contracts";
 import {
   metadataRequestSchema,
   scrapperMetadataRequestSchema,
   type MetadataRequest,
 } from "@grabbin/contracts/metadata";
-import { createDatabase } from "@grabbin/db";
 import { sValidator } from "@hono/standard-validator";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import * as v from "valibot";
 import { readServerEnv, type ServerBindings, type ServerEnv } from "../env";
 import { requireSessionUnlessDevelopment } from "../middleware";
-import { createServerProviderTokenManager } from "../provider-tokens";
+
+type TokenManagerStub = ReturnType<
+  ServerBindings["TOKEN_MANAGER"]["getByName"]
+>;
 
 interface ScrapperRequest {
   url: string;
@@ -22,8 +23,13 @@ interface ScrapperRequest {
   mode: MetadataRequest["mode"];
 }
 
+// The Scrapper reports a target's non-success status as 424 with
+// X-Upstream-Status. It avoids 502 because Cloudflare rewrites a 502 from an
+// origin into its own error page and drops the header.
+const upstreamFailureStatus = 424;
+
 const targetStatus = (response: Response): number | undefined => {
-  if (response.status !== 502) return undefined;
+  if (response.status !== upstreamFailureStatus) return undefined;
   const rawStatus = response.headers.get("x-upstream-status");
   if (rawStatus === null || !/^\d{3}$/u.test(rawStatus)) return undefined;
   return Number(rawStatus);
@@ -32,7 +38,7 @@ const targetStatus = (response: Response): number | undefined => {
 async function postToScrapper(
   serverEnv: ServerEnv,
   request: ScrapperRequest,
-  token: ProviderAccessToken | undefined,
+  token?: ProviderAccessToken,
 ): Promise<Response> {
   const scrapperUrl = serverEnv.SCRAPPER_API_URL;
   const scrapperToken = serverEnv.SCRAPPER_API_TOKEN;
@@ -62,64 +68,66 @@ async function postToScrapper(
   }
 }
 
+// Every failure means "no token". The Scrapper then takes the same fallback
+// path it uses when scraping fails, so users still get normal metadata.
 async function getManagedToken(
-  tokenManager: ProviderTokenManager,
+  tokenManager: TokenManagerStub,
   provider: string,
-): Promise<ProviderAccessToken> {
+): Promise<ProviderAccessToken | undefined> {
   try {
     return await tokenManager.getAccessToken(provider);
   } catch {
-    throw new HTTPException(503, {
-      message: "Provider authentication is unavailable.",
-    });
+    return undefined;
   }
 }
 
+async function replaceRejectedToken(
+  tokenManager: TokenManagerStub,
+  provider: string,
+  rejectedAccessToken: string,
+): Promise<ProviderAccessToken | undefined> {
+  try {
+    await tokenManager.invalidateAccessToken(provider, rejectedAccessToken);
+  } catch {
+    return undefined;
+  }
+  return getManagedToken(tokenManager, provider);
+}
+
 async function markReauthenticationRequired(
-  tokenManager: ProviderTokenManager,
+  tokenManager: TokenManagerStub,
   provider: string,
   accessToken: string,
 ): Promise<void> {
   try {
     await tokenManager.markReauthenticationRequired(provider, accessToken);
   } catch {
-    // Preserve the Scrapper response when status recording is unavailable.
+    // The fallback response below does not depend on recording the status.
   }
 }
 
 async function retryUnauthorizedProvider(
-  tokenManager: ProviderTokenManager,
+  tokenManager: TokenManagerStub,
   request: ScrapperRequest,
   serverEnv: ServerEnv,
   provider: string,
-  accessToken: ProviderAccessToken,
-  response: Response,
+  rejectedToken: ProviderAccessToken,
 ): Promise<Response> {
-  if (targetStatus(response) !== 401) return response;
-
-  let currentToken = accessToken;
-  let retryResponse = response;
-  try {
-    await tokenManager.invalidateAccessToken(
-      provider,
-      currentToken.accessToken,
-    );
-    currentToken = await getManagedToken(tokenManager, provider);
-    retryResponse = await postToScrapper(serverEnv, request, currentToken);
-  } catch (error) {
-    if (error instanceof HTTPException) throw error;
-    throw new HTTPException(503, {
-      message: "Provider authentication is unavailable.",
-    });
-  }
-
-  if (targetStatus(retryResponse) === 401)
+  const freshToken = await replaceRejectedToken(
+    tokenManager,
+    provider,
+    rejectedToken.accessToken,
+  );
+  if (freshToken) {
+    const response = await postToScrapper(serverEnv, request, freshToken);
+    if (targetStatus(response) !== 401) return response;
     await markReauthenticationRequired(
       tokenManager,
       provider,
-      currentToken.accessToken,
+      freshToken.accessToken,
     );
-  return retryResponse;
+  }
+  return postToScrapper(serverEnv, request);
 }
 
 export const metadataRoute = new Hono<{
@@ -159,28 +167,28 @@ export const metadataRoute = new Hono<{
       target: route.target,
       mode: request.mode,
     };
-    const tokenManager = createServerProviderTokenManager(
-      route.provider,
-      () => createDatabase(c.env.HYPERDRIVE.connectionString),
-      serverEnv,
-    );
-    let accessToken: ProviderAccessToken | undefined;
-    if (tokenManager)
-      accessToken = await getManagedToken(tokenManager, route.provider);
+    const tokenManager =
+      route.provider === "twitch"
+        ? c.env.TOKEN_MANAGER.getByName(route.provider, {
+            locationHint: "apac-se",
+          })
+        : undefined;
+    const accessToken = tokenManager
+      ? await getManagedToken(tokenManager, route.provider)
+      : undefined;
 
     let response = await postToScrapper(
       serverEnv,
       scrapperRequest,
       accessToken,
     );
-    if (tokenManager && accessToken)
+    if (tokenManager && accessToken && targetStatus(response) === 401)
       response = await retryUnauthorizedProvider(
         tokenManager,
         scrapperRequest,
         serverEnv,
         route.provider,
         accessToken,
-        response,
       );
 
     return new Response(response.body, {

@@ -26,20 +26,20 @@ Codex reads this file and the nested `AGENTS.md` files in `apps/*` and
 
 Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 
-| Path                       | Role                                                                      |
-| -------------------------- | ------------------------------------------------------------------------- |
-| `apps/web`                 | TanStack Start on Cloudflare Workers, routes `/v1/*` to the server Worker |
-| `apps/server`              | Hono API and Better Auth on its own Cloudflare Worker                     |
-| `apps/cron`                | Cloudflare Worker, weekly media cleanup Sundays at 07:00 UTC (16:00 KST)  |
-| `apps/scrapper`            | Python URL metadata API, deployed on Vercel                               |
-| `packages/db`              | Drizzle schema, repositories and client. Server-only                      |
-| `packages/domain`          | Business rules and schemas grouped by domain                              |
-| `packages/subscription`    | Server-side Creem and subscription integrations                           |
-| `packages/provider-tokens` | Provider-neutral token lifecycle, encryption and adapter contracts        |
-| `packages/contracts`       | Shared API contracts and provider URL classification rules                |
-| `packages/ui`              | shadcn components, `cn`, hooks and the Tailwind stylesheet                |
-| `packages/shared`          | Types and valibot schemas shared by apps and packages                     |
-| `tooling/`                 | Lint plugins, architecture checks and their tests                         |
+| Path                    | Role                                                                      |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `apps/web`              | TanStack Start on Cloudflare Workers, routes `/v1/*` to the server Worker |
+| `apps/server`           | Hono API and Better Auth on its own Cloudflare Worker                     |
+| `apps/token-manager`    | Provider token Durable Objects on an isolated Cloudflare Worker           |
+| `apps/cron`             | Cloudflare Worker, weekly media cleanup Sundays at 07:00 UTC (16:00 KST)  |
+| `apps/scrapper`         | Python URL metadata API, deployed on Vercel                               |
+| `packages/db`           | Drizzle schema, repositories and client. Server-only                      |
+| `packages/domain`       | Business rules and schemas grouped by domain                              |
+| `packages/subscription` | Server-side Creem and subscription integrations                           |
+| `packages/contracts`    | Shared API contracts and provider URL classification rules                |
+| `packages/ui`           | shadcn components, `cn`, hooks and the Tailwind stylesheet                |
+| `packages/shared`       | Types and valibot schemas shared by apps and packages                     |
+| `tooling/`              | Lint plugins, architecture checks and their tests                         |
 
 - Add a workspace package only by also adding it to
   `tooling/architecture/project.ts`; `bun run check:architecture` rejects
@@ -69,13 +69,10 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 - `packages/subscription` holds server-side Creem and subscription integrations.
   It accesses subscription records through Better Auth's adapter and never
   imports `packages/db` or app code.
-- `packages/provider-tokens` owns shared token lifecycle, encryption and
-  provider adapter contracts. Provider-specific implementations are composed by
-  the server; storage is injected so the package does not depend on `db`.
 - `packages/shared` imports no other workspace code. Packages never import
   `apps/*`; apps do not import each other's runtime code. Web may import the
-  server Hono app type for its API client. The server uses
-  `packages/provider-tokens` for provider-neutral token lifecycle management.
+  server Hono app type for its API client, and server may import the
+  token-manager class type for its external Durable Object binding.
 - `packages/domain` owns business constraints and domain errors. It may depend
   on `packages/shared`, but `packages/shared` never imports domain code.
 - Inside `apps/web`: `src/routes/` holds TanStack Start route modules,
@@ -92,8 +89,8 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 - `apps/web/wrangler.jsonc` uses `apps/web/src/server.ts` as the Worker entry.
   It wraps Start's request handler with Sentry and forwards `/v1/*` through its
   `SERVER` service binding.
-- Root `bun run dev` starts web on port 3000 and server on port 3001 as separate
-  local Workers.
+- Root `bun run dev` starts web on port 3000, server on port 3001 and the token
+  manager on port 3003 as separate local Workers; their bindings connect them.
 - Start the Python Scrapper app separately from the monorepo root with
   `uv run --env-file apps/scrapper/.env.local -- vercel dev --listen 3002 apps/scrapper`.
 - Put domain Hono routers in `apps/server/src/http/<domain>.ts`. Route handlers
@@ -104,31 +101,34 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 - `apps/server/src/auth.ts` owns the Better Auth configuration and server
   database adapter. Web's `src/lib/api-client.ts` defines browser and Worker API
   clients; `createServerApiClient` is called only from `.server.ts` modules.
-- `packages/provider-tokens` owns shared provider token lifecycle, encryption
-  and adapter contracts. The server composes provider implementations and uses
-  the database repository as the lock-backed storage adapter.
+- `apps/token-manager/src/` owns provider credential issuance, encryption and
+  Durable Object storage. The server Worker calls its `TokenManager` class
+  through a cross-Worker Durable Object binding.
 - Bindings and plain vars live in each app's `wrangler.jsonc`.
   `vp run -r typegen` writes `worker-configuration.d.ts` (gitignored) from it.
 - Read Worker settings through `readWebEnv()` (`apps/web/src/lib/env.ts`),
   `readServerEnv()` (`apps/server/src/env.ts`), `readCronEnv()`
-  (`apps/cron/src/env.ts`). The page query may read only `VITE_R2_PUBLIC_URL`
-  directly because it is shared with the browser bundle. The
-  `env-access/no-direct-env` rule rejects direct environment reads elsewhere,
-  except app env files, `*.config.ts` and `tooling/`.
+  (`apps/cron/src/env.ts`) and `readTokenManagerEnv()`
+  (`apps/token-manager/src/env.ts`). The page query may read only
+  `VITE_R2_PUBLIC_URL` directly because it is shared with the browser bundle.
+  The `env-access/no-direct-env` rule rejects direct environment reads
+  elsewhere, except app env files, `*.config.ts` and `tooling/`.
 - Keep fake examples next to their use: Neon Local and Drizzle Kit settings in
   the root `.env.example`, web settings in `apps/web/.env.example`, server
-  settings in `apps/server/.env.example`, and cron settings in
+  settings in `apps/server/.env.example`, token-manager settings in
+  `apps/token-manager/.env.example`, and cron settings in
   `apps/cron/.env.example`. Put real local values in the matching `.env.local`
   file. Never copy `NEON_API_KEY` into an app env file.
 - To add an app setting, update its env schema and matching `.env.example`; for
   a plain Worker value, also update `wrangler.jsonc` vars. Local settings go in
   matching `.env.local` files. Production values belong in the GitHub
   `production` environment as `WEB_ENV_PRODUCTION`, `SERVER_ENV_PRODUCTION` and
-  `CRON_ENV_PRODUCTION`. The Deploy job routes `SERVER_ENV_PRODUCTION` to the
-  API Worker, including provider credentials and the token encryption key. It
-  checks settings against each Worker `.env.example` and schema, then loads
-  secrets with `wrangler deploy --secrets-file`. `bun run check:env` fails when
-  schemas and examples drift. Never commit a real secret.
+  `CRON_ENV_PRODUCTION`. The Deploy job extracts Token Manager settings from
+  `SERVER_ENV_PRODUCTION` and delivers them only to that Worker, so no separate
+  production setting is required. It checks settings against each Worker
+  `.env.example` and schema, then loads secrets with
+  `wrangler deploy --secrets-file`. `bun run check:env` fails when schemas and
+  examples drift. Never commit a real secret.
 
 ## Code conventions
 
@@ -167,7 +167,7 @@ here only with its enforcer and a test that proves it catches a violation.
 | Server-only modules import `server-only`; no client module reaches them                             | `checkServerOnlyMarkers`, `tooling/web-app/client-boundary.ts`                                           | `client-boundary.test.ts`                               |
 | Env reads only in env readers, Worker entrypoints, configs and tooling                              | `env-access/no-direct-env`                                                                               | `env-access.test.ts`, `lint-config.test.ts`             |
 | Function-valued callback parameters and component props use the `on` prefix                         | `codebase/callback-on-prefix`                                                                            | `naming/__tests__/rules.test.ts`, `lint-config.test.ts` |
-| `fetch` only in `features/<domain>/api.ts`, server and cron Worker code                             | oxlint `no-restricted-globals`                                                                           | `lint-config.test.ts`                                   |
+| `fetch` only in `features/<domain>/api.ts`, server, token-manager and cron Worker code              | oxlint `no-restricted-globals`                                                                           | `lint-config.test.ts`                                   |
 | Naming (PascalCase types, hook names, kebab files), no `.js` sources, test file names               | `codebase/*`, `react-codebase/*`, `testing/*`, `unicorn/filename-case`                                   | `naming/__tests__`, `testing.test.ts`                   |
 | React Compiler and TanStack Query rules                                                             | oxlint `react`, `@tanstack/query`, `query/*`                                                             | `query.test.ts`                                         |
 | Feature `queryOptions` and custom `useQuery` hooks in `features/<domain>/queries.ts`                | `query/canonical-query-*`; architecture `featureSubdirectories`                                          | `query.test.ts`, `check.test.ts`                        |

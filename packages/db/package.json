@@ -17,7 +17,6 @@
   },
   "dependencies": {
     "@grabbin/domain": "workspace:*",
-    "@grabbin/provider-tokens": "workspace:*",
     "@grabbin/shared": "workspace:*",
     "drizzle-orm": "catalog:",
     "pg": "^8.23.1",

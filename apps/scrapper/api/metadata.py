@@ -166,9 +166,11 @@ def handler(environ: WsgiEnviron, start_response: StartResponse) -> list[bytes]:
     except MetadataRequestError as error:
         return _send_json(start_response, error.status, {"error": str(error)})
     except UpstreamResponseError as error:
+        # 424, not 502: Cloudflare replaces a 502 from this origin with its own
+        # error page, which drops X-Upstream-Status before the Server sees it.
         return _send_json(
             start_response,
-            502,
+            424,
             {
                 "error": "The target page returned a non-success HTTP status.",
                 "target_status": error.status,
