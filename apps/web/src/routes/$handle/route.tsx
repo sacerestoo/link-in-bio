@@ -1,21 +1,101 @@
 import NotFound from "@/features/app-shell/ui/not-found";
+import { getBentoMapAccessToken } from "@/features/bento/map.functions";
+import { BentoGrid } from "@/features/bento/ui/bento-grid";
+import { BentoGridView } from "@/features/bento/ui/bento-grid-view";
+import { usePageAutosave } from "@/features/page/hooks/use-page-autosave";
 import { getPublicProfileRouteState } from "@/features/page/page.functions";
-import { pageQueries, usePage } from "@/features/page/queries";
+import {
+  getProfileImageUrl,
+  pageQueries,
+  usePage,
+  type ProfilePageData,
+} from "@/features/page/queries";
 import CreateYoursLink from "@/features/page/ui/create-yours-link";
 import { PageCreatedConfetti } from "@/features/page/ui/page-created-confetti";
 import { PermissionGate } from "@/features/page/ui/permission-gate";
 import { Profile } from "@/features/page/ui/profile";
+import { ProfileFields } from "@/features/page/ui/profile-fields";
 import ProfileFooter from "@/features/page/ui/profile-footer";
+import { WIDE_LAYOUT_BASE_WIDTH_REM } from "@grabbin/domain/bento-layout";
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { Fragment, lazy, Suspense, useSyncExternalStore } from "react";
+
+const BentoEditor = lazy(() =>
+  import("@/features/bento/ui/bento-editor").then(
+    ({ BentoEditor: Editor }) => ({
+      default: Editor,
+    }),
+  ),
+);
+
+const wideQuery = `(min-width: ${WIDE_LAYOUT_BASE_WIDTH_REM}rem)`;
+
+function subscribeToWideLayout(onChange: () => void): () => void {
+  const query = window.matchMedia(wideQuery);
+  query.addEventListener("change", onChange);
+  return () => {
+    query.removeEventListener("change", onChange);
+  };
+}
+
+function isWideLayout(): boolean {
+  return window.matchMedia(wideQuery).matches;
+}
+
+function serverWideLayout(): boolean {
+  return false;
+}
+
+function OwnerProfile({
+  page,
+  mapboxAccessToken,
+}: Readonly<{
+  page: ProfilePageData;
+  mapboxAccessToken?: string;
+}>) {
+  const draft = usePageAutosave(page.handle, page);
+  const isWide = useSyncExternalStore(
+    subscribeToWideLayout,
+    isWideLayout,
+    serverWideLayout,
+  );
+
+  return (
+    <Fragment>
+      <Profile
+        handle={page.handle}
+        nameBio={
+          <ProfileFields
+            name={draft.name}
+            bio={draft.bio}
+            readOnly={false}
+            onNameChange={draft.setName}
+            onBioChange={draft.setBio}
+          />
+        }
+      />
+      <Suspense fallback={<BentoGrid>{null}</BentoGrid>}>
+        <BentoEditor
+          items={draft.bento}
+          mode={isWide ? "wide" : "compact"}
+          mapboxAccessToken={mapboxAccessToken}
+          onItemsChange={draft.setBento}
+          onResolveMediaUrl={getProfileImageUrl}
+        />
+      </Suspense>
+    </Fragment>
+  );
+}
 
 export const Route = createFileRoute("/$handle")({
   loader: async ({ context, params }) => {
     try {
-      const [routeState] = await Promise.all([
+      const [routeState, mapboxAccessToken] = await Promise.all([
         getPublicProfileRouteState(),
+        getBentoMapAccessToken(),
         context.queryClient.query(pageQueries.detail(params.handle)),
       ]);
-      return routeState;
+      return { ...routeState, mapboxAccessToken };
     } catch (error: unknown) {
       if (
         error instanceof Error &&
@@ -35,15 +115,30 @@ export const Route = createFileRoute("/$handle")({
 
 function ProfileRoute() {
   const { handle } = Route.useParams();
-  const { hasPageCreatedEvent, hasSessionCookie } = Route.useLoaderData();
+  const { hasPageCreatedEvent, hasSessionCookie, mapboxAccessToken } =
+    Route.useLoaderData();
   const { data: page } = usePage(handle);
 
   return (
-    <div className="flex min-h-svh flex-col">
-      <Profile handle={handle} />
-      <div
-        aria-hidden="true"
-        className="min-h-0 flex-1 page-wide:hidden"
+    <div className="isolate flex min-h-svh w-full flex-col items-center page-wide:flex-row page-wide:items-start page-wide:justify-around page-wide:overflow-visible">
+      <PermissionGate
+        allowed={page.isOwner}
+        whenAllowed={
+          <OwnerProfile
+            page={page}
+            mapboxAccessToken={mapboxAccessToken}
+          />
+        }
+        whenDenied={
+          <Fragment>
+            <Profile handle={handle} />
+            <BentoGridView
+              items={page.bento}
+              mapboxAccessToken={mapboxAccessToken}
+              onResolveMediaUrl={getProfileImageUrl}
+            />
+          </Fragment>
+        }
       />
       <ProfileFooter
         hasSession={hasSessionCookie}
