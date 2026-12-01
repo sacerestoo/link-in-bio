@@ -1,8 +1,8 @@
 "use client";
+
 import type { BentoItem } from "@grabbin/domain/bento";
-import type { GridConfig } from "react-grid-layout/core";
 import {
-  BENTO_COLUMNS_BY_MODE,
+  BENTO_GRID_CONFIG_BY_MODE,
   type BentoLayoutMode,
 } from "@grabbin/domain/bento-layout";
 import { useState, type ReactElement } from "react";
@@ -19,21 +19,6 @@ import { BentoItemContent } from "./bento-item-content";
 import { BentoItemEditorFrame } from "./bento-item-editor-frame";
 import { getBentoItemOptions } from "./bento-item-options";
 import { BentoItemViewFrame } from "./bento-item-view-frame";
-
-const GRID_CONFIG_BY_MODE: Record<BentoLayoutMode, Partial<GridConfig>> = {
-  compact: {
-    cols: BENTO_COLUMNS_BY_MODE.compact,
-    rowHeight: 48,
-    margin: [12, 12],
-    containerPadding: [0, 0],
-  },
-  wide: {
-    cols: BENTO_COLUMNS_BY_MODE.wide,
-    rowHeight: 56,
-    margin: [16, 16],
-    containerPadding: [0, 0],
-  },
-};
 
 type BentoEditorProps = Readonly<{
   items: readonly BentoItem[];
@@ -71,23 +56,12 @@ const getRequestedLayoutChange = (
   );
 };
 
-const hasRequestedPresetChange = (
-  items: readonly BentoItem[],
-  command: Extract<BentoCommand, { type: "apply-preset" }>,
-): boolean =>
-  items.some(
-    (item) =>
-      item.id === command.id &&
-      item.layouts[command.mode].preset !== command.preset,
-  );
-
 type BentoEditorItemProps = Readonly<{
   item: BentoItem;
   mode: BentoLayoutMode;
   mapboxAccessToken?: string;
   isSelected: boolean;
   isOptionsOpen: boolean;
-  statusMessage: string;
   onSelect: () => void;
   onOptionsOpenChange: (isOpen: boolean) => void;
   onCommand: (command: BentoCommand) => void;
@@ -100,7 +74,6 @@ function BentoEditorItem({
   mapboxAccessToken,
   isSelected,
   isOptionsOpen,
-  statusMessage,
   onSelect,
   onOptionsOpenChange,
   onCommand,
@@ -113,7 +86,6 @@ function BentoEditorItem({
         mode={mode}
         isSelected={isSelected}
         isOptionsOpen={isOptionsOpen}
-        statusMessage={statusMessage}
         onSelect={onSelect}
         onOptionsOpenChange={onOptionsOpenChange}
         onCommand={onCommand}
@@ -149,7 +121,6 @@ export function BentoEditor({
 }: BentoEditorProps): ReactElement | null {
   const [selectedItemId, setSelectedItemId] = useState<string>();
   const [optionsItemId, setOptionsItemId] = useState<string>();
-  const [layoutMessage, setLayoutMessage] = useState("");
   const [gridRevision, setGridRevision] = useState(0);
   const { width, containerRef, mounted } = useContainerWidth({
     measureBeforeMount: true,
@@ -159,21 +130,13 @@ export function BentoEditor({
     const nextItems = reduceBentoItems(items, command);
     if (nextItems === items) {
       if (
-        (command.type === "apply-preset" &&
-          hasRequestedPresetChange(items, command)) ||
-        (command.type === "replace-layout" &&
-          getRequestedLayoutChange(items, command.mode, command.layout))
-      ) {
-        setLayoutMessage(
-          "Choose a smaller size or remove another item to make room.",
-        );
-        if (command.type === "replace-layout")
-          setGridRevision((revision) => revision + 1);
-      }
+        command.type === "replace-layout" &&
+        getRequestedLayoutChange(items, command.mode, command.layout)
+      )
+        setGridRevision((revision) => revision + 1);
       return;
     }
 
-    setLayoutMessage("");
     onItemsChange(nextItems);
   };
 
@@ -188,7 +151,7 @@ export function BentoEditor({
             key={`${mode}-${gridRevision}`}
             width={width}
             layout={mapBentoItemsToGridLayout(items, mode)}
-            gridConfig={GRID_CONFIG_BY_MODE[mode]}
+            gridConfig={BENTO_GRID_CONFIG_BY_MODE[mode]}
             dragConfig={{
               enabled: true,
               handle: ".bento-item-drag-handle",
@@ -203,9 +166,6 @@ export function BentoEditor({
                 compactGridLayout(layout, mode),
               );
               if (positions === undefined) {
-                setLayoutMessage(
-                  "Choose a smaller size or remove another item to make room.",
-                );
                 setGridRevision((revision) => revision + 1);
                 return;
               }
@@ -221,7 +181,6 @@ export function BentoEditor({
                 mapboxAccessToken={mapboxAccessToken}
                 isSelected={selectedItemId === item.id}
                 isOptionsOpen={optionsItemId === item.id}
-                statusMessage={selectedItemId === item.id ? layoutMessage : ""}
                 onSelect={() => {
                   setSelectedItemId(item.id);
                 }}

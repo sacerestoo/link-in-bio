@@ -42,7 +42,6 @@ type BentoItemEditorFrameProps = Readonly<{
   mode: BentoLayoutMode;
   isSelected: boolean;
   isOptionsOpen: boolean;
-  statusMessage: string;
   children: ReactNode;
   options: ReactNode | null;
   onSelect: () => void;
@@ -113,7 +112,6 @@ export function BentoItemEditorFrame({
   mode,
   isSelected,
   isOptionsOpen,
-  statusMessage,
   children,
   options,
   onSelect,
@@ -194,11 +192,6 @@ export function BentoItemEditorFrame({
             itemId={item.id}
             onCommand={onCommand}
           />
-          {statusMessage === "" ? null : (
-            <p className="basis-full text-sm leading-relaxed text-destructive">
-              {statusMessage}
-            </p>
-          )}
         </div>
       ) : null}
     </div>

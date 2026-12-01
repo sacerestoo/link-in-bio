@@ -9,6 +9,29 @@ export const BENTO_COLUMNS_BY_MODE = {
   compact: 2,
 } as const satisfies Record<BentoLayoutMode, number>;
 
+export const BENTO_GRID_CONFIG_BY_MODE = {
+  compact: {
+    cols: BENTO_COLUMNS_BY_MODE.compact,
+    rowHeight: 48,
+    margin: [12, 12],
+    containerPadding: [0, 0],
+  },
+  wide: {
+    cols: BENTO_COLUMNS_BY_MODE.wide,
+    rowHeight: 56,
+    margin: [16, 16],
+    containerPadding: [0, 0],
+  },
+} satisfies Record<
+  BentoLayoutMode,
+  Readonly<{
+    cols: number;
+    rowHeight: number;
+    margin: [number, number];
+    containerPadding: [number, number];
+  }>
+>;
+
 export const WIDE_LAYOUT_BASE_WIDTH_REM = 78.75;
 
 export const BENTO_SIZE_PRESETS = [
