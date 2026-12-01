@@ -17,7 +17,6 @@
       },
     ],
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TokenManager"] }],
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
