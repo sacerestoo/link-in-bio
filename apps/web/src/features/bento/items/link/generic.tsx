@@ -14,7 +14,9 @@ export const GenericProviderRenderer = ({
         key={`${metadata.provider}:${metadata.favicon_url}`}
         metadata={metadata}
       />
-      <p className="truncate font-medium">{metadata.title}</p>
+      <p className="min-w-0 leading-relaxed font-medium wrap-break-word">
+        {metadata.title}
+      </p>
     </div>
     {metadata.image_url === "" ? (
       <div
