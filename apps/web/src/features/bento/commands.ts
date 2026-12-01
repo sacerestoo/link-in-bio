@@ -40,8 +40,14 @@ export type BentoCommand =
     }
   | {
       type: "replace-layout";
-      id: BentoItem["id"];
       mode: BentoLayoutMode;
-      layout: BentoItem["layouts"][BentoLayoutMode];
+      layout: readonly BentoLayoutPosition[];
     }
   | { type: "delete"; id: BentoItem["id"] };
+
+export type BentoLayoutPosition = Readonly<{
+  id: BentoItem["id"];
+  x: number;
+  y: number;
+  preset: BentoSizePreset;
+}>;

@@ -23,6 +23,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@grabbin/ui/components/popover";
+import GripVertical from "lucide-react/icons/grip-vertical";
 import type { BentoCommand } from "../commands";
 import { BentoOptionSelect } from "../items/shared/options";
 import { getBentoItemRadius } from "./bento-item-view-frame";
@@ -92,6 +93,21 @@ function BentoItemDeleteAction({
   );
 }
 
+function BentoItemDragHandle(): ReactElement {
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="icon"
+      className="bento-item-drag-handle cursor-grab active:cursor-grabbing"
+      aria-label="Move item"
+      title="Move item"
+    >
+      <GripVertical aria-hidden="true" />
+    </Button>
+  );
+}
+
 export function BentoItemEditorFrame({
   item,
   mode,
@@ -129,6 +145,7 @@ export function BentoItemEditorFrame({
       {children}
       {isSelected ? (
         <div className="absolute inset-x-2 top-2 z-20 flex min-w-0 flex-wrap items-start gap-2 rounded-xl bg-popover/95 p-2 text-popover-foreground shadow-large backdrop-blur-sm">
+          <BentoItemDragHandle />
           <BentoOptionSelect
             id={`${item.id}-preset`}
             label="Size"

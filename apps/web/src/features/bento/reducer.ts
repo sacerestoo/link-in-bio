@@ -1,10 +1,14 @@
 import type { BentoItem } from "@grabbin/domain/bento";
 import {
+  BENTO_LAYOUT_MODES,
+  bentoLayoutSchema,
   getAllowedSizePresets,
   type BentoLayoutMode,
 } from "@grabbin/domain/bento-layout";
 import isEqual from "es-toolkit/compat/isEqual";
+import * as v from "valibot";
 import type { BentoCommand } from "./commands";
+import { applyBentoLayout, compactBentoLayout } from "./layout";
 
 type BentoItemDataCommand = Extract<BentoCommand, { type: "update-data" }>;
 type BentoItemStyleCommand = Extract<BentoCommand, { type: "update-style" }>;
@@ -23,13 +27,28 @@ const updateItem = (
     : updatedItems;
 };
 
-const hasSamePosition = (
-  first: BentoItem["layouts"][BentoLayoutMode],
-  second: BentoItem["layouts"][BentoLayoutMode],
-): boolean =>
-  first.x === second.x &&
-  first.y === second.y &&
-  first.preset === second.preset;
+const hasValidLayout = (items: readonly BentoItem[]): boolean =>
+  v.safeParse(
+    bentoLayoutSchema,
+    items.map(({ id, type, layouts }) => ({ id, type, layouts })),
+  ).success;
+
+const compactItems = (
+  items: readonly BentoItem[],
+  modes: readonly BentoLayoutMode[],
+): readonly BentoItem[] | undefined => {
+  let nextItems = items;
+  for (const mode of modes) {
+    const layout = compactBentoLayout(nextItems, mode);
+    if (layout === undefined) return undefined;
+
+    const updatedItems = applyBentoLayout(nextItems, mode, layout);
+    if (updatedItems === undefined) return undefined;
+    nextItems = updatedItems;
+  }
+
+  return hasValidLayout(nextItems) ? nextItems : undefined;
+};
 
 const updateItemData = (
   item: BentoItem,
@@ -135,9 +154,10 @@ export const reduceBentoItems = (
 ): readonly BentoItem[] => {
   switch (command.type) {
     case "add":
-      return items.some((item) => item.id === command.item.id)
-        ? items
-        : [...items, command.item];
+      if (items.some((item) => item.id === command.item.id)) return items;
+      return (
+        compactItems([...items, command.item], BENTO_LAYOUT_MODES) ?? items
+      );
     case "update-data":
       return updateItem(items, command.id, (item) =>
         updateItemData(item, command),
@@ -146,8 +166,8 @@ export const reduceBentoItems = (
       return updateItem(items, command.id, (item) =>
         updateItemStyle(item, command),
       );
-    case "apply-preset":
-      return updateItem(items, command.id, (item) => {
+    case "apply-preset": {
+      const updatedItems = updateItem(items, command.id, (item) => {
         if (
           !getAllowedSizePresets(item.type).includes(command.preset) ||
           item.layouts[command.mode].preset === command.preset
@@ -165,21 +185,26 @@ export const reduceBentoItems = (
           },
         };
       });
-    case "replace-layout":
-      return updateItem(items, command.id, (item) => {
-        if (hasSamePosition(item.layouts[command.mode], command.layout))
-          return item;
-
-        return {
-          ...item,
-          layouts: { ...item.layouts, [command.mode]: command.layout },
-        };
-      });
+      if (updatedItems === items) return items;
+      return compactItems(updatedItems, [command.mode]) ?? items;
+    }
+    case "replace-layout": {
+      const updatedItems = applyBentoLayout(
+        items,
+        command.mode,
+        command.layout,
+      );
+      if (updatedItems === undefined || updatedItems === items) return items;
+      return hasValidLayout(updatedItems) ? updatedItems : items;
+    }
     case "delete": {
-      const hasItemToDelete = items.some((item) => item.id === command.id);
-      return hasItemToDelete
-        ? items.filter((item) => item.id !== command.id)
-        : items;
+      if (!items.some((item) => item.id === command.id)) return items;
+      return (
+        compactItems(
+          items.filter((item) => item.id !== command.id),
+          BENTO_LAYOUT_MODES,
+        ) ?? items
+      );
     }
     default: {
       const exhaustiveCommand: never = command;
