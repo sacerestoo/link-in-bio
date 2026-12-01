@@ -12,7 +12,7 @@ type CreateYoursLinkProps = Pick<
 
 export default function CreateYoursLink({
   className,
-  size = "2xl",
+  size = "lg",
   variant = "outline",
 }: CreateYoursLinkProps): ReactElement {
   return (
@@ -20,7 +20,7 @@ export default function CreateYoursLink({
       nativeButton={false}
       variant={variant}
       size={size}
-      className={cn("rounded-full", className)}
+      className={cn("rounded-full px-4", className)}
       render={<AuthDialogLink />}
     >
       Create yours
