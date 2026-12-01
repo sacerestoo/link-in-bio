@@ -28,6 +28,15 @@
   "observability": { "enabled": true },
   // Production vars are supplied and checked by tooling/deploy-worker.ts.
   "services": [{ "binding": "SERVER", "service": "grabbin-server" }],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "LIVE_VISITORS",
+        "class_name": "LiveVisitors",
+        "script_name": "live-visitors",
+      },
+    ],
+  },
   "env": {
     "staging": {
       "name": "grabbin-staging",
@@ -55,6 +64,15 @@
       "services": [
         { "binding": "SERVER", "service": "grabbin-server-staging" },
       ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "LIVE_VISITORS",
+            "class_name": "LiveVisitors",
+            "script_name": "live-visitors",
+          },
+        ],
+      },
       "observability": { "enabled": true },
     },
   },

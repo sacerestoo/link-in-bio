@@ -8,6 +8,9 @@ for Cloudflare Workers. The previous implementation lives on the `v1` branch
   Workers, forwarding `/v1/*` to the Hono API Worker through a service binding.
 - `apps/server`: Hono API, Better Auth and database access.
 - `apps/token-manager`: provider token Durable Objects and their credentials.
+- `apps/live-visitors`: a Worker plus one Durable Object that broadcasts the
+  current visitor count. The web Worker binds to it and forwards a same-origin
+  WebSocket.
 - `apps/cron`: a Worker with a `scheduled` handler for weekly media cleanup,
   Sundays at 07:00 UTC (16:00 KST).
 - `packages/db` (Drizzle), `packages/subscription` (Creem and subscription
@@ -32,8 +35,8 @@ for Cloudflare Workers. The previous implementation lives on the `v1` branch
 
 ## Scripts
 
-- `bun run dev` starts the web app, Hono API and token-manager Workers locally;
-  `bun run dev:cron` starts the cron Worker.
+- `bun run dev` starts the web app, Hono API, token-manager and live-visitors
+  Workers locally; `bun run dev:cron` starts the cron Worker.
 - `bun run check` generates Worker types, runs `vp check` (format, lint, type
   check) and `check:architecture` (layout rules and dependency-cruiser).
 - `bun run check:fix` applies safe lint fixes and formats the code. Run

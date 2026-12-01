@@ -37,6 +37,14 @@
         "server-only": "catalog:",
       },
     },
+    "apps/live-visitors": {
+      "name": "@grabbin/live-visitors",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@cloudflare/vite-plugin": "catalog:",
+        "@cloudflare/workers-types": "catalog:",
+      },
+    },
     "apps/scrapper": {
       "name": "@grabbin/scrapper",
       "version": "0.0.0",
@@ -450,6 +458,8 @@
     "@grabbin/domain": ["@grabbin/domain@workspace:packages/domain"],
 
     "@grabbin/email": ["@grabbin/email@workspace:packages/email"],
+
+    "@grabbin/live-visitors": ["@grabbin/live-visitors@workspace:apps/live-visitors"],
 
     "@grabbin/scrapper": ["@grabbin/scrapper@workspace:apps/scrapper"],
 
