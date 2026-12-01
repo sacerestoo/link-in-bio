@@ -1,5 +1,5 @@
 import type { ScrapperMetadataResponse } from "@grabbin/contracts/metadata";
-import { getProviderIconUrl } from "@grabbin/provider-catalog/icon-url";
+import { getProviderIconUrl } from "@grabbin/contracts/provider-icon-url";
 import { useState } from "react";
 
 type ProviderIconProps = Readonly<{

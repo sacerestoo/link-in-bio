@@ -26,21 +26,20 @@ Codex reads this file and the nested `AGENTS.md` files in `apps/*` and
 
 Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 
-| Path                        | Role                                                                      |
-| --------------------------- | ------------------------------------------------------------------------- |
-| `apps/web`                  | TanStack Start on Cloudflare Workers, routes `/v1/*` to the server Worker |
-| `apps/server`               | Hono API and Better Auth on its own Cloudflare Worker                     |
-| `apps/token-manager`        | Provider token Durable Objects on an isolated Cloudflare Worker           |
-| `apps/cron`                 | Cloudflare Worker, weekly media cleanup Sundays at 07:00 UTC (16:00 KST)  |
-| `apps/scrapper`             | Python URL metadata API, deployed on Vercel                               |
-| `packages/db`               | Drizzle schema, repositories and client. Server-only                      |
-| `packages/domain`           | Business rules and schemas grouped by domain                              |
-| `packages/subscription`     | Server-side Creem and subscription integrations                           |
-| `packages/provider-catalog` | Provider URL rules, classification and icon URL construction              |
-| `packages/contracts`        | Shared API request and response contracts                                 |
-| `packages/ui`               | shadcn components, `cn`, hooks and the Tailwind stylesheet                |
-| `packages/shared`           | Types and valibot schemas shared by apps and packages                     |
-| `tooling/`                  | Lint plugins, architecture checks and their tests                         |
+| Path                    | Role                                                                      |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `apps/web`              | TanStack Start on Cloudflare Workers, routes `/v1/*` to the server Worker |
+| `apps/server`           | Hono API and Better Auth on its own Cloudflare Worker                     |
+| `apps/token-manager`    | Provider token Durable Objects on an isolated Cloudflare Worker           |
+| `apps/cron`             | Cloudflare Worker, weekly media cleanup Sundays at 07:00 UTC (16:00 KST)  |
+| `apps/scrapper`         | Python URL metadata API, deployed on Vercel                               |
+| `packages/db`           | Drizzle schema, repositories and client. Server-only                      |
+| `packages/domain`       | Business rules and schemas grouped by domain                              |
+| `packages/subscription` | Server-side Creem and subscription integrations                           |
+| `packages/contracts`    | API contracts, provider URL rules/resolver and icon URL construction      |
+| `packages/ui`           | shadcn components, `cn`, hooks and the Tailwind stylesheet                |
+| `packages/shared`       | Types and valibot schemas shared by apps and packages                     |
+| `tooling/`              | Lint plugins, architecture checks and their tests                         |
 
 - Add a workspace package only by also adding it to
   `tooling/architecture/project.ts`; `bun run check:architecture` rejects
@@ -70,11 +69,10 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 - `packages/subscription` holds server-side Creem and subscription integrations.
   It accesses subscription records through Better Auth's adapter and never
   imports `packages/db` or app code.
-- `packages/provider-catalog` owns provider URL target rules, their resolver and
-  R2 icon URL construction. The server imports the resolver; web imports the
-  icon helper. It imports no app, DB, domain or contracts code.
 - `packages/contracts` owns the Scrapper request and response shapes, including
-  provider-specific `provider_data`. Web renderers consume that response as-is;
+  provider-specific `provider_data`, plus provider URL target rules, their
+  resolver and provider icon URL construction. The server imports the resolver;
+  web imports the icon helper. Web renderers consume Scrapper responses as-is;
   do not copy Scrapper fields into a second provider schema.
 - `packages/shared` imports no other workspace code. Packages never import
   `apps/*`; apps do not import each other's runtime code. Web may import the

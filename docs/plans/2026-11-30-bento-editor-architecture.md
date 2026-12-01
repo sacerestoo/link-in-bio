@@ -15,10 +15,10 @@
 서버 렌더링한다. RGL은 편집 UI에서만 로드해 공개 페이지의 HTML과 편집 이벤트를
 분리한다.
 
-**→ provider 경계:** `packages/provider-catalog`은 provider URL 규칙, resolver와
-R2 icon URL 생성을 소유한다. `packages/contracts`는 Scrapper 요청/응답 형식과
-provider별 `provider_data` 필드 계약을 소유한다. TypeBox schema를 단일 원본으로
-사용하며, 진입점은 `packages/contracts/src/provider-data.ts`, provider별 필드는
+**→ provider 경계:** `packages/contracts`는 provider URL 규칙, resolver, R2 icon
+URL 생성과 Scrapper 요청/응답 형식 및 provider별 `provider_data` 필드 계약을
+소유한다. TypeBox schema를 단일 원본으로 사용하며, 진입점은
+`packages/contracts/src/provider-data.ts`, provider별 필드는
 `packages/contracts/src/provider-data/`에 둔다. TypeScript 타입과 런타임 검사는
 직접 유도한다. Python TypedDict와 JSON Schema는
 `bun run sync:provider-data-contract`로 생성한다. 현재 generic renderer는 공통
@@ -41,8 +41,7 @@ UI가 필요해지면 Bento link feature에 둔다. renderer key나 capability m
 
 | 위치                                              | 소유 책임                                                                                      |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `packages/provider-catalog`                       | provider URL 규칙, resolver와 R2 icon URL 생성                                                 |
-| `packages/contracts`                              | Scrapper request/response 계약과 provider별 `provider_data` schema                             |
+| `packages/contracts`                              | provider URL 규칙/resolver, icon URL, Scrapper 계약과 provider별 `provider_data` schema        |
 | `packages/domain`                                 | Bento/page schema, layout 규칙과 저장 검증                                                     |
 | `apps/web/src/features/bento`                     | 공개 renderer, owner 편집기, RGL 어댑터, provider React renderer, 명령/리듀서                  |
 | `apps/web/src/lib` + `apps/web/src/features/page` | lib는 owner composition, page feature는 `usePageAutosave`와 page/Bento 저장 기준선·업로드 대기 |
@@ -92,9 +91,9 @@ JSON object다. UI를 만들기 전에 이 계약을 `type`으로 구분되는 i
 타입별 옵션 UI는 그 결과와 domain schema가 허용하는 값만 노출한다. Scrapper의
 `provider_data`는 provider/target별로 실제 추출한 데이터이며, 사용자가 선택하는
 옵션 목록이 아니다. provider 전용 편집 옵션이 생기면 실제 요구에 맞는 타입과
-저장 검증을 추가한다. URL에서 provider/target을 찾는 일은
-`packages/provider-catalog`이 맡고, 파생된 provider ID나 Scrapper 데이터는 별도
-catalog에 복제하지 않는다.
+저장 검증을 추가한다. URL에서 provider/target을 찾는 일은 `packages/contracts`의
+provider URL 계약이 맡고, 파생된 provider ID나 Scrapper 데이터는 별도 catalog에
+복제하지 않는다.
 
 **→ 타입별 저장 계약:** `BentoItem`은 9개 타입의 strict discriminated union이다.
 `text`는 `text`와 선택적 HTTPS `url`, `media`는 업로드 `objectKey`, 검증된
@@ -134,30 +133,29 @@ metadata를 사용한다. 개발 DB와 Neon production branch 모두 `bento_item
 
 **→ 링크 처리:**
 `url → provider/target → provider renderer + preset + item data/style` 순서로
-표시 모델을 계산한다. provider/target 판별은 `packages/provider-catalog`의
-resolver를 사용한다. 링크 renderer는 Scrapper 응답 전체를 받는다. 현재 generic
-renderer는 `provider`, `title`, `image_url`, `favicon_url` 등 공통 metadata로
-카드를 표시한다. `image_url`이 비면 `<img>`와 같은 className의 `bg-secondary`
-div를 표시하고 `provider_data`는 직접 렌더링하지 않는다. 응답의
-`provider_data`는 그대로 보존하고, provider별 필드 타입과 검증은
-`packages/contracts`의 공통 계약을 사용한다. 실제 React renderer와 옵션 패널은
+표시 모델을 계산한다. provider/target 판별은 `packages/contracts`의 resolver를
+사용한다. 링크 renderer는 Scrapper 응답 전체를 받는다. 현재 generic renderer는
+`provider`, `title`, `image_url`, `favicon_url` 등 공통 metadata로 카드를
+표시한다. `image_url`이 비면 `<img>`와 같은 className의 `bg-secondary` div를
+표시하고 `provider_data`는 직접 렌더링하지 않는다. 응답의 `provider_data`는
+그대로 보존하고, provider별 필드 타입과 검증은 `packages/contracts`의 공통
+계약을 사용한다. 실제 React renderer와 옵션 패널은
 `features/bento/items/link/`에 둔다. 인식되지 않은 provider는 일반 카드와 R2
 아이콘 → Scrapper favicon → 링크 아이콘 fallback을 사용한다. 사용자 선택값은
 타입 schema가 허용하는 `data`/`style` 필드에 저장한다.
 
-**→ package 경계:** `packages/provider-catalog`에 URL target data와 resolver
-알고리즘, R2 icon URL helper를 함께 둔다. `packages/contracts`는 Scrapper
-request/response와 provider별 `provider_data` 계약을 소유하고,
-`packages/domain`은 Bento/page 규칙만 소유한다. provider catalog는 contracts나
-domain을 import하지 않는다. Server는 resolver와 Scrapper 응답 검증을, web은 icon
-URL helper와 타입이 있는 Scrapper response를 사용한다.
+**→ package 경계:** `packages/contracts`에 URL target data와 resolver 알고리즘,
+R2 icon URL helper, Scrapper request/response와 provider별 `provider_data`
+계약을 함께 둔다. `packages/domain`은 Bento/page 규칙만 소유한다. Server는
+resolver와 Scrapper 응답 검증을, web은 icon URL helper와 타입이 있는 Scrapper
+response를 사용한다.
 
-**→ provider catalog 파일:** `src/targets.json`에는 provider URL 대상 규칙을,
-`src/resolve-target.ts`에는 이 규칙을 적용하는 함수를 둔다. R2 icon URL은
-`src/provider-icon-url.ts`에서 provider ID로 만든다. Scrapper의 provider별
-데이터 필드는 `packages/contracts`에서 선언하고 catalog에 복제하지 않는다. 현재
-모두 generic인 renderer key나 빈 capability map은 만들지 않는다. package는
-`./resolve-target`과 `./icon-url`을 export한다.
+**→ provider URL 계약 파일:** `src/provider-targets.json`에는 provider URL 대상
+규칙을, `src/provider-targets.ts`에는 이 규칙을 적용하는 함수를 둔다. R2 icon
+URL은 `src/provider-icon-url.ts`에서 provider ID로 만든다. Scrapper의 provider별
+데이터 필드는 `packages/contracts`에서 선언한다. 현재 모두 generic인 renderer
+key나 빈 capability map은 만들지 않는다. package는 `./provider-targets`와
+`./provider-icon-url`을 export한다.
 
 **→ domain 번들 경계:** Bento item type, layout helper와 저장 검증은
 `packages/domain`에 둔다. Public renderer는 필요한 item type을 type-only로
@@ -199,7 +197,7 @@ flowchart LR
   View --> Content[Exhaustive item renderer]
   Editor --> Content
   Content --> Link[Link provider renderer]
-  MetadataRoute[Server metadata route] --> Resolver[Provider catalog resolver]
+  MetadataRoute[Server metadata route] --> Resolver[Contracts provider URL resolver]
   Resolver --> Scrapper[Scrapper]
   Scrapper -->|metadata incl. provider_data| Link
 ```
@@ -295,10 +293,10 @@ Chunk 분리는 전달량 최적화이며 저장 endpoint의 소유권 검증도
 renderer는 공통 metadata만 표시하며, provider 전용 편집 옵션이 필요한 경우에만
 Bento 저장 계약을 추가한다.
 
-**→ 2. Provider catalog:** provider URL targets와 resolver는
-`packages/provider-catalog`에 두고 Server에서 직접 사용한다. R2 아이콘 URL
-helper도 같은 package에서 web이 사용한다. `packages/contracts`는 Scrapper API와
-provider별 `provider_data` 필드 계약을 소유한다.
+**→ 2. Provider URL 계약:** provider URL targets와 resolver는
+`packages/contracts`에 두고 Server에서 직접 사용한다. R2 아이콘 URL helper도
+같은 package에서 web이 사용한다. 이 package는 Scrapper API와 provider별
+`provider_data` 필드 계약도 소유한다.
 `packages/contracts/src/provider-data.ts`와 그 아래 provider별 TypeBox schema를
 단일 원본으로 둔다. TypeScript 응답 타입/런타임 검사는 이 schema에서 직접
 유도하고, Python TypedDict/JSON Schema는 생성한다. Scrapper는 생성된 JSON
@@ -322,14 +320,14 @@ multi-item command를 구현한다. page owner는 `usePageAutosave`를 owner
 composition으로 올려 Bento 변경과 media upload promise를 전달한다. route는
 page와 bento feature를 연결하고 feature 간 import는 만들지 않는다.
 
-**→ 협업 규약:** provider catalog 담당자는 provider ID, URL target과 resolver를
-한곳에서 유지한다. contracts owner는 Scrapper response와 provider별
-`provider_data` 계약을, domain owner는 Bento item 저장 규칙을 관리한다. Generic
-renderer는 공통 metadata를 사용하며, 이후 provider 전용 UI가 생기면 공유 계약
-타입을 사용한다. 필드 schema를 catalog나 renderer에 중복 선언하지 않는다. 타입별
-구현자는 자기 `items/<type>/` 모듈만 추가하고 shared exhaustive switch와 공통
-frame은 Bento owner가 통합한다. page owner만 autosave composition을 수정하며,
-grid owner만 layout mapping과 compaction을 수정한다.
+**→ 협업 규약:** contracts 담당자는 provider ID, URL target, resolver, Scrapper
+response와 provider별 `provider_data` 계약을 한곳에서 유지한다. domain owner는
+Bento item 저장 규칙을 관리한다. Generic renderer는 공통 metadata를 사용하며,
+이후 provider 전용 UI가 생기면 공유 계약 타입을 사용한다. 필드 schema를
+catalog나 renderer에 중복 선언하지 않는다. 타입별 구현자는 자기 `items/<type>/`
+모듈만 추가하고 shared exhaustive switch와 공통 frame은 Bento owner가 통합한다.
+page owner만 autosave composition을 수정하며, grid owner만 layout mapping과
+compaction을 수정한다.
 
 **→ 검증 기준:** 아홉 타입이 모두 명시적으로 렌더되고, 모르는 링크 provider는
 fallback을 쓴다. Scrapper `provider_data`는 원형을 보존하며 provider별 계약으로
@@ -343,14 +341,14 @@ JS/CSS, item options, autosave/upload/edit controls chunk가 요청되지 않는
 확인한다. Owner page에서는 owner chunk가 lazy load되고 편집 동작을 제공해야
 한다.
 
-**→ provider catalog 기준:** target data, resolver와 아이콘 URL 생성이 같은
-패키지에 있다. Scrapper provider별 field schema는
+**→ provider URL 계약 기준:** target data, resolver, 아이콘 URL 생성과 Scrapper
+provider별 field schema가 `packages/contracts`에 있다. Schema는
 `packages/contracts/src/provider-data.ts`가 조립하는 TypeBox schema map이 단일
 원본이다. TypeScript는 이 schema에서 타입과 런타임 검사를 직접 유도하고, Python
 TypedDict와 런타임 JSON Schema는 `bun run sync:provider-data-contract`로
 동기화한다. Generic renderer는 공통 metadata만 표시한다. Scrapper response
-field를 catalog에 복제하거나 현재 쓰지 않는 renderer key 및 capability map을
-만들지 않는다.
+field를 중복 선언하거나 현재 쓰지 않는 renderer key 및 capability map을 만들지
+않는다.
 
 ## 설계 검토 기록
 
@@ -358,11 +356,11 @@ field를 catalog에 복제하거나 현재 쓰지 않는 renderer key 및 capabi
 후보 1의 구조를 채택했다. 교차 검토에서도 wide/compact 독립 유지, multi-item
 atomic update, 단일 autosave owner를 가장 일관되게 다룬 안으로 평가됐다.
 
-**→ 보강:** 후보 3에서 기존 저장 JSON 조사와 SSR 검증 경계를 가져왔다. 기존
-provider target 설정과 resolver 알고리즘을 `packages/provider-catalog`에 함께
-두고, contracts는 Scrapper API 계약, domain은 Bento/page 규칙만 소유한다. 각
-앱이 workspace package를 직접 import할 때 해당 manifest에 dependency를 선언한다.
-RGL v2 공식 README와 TanStack Router의 lazy code splitting 문서를 참고했다.
+**→ 보강:** 후보 3에서 기존 저장 JSON 조사와 SSR 검증 경계를 가져왔다. provider
+target 설정과 resolver 알고리즘을 `packages/contracts`에 두고, domain은
+Bento/page 규칙만 소유한다. 각 앱이 workspace package를 직접 import할 때 해당
+manifest에 dependency를 선언한다. RGL v2 공식 README와 TanStack Router의 lazy
+code splitting 문서를 참고했다.
 [`react-grid-layout` 공식 README](https://github.com/react-grid-layout/react-grid-layout/blob/master/README.md)
 ·
 [TanStack Router code splitting](https://tanstack.com/router/latest/docs/guide/code-splitting)

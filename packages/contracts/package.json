@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     "./metadata": "./src/metadata.ts",
-    "./provider-data": "./src/provider-data.ts"
+    "./provider-data": "./src/provider-data.ts",
+    "./provider-icon-url": "./src/provider-icon-url.ts",
+    "./provider-targets": "./src/provider-targets.ts"
   },
   "scripts": {
     "lint": "vp lint",

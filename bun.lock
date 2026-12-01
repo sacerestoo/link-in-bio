@@ -49,7 +49,6 @@
         "@grabbin/db": "workspace:*",
         "@grabbin/domain": "workspace:*",
         "@grabbin/email": "workspace:*",
-        "@grabbin/provider-catalog": "workspace:*",
         "@grabbin/shared": "workspace:*",
         "@grabbin/subscription": "workspace:*",
         "@grabbin/token-manager": "workspace:*",
@@ -86,7 +85,6 @@
         "@creem_io/better-auth": "^2.0.5",
         "@grabbin/contracts": "workspace:*",
         "@grabbin/domain": "workspace:*",
-        "@grabbin/provider-catalog": "workspace:*",
         "@grabbin/server": "workspace:*",
         "@grabbin/shared": "workspace:*",
         "@grabbin/ui": "workspace:*",
@@ -167,16 +165,6 @@
       "dependencies": {
         "resend": "^6.38.1",
         "server-only": "catalog:",
-      },
-    },
-    "packages/provider-catalog": {
-      "name": "@grabbin/provider-catalog",
-      "version": "0.0.0",
-      "dependencies": {
-        "valibot": "catalog:",
-      },
-      "devDependencies": {
-        "vite-plus": "catalog:",
       },
     },
     "packages/shared": {
@@ -459,8 +447,6 @@
     "@grabbin/domain": ["@grabbin/domain@workspace:packages/domain"],
 
     "@grabbin/email": ["@grabbin/email@workspace:packages/email"],
-
-    "@grabbin/provider-catalog": ["@grabbin/provider-catalog@workspace:packages/provider-catalog"],
 
     "@grabbin/scrapper": ["@grabbin/scrapper@workspace:apps/scrapper"],
 

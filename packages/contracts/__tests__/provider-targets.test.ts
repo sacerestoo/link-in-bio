@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { resolveTarget } from "../src/resolve-target";
+import { resolveTarget } from "../src/provider-targets";
 
 const providerTargets = [
   ["https://dribbble.com/JulienRenvoye", "dribbble", "profile"],

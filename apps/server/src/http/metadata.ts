@@ -7,7 +7,7 @@ import {
 import {
   resolveTarget,
   TargetResolutionError,
-} from "@grabbin/provider-catalog/resolve-target";
+} from "@grabbin/contracts/provider-targets";
 import { sValidator } from "@hono/standard-validator";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";

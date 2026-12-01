@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import providerRules from "./targets.json";
+import providerRules from "./provider-targets.json";
 
 const pathRuleSchema = v.strictObject({
   pathPattern: v.string(),

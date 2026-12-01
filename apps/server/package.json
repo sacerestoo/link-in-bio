@@ -23,7 +23,6 @@
     "@grabbin/db": "workspace:*",
     "@grabbin/domain": "workspace:*",
     "@grabbin/email": "workspace:*",
-    "@grabbin/provider-catalog": "workspace:*",
     "@grabbin/shared": "workspace:*",
     "@grabbin/subscription": "workspace:*",
     "@grabbin/token-manager": "workspace:*",
