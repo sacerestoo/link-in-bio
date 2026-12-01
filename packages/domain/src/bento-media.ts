@@ -1,5 +1,6 @@
 import * as v from "valibot";
-import type { BentoItem } from "./bento";
+import { bentoItemBaseFields, optionalHttpsUrlSchema } from "./bento-item-base";
+import { imageCropSchema } from "./image-crop";
 
 export const BENTO_MEDIA_CONTENT_TYPES = [
   "image/gif",
@@ -10,9 +11,11 @@ export const BENTO_MEDIA_CONTENT_TYPES = [
   "video/quicktime",
 ] as const;
 
-export const BENTO_MEDIA_MAX_SIZE = 5 * 1024 * 1024;
-
 export type BentoMediaContentType = (typeof BENTO_MEDIA_CONTENT_TYPES)[number];
+
+export const BENTO_MEDIA_FIT_MODES = ["cover", "contain"] as const;
+
+export const BENTO_MEDIA_MAX_SIZE = 5 * 1024 * 1024;
 
 export const isBentoMediaContentType = (
   contentType: string | null,
@@ -38,11 +41,29 @@ export const isBentoMediaObjectKeyForPage = (
   );
 };
 
-export const getBentoMediaObjectKey = (item: BentoItem): string | undefined => {
-  if (item.type !== "media") return undefined;
-  const objectKey = item.data.objectKey;
-  return typeof objectKey === "string" ? objectKey : undefined;
-};
+const bentoMediaDataSchema = v.strictObject({
+  objectKey: v.pipe(v.string(), v.minLength(1)),
+  mimeType: v.picklist(BENTO_MEDIA_CONTENT_TYPES),
+  caption: v.optional(v.string()),
+  url: optionalHttpsUrlSchema,
+});
+
+const bentoMediaStyleSchema = v.strictObject({
+  fit: v.optional(v.picklist(BENTO_MEDIA_FIT_MODES)),
+  crop: v.optional(
+    v.strictObject({
+      wide: v.optional(imageCropSchema),
+      compact: v.optional(imageCropSchema),
+    }),
+  ),
+});
+
+export const bentoMediaItemSchema = v.strictObject({
+  ...bentoItemBaseFields,
+  type: v.literal("media"),
+  data: bentoMediaDataSchema,
+  style: bentoMediaStyleSchema,
+});
 
 export const bentoMediaUploadRequestSchema = v.strictObject({
   uploadId: v.pipe(v.string(), v.uuid()),

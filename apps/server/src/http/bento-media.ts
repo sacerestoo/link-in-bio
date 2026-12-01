@@ -69,13 +69,20 @@ export const bentoMediaRoute = new Hono<{
         c.req.url,
         asset.objectKey,
       );
-      if (inspection === "uploaded")
+      if (inspection.status === "uploaded") {
+        if (inspection.contentType !== request.contentType)
+          throw new BentoMediaError(
+            "invalid-media-file",
+            "Choose a GIF, JPG, PNG, MP4, WebM, or MOV file up to 5 MB.",
+          );
+
         return c.json(
           v.parse(bentoMediaUploadResponseSchema, {
             status: "uploaded",
             objectKey: asset.objectKey,
           }),
         );
+      }
       if (asset.status !== "pending")
         throw new BentoMediaError(
           "saved-media-missing",

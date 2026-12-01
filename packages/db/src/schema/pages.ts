@@ -1,4 +1,4 @@
-import type { ImageCrop } from "@grabbin/domain/page";
+import type { ImageCrop } from "@grabbin/domain/image-crop";
 import { relations } from "drizzle-orm";
 import {
   jsonb,

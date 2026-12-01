@@ -1,5 +1,8 @@
 import * as v from "valibot";
-import { bentoBatchRequestSchema, bentoItemResponseSchema } from "./bento";
+import { bentoBatchRequestSchema } from "./bento";
+import { bentoItemResponseSchema } from "./bento-item";
+import { bentoLayoutSchema } from "./bento-layout";
+import { imageCropSchema } from "./image-crop";
 
 const reservedHandles = new Set([
   "admin",
@@ -52,21 +55,6 @@ export const isProfileImageContentType = (
   PROFILE_IMAGE_CONTENT_TYPES.some(
     (allowedType) => allowedType === contentType,
   );
-
-export const imageCropSchema = v.pipe(
-  v.object({
-    x: v.pipe(v.number(), v.minValue(0), v.maxValue(100)),
-    y: v.pipe(v.number(), v.minValue(0), v.maxValue(100)),
-    width: v.pipe(v.number(), v.minValue(0.1), v.maxValue(100)),
-    height: v.pipe(v.number(), v.minValue(0.1), v.maxValue(100)),
-  }),
-  v.check(
-    (crop) => crop.x + crop.width <= 100 && crop.y + crop.height <= 100,
-    "Crop must stay within the image bounds.",
-  ),
-);
-
-export type ImageCrop = v.InferOutput<typeof imageCropSchema>;
 
 export const handleSchema = v.pipe(
   v.string("Enter a page handle."),
@@ -141,11 +129,21 @@ export const profileImageUploadResponseSchema = v.object({
   uploadUrl: v.pipe(v.string(), v.url()),
 });
 
-export const pageResponseSchema = v.object({
-  ...pageSchema.entries,
-  isOwner: v.boolean(),
-  bento: v.array(bentoItemResponseSchema),
-});
+export const pageResponseSchema = v.pipe(
+  v.object({
+    ...pageSchema.entries,
+    isOwner: v.boolean(),
+    bento: v.array(bentoItemResponseSchema),
+  }),
+  v.check(
+    (page) =>
+      v.safeParse(
+        bentoLayoutSchema,
+        page.bento.map(({ id, type, layouts }) => ({ id, type, layouts })),
+      ).success,
+    "Page Bento layout must be valid and non-overlapping.",
+  ),
+);
 
 export const pageProfileResponseSchema = v.object({
   ...pageSchema.entries,

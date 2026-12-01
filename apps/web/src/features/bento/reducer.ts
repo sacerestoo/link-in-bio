@@ -6,6 +6,9 @@ import {
 import isEqual from "es-toolkit/compat/isEqual";
 import type { BentoCommand } from "./commands";
 
+type BentoItemDataCommand = Extract<BentoCommand, { type: "update-data" }>;
+type BentoItemStyleCommand = Extract<BentoCommand, { type: "update-style" }>;
+
 const updateItem = (
   items: readonly BentoItem[],
   id: BentoItem["id"],
@@ -28,6 +31,104 @@ const hasSamePosition = (
   first.y === second.y &&
   first.preset === second.preset;
 
+const updateItemData = (
+  item: BentoItem,
+  command: BentoItemDataCommand,
+): BentoItem => {
+  // The switch keeps each item's data type correlated with command.itemType.
+  switch (item.type) {
+    case "text":
+      if (command.itemType !== item.type || isEqual(item.data, command.data))
+        return item;
+      return { ...item, data: command.data };
+    case "media":
+      if (command.itemType !== item.type || isEqual(item.data, command.data))
+        return item;
+      return { ...item, data: command.data };
+    case "map":
+      if (command.itemType !== item.type || isEqual(item.data, command.data))
+        return item;
+      return { ...item, data: command.data };
+    case "section":
+      if (command.itemType !== item.type || isEqual(item.data, command.data))
+        return item;
+      return { ...item, data: command.data };
+    case "link":
+      if (command.itemType !== item.type || isEqual(item.data, command.data))
+        return item;
+      return { ...item, data: command.data };
+    case "calendly":
+      if (command.itemType !== item.type || isEqual(item.data, command.data))
+        return item;
+      return { ...item, data: command.data };
+    case "rss":
+      if (command.itemType !== item.type || isEqual(item.data, command.data))
+        return item;
+      return { ...item, data: command.data };
+    case "spotify":
+      if (command.itemType !== item.type || isEqual(item.data, command.data))
+        return item;
+      return { ...item, data: command.data };
+    case "tweet":
+      if (command.itemType !== item.type || isEqual(item.data, command.data))
+        return item;
+      return { ...item, data: command.data };
+    default: {
+      const exhaustiveItem: never = item;
+      return exhaustiveItem;
+    }
+  }
+};
+
+const updateItemStyle = (
+  item: BentoItem,
+  command: BentoItemStyleCommand,
+): BentoItem => {
+  // Keep item.style correlated with the matching command variant.
+  switch (item.type) {
+    case "text":
+      if (command.itemType !== item.type || isEqual(item.style, command.style))
+        return item;
+      return { ...item, style: command.style };
+    case "media":
+      if (command.itemType !== item.type || isEqual(item.style, command.style))
+        return item;
+      return { ...item, style: command.style };
+    case "map":
+      if (command.itemType !== item.type || isEqual(item.style, command.style))
+        return item;
+      return { ...item, style: command.style };
+    case "section":
+      if (command.itemType !== item.type || isEqual(item.style, command.style))
+        return item;
+      return { ...item, style: command.style };
+    case "link":
+      if (command.itemType !== item.type || isEqual(item.style, command.style))
+        return item;
+      return { ...item, style: command.style };
+    case "calendly":
+      if (command.itemType !== item.type || isEqual(item.style, command.style))
+        return item;
+      return { ...item, style: command.style };
+    case "rss":
+      if (command.itemType !== item.type || isEqual(item.style, command.style))
+        return item;
+      return { ...item, style: command.style };
+    case "spotify":
+      if (command.itemType !== item.type || isEqual(item.style, command.style))
+        return item;
+      return { ...item, style: command.style };
+    case "tweet":
+      if (command.itemType !== item.type || isEqual(item.style, command.style))
+        return item;
+      return { ...item, style: command.style };
+    default: {
+      const exhaustiveItem: never = item;
+      return exhaustiveItem;
+    }
+  }
+};
+
 export const reduceBentoItems = (
   items: readonly BentoItem[],
   command: BentoCommand,
@@ -39,15 +140,11 @@ export const reduceBentoItems = (
         : [...items, command.item];
     case "update-data":
       return updateItem(items, command.id, (item) =>
-        isEqual(item.data, command.data)
-          ? item
-          : { ...item, data: command.data },
+        updateItemData(item, command),
       );
     case "update-style":
       return updateItem(items, command.id, (item) =>
-        isEqual(item.style, command.style)
-          ? item
-          : { ...item, style: command.style },
+        updateItemStyle(item, command),
       );
     case "apply-preset":
       return updateItem(items, command.id, (item) => {

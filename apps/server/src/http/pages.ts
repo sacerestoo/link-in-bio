@@ -1,4 +1,5 @@
 import type { BentoItem } from "@grabbin/domain/bento";
+import { isScrapperMetadataResponse } from "@grabbin/contracts/metadata";
 import { createDatabase } from "@grabbin/db";
 import {
   findOwnedPageId,
@@ -12,8 +13,8 @@ import {
 } from "@grabbin/db/repositories/page";
 import {
   BentoMediaError,
-  getBentoMediaObjectKey,
   isBentoMediaObjectKeyForPage,
+  type BentoMediaContentType,
 } from "@grabbin/domain/bento-media";
 import {
   handleSchema,
@@ -50,32 +51,45 @@ const assertBentoMediaBatchIsReady = async (
   const pageId = await findOwnedPageId(database, userId, handle);
   if (pageId === undefined) throw new PageError("not-found", "Page not found");
 
-  const mediaKeys = new Set<string>();
+  const mediaContentTypeByKey = new Map<string, BentoMediaContentType>();
   for (const item of items) {
     if (item.type !== "media") continue;
-    const objectKey = getBentoMediaObjectKey(item);
-    if (
-      objectKey === undefined ||
-      !isBentoMediaObjectKeyForPage(objectKey, pageId)
-    )
+    const objectKey = item.data.objectKey;
+    if (!isBentoMediaObjectKeyForPage(objectKey, pageId))
       throw new BentoMediaError(
         "media-upload-required",
         "Upload an image before saving this Bento item.",
       );
-    mediaKeys.add(objectKey);
+    mediaContentTypeByKey.set(objectKey, item.data.mimeType);
   }
 
-  for (const objectKey of mediaKeys) {
+  for (const [objectKey, expectedContentType] of mediaContentTypeByKey) {
     const inspection = await inspectBentoMediaObject(
       env,
       requestUrl,
       objectKey,
     );
-    if (inspection === "missing")
+    if (inspection.status === "missing")
       throw new BentoMediaError(
         "media-upload-required",
         "Upload the image before saving this Bento item.",
       );
+    if (inspection.contentType !== expectedContentType)
+      throw new BentoMediaError(
+        "invalid-media-file",
+        "Choose a GIF, JPG, PNG, MP4, WebM, or MOV file up to 5 MB.",
+      );
+  }
+};
+
+const assertBentoMetadataIsValid = (items: readonly BentoItem[]): void => {
+  for (const item of items) {
+    if (
+      "metadata" in item.data &&
+      item.data.metadata !== undefined &&
+      !isScrapperMetadataResponse(item.data.metadata)
+    )
+      throw new HTTPException(400, { message: "Invalid Bento link metadata." });
   }
 };
 
@@ -240,7 +254,8 @@ export const pagesRoute = new Hono<{
         const save =
           pageUpdate === update ? request : { ...request, page: pageUpdate };
 
-        if (request.bento !== undefined)
+        if (request.bento !== undefined) {
+          assertBentoMetadataIsValid(request.bento.upserts);
           await assertBentoMediaBatchIsReady(
             database,
             c.env,
@@ -249,6 +264,7 @@ export const pagesRoute = new Hono<{
             currentHandle,
             request.bento.upserts,
           );
+        }
 
         const savedPage = await savePageForUser(
           database,

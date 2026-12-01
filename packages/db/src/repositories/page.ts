@@ -1,4 +1,4 @@
-import type { BentoItem } from "@grabbin/domain/bento";
+import { parseBentoItem, type BentoItem } from "@grabbin/domain/bento";
 import {
   HANDLE_UNAVAILABLE_MESSAGE,
   type PageSaveRequest,
@@ -140,7 +140,9 @@ export const findPageInfoByHandle = async (
 
   return {
     ...firstRow.page,
-    bento: rows.flatMap((row) => (row.bento === null ? [] : [row.bento])),
+    bento: rows.flatMap((row) =>
+      row.bento === null ? [] : [parseBentoItem(row.bento)],
+    ),
   };
 };
 

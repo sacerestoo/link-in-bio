@@ -4,14 +4,34 @@ import type {
   BentoSizePreset,
 } from "@grabbin/domain/bento-layout";
 
+type BentoItemType = BentoItem["type"];
+type BentoItemForType<Type extends BentoItemType> = Extract<
+  BentoItem,
+  { type: Type }
+>;
+
+type BentoItemDataCommand = {
+  [ItemType in BentoItemType]: {
+    type: "update-data";
+    id: BentoItem["id"];
+    itemType: ItemType;
+    data: BentoItemForType<ItemType>["data"];
+  };
+}[BentoItemType];
+
+type BentoItemStyleCommand = {
+  [ItemType in BentoItemType]: {
+    type: "update-style";
+    id: BentoItem["id"];
+    itemType: ItemType;
+    style: BentoItemForType<ItemType>["style"];
+  };
+}[BentoItemType];
+
 export type BentoCommand =
   | { type: "add"; item: BentoItem }
-  | { type: "update-data"; id: BentoItem["id"]; data: BentoItem["data"] }
-  | {
-      type: "update-style";
-      id: BentoItem["id"];
-      style: BentoItem["style"];
-    }
+  | BentoItemDataCommand
+  | BentoItemStyleCommand
   | {
       type: "apply-preset";
       id: BentoItem["id"];

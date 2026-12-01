@@ -3,10 +3,10 @@ import { bentoMediaUploadResponseContract } from "@/features/bento/contracts";
 import { api, type ApiClient } from "@/lib/api-client";
 import { readJson } from "@/lib/contract";
 import {
+  type BentoMediaUploadResponse,
   BENTO_MEDIA_MAX_SIZE,
   isBentoMediaContentType,
   type BentoMediaContentType,
-  type BentoMediaUploadResponse,
 } from "@grabbin/domain/bento-media";
 
 export type BentoMediaUploadTask = Readonly<{

@@ -1,7 +1,10 @@
 "use client";
 
-import type { ImageCrop } from "@grabbin/domain/page";
-import { getCropStyle, type ImageDimensions } from "@grabbin/domain/image-crop";
+import {
+  getCropStyle,
+  type ImageCrop,
+  type ImageDimensions,
+} from "@grabbin/domain/image-crop";
 import Crop from "lucide-react/icons/crop";
 import X from "lucide-react/icons/x";
 import { useRef, type PointerEventHandler, type ReactElement } from "react";

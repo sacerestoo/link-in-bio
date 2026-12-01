@@ -1,4 +1,5 @@
-import type { Handle, ImageCrop } from "@grabbin/domain/page";
+import type { ImageCrop } from "@grabbin/domain/image-crop";
+import type { Handle } from "@grabbin/domain/page";
 import { toast } from "@grabbin/ui/components/toast";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";

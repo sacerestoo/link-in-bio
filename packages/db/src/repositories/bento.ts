@@ -1,11 +1,12 @@
 import {
   applyBentoBatchPolicy,
   BentoError,
+  getBentoMediaObjectKey,
+  parseBentoItem,
   type BentoBatchPolicyResult,
   type BentoBatchRequest,
   type BentoItem,
 } from "@grabbin/domain/bento";
-import { getBentoMediaObjectKey } from "@grabbin/domain/bento-media";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Executor } from "../client";
 import { bentoItems } from "../schema/bento-items";
@@ -25,7 +26,8 @@ export const listBentoItems = (
     })
     .from(bentoItems)
     .where(eq(bentoItems.pageId, pageId))
-    .orderBy(asc(bentoItems.createdAt), asc(bentoItems.id));
+    .orderBy(asc(bentoItems.createdAt), asc(bentoItems.id))
+    .then((items) => items.map((item) => parseBentoItem(item)));
 
 export const saveBentoBatch = async (
   executor: Executor,

@@ -1,32 +1,40 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { BentoBlockType, BentoSizePreset } from "../src/bento-layout.ts";
 import {
   applyBentoBatchPolicy,
   type BentoBatchRequest,
   type BentoItem,
 } from "../src/bento.ts";
 
+type TestBentoItemType = "media" | "text";
+
 const createItem = (
   id: string,
-  type: BentoBlockType,
+  type: TestBentoItemType,
   wideX = 0,
   compactY = 0,
 ): BentoItem => {
-  const preset: BentoSizePreset =
-    type === "section"
-      ? "fullBanner"
-      : type === "media" || type === "map"
-        ? "squareSmall"
-        : "halfBanner";
+  const layouts = {
+    wide: {
+      x: wideX,
+      y: 0,
+      preset: type === "media" ? "squareSmall" : "halfBanner",
+    },
+    compact: {
+      x: 0,
+      y: compactY,
+      preset: type === "media" ? "squareSmall" : "halfBanner",
+    },
+  } as const;
+
+  if (type === "text")
+    return { id, type, data: { text: "" }, style: {}, layouts };
+
   return {
     id,
     type,
-    data: {},
+    data: { objectKey: `media/${id}`, mimeType: "image/png" },
     style: {},
-    layouts: {
-      wide: { x: wideX, y: 0, preset },
-      compact: { x: 0, y: compactY, preset },
-    },
+    layouts,
   };
 };
 

@@ -1,16 +1,21 @@
 import {
-  BENTO_MEDIA_MAX_SIZE,
   BentoMediaError,
+  BENTO_MEDIA_MAX_SIZE,
   isBentoMediaContentType,
+  type BentoMediaContentType,
 } from "@grabbin/domain/bento-media";
 import type { ServerBindings } from "./env";
 import { signR2Request } from "./r2";
+
+export type BentoMediaInspection =
+  | Readonly<{ status: "missing" }>
+  | Readonly<{ status: "uploaded"; contentType: BentoMediaContentType }>;
 
 export const inspectBentoMediaObject = async (
   env: ServerBindings,
   requestUrl: string,
   objectKey: string,
-): Promise<"uploaded" | "missing"> => {
+): Promise<BentoMediaInspection> => {
   const headUrl = await signR2Request(env, requestUrl, "HEAD", objectKey);
   if (headUrl === null)
     throw new BentoMediaError(
@@ -28,7 +33,7 @@ export const inspectBentoMediaObject = async (
     );
   }
 
-  if (response.status === 404) return "missing";
+  if (response.status === 404) return { status: "missing" };
   if (!response.ok)
     throw new BentoMediaError(
       "media-confirmation-failed",
@@ -42,7 +47,8 @@ export const inspectBentoMediaObject = async (
     ?.trim()
     .toLowerCase();
   if (
-    !isBentoMediaContentType(contentType ?? null) ||
+    contentType === undefined ||
+    !isBentoMediaContentType(contentType) ||
     !Number.isInteger(contentLength) ||
     contentLength < 1 ||
     contentLength > BENTO_MEDIA_MAX_SIZE
@@ -52,5 +58,5 @@ export const inspectBentoMediaObject = async (
       "Choose a GIF, JPG, PNG, MP4, WebM, or MOV file up to 5 MB.",
     );
 
-  return "uploaded";
+  return { status: "uploaded", contentType };
 };
