@@ -222,3 +222,5 @@ export const usePageAutosave = (handle: Handle, initialPage: PageResponse) => {
     registerBentoMediaUpload,
   };
 };
+
+export type PageAutosaveDraft = ReturnType<typeof usePageAutosave>;

@@ -239,22 +239,22 @@ validator는 최종 위치의 허용 범위와 겹침만 판정한다.
 
 **→ 화면 경계:** RGL은 `useContainerWidth`로 크기를 측정하는 client UI 안에
 둔다. 공개 렌더링은 같은 `layouts` 좌표와 preset dimension으로 CSS Grid를 구성해
-SSR을 유지한다. 편집 컴포넌트는 별도 lazy boundary로 로드한다.
+SSR을 유지한다. 방문자와 소유자는 `ProfileNameBio`를 공유하며, 편집 UI는 owner
+branch에서만 렌더한다.
 
-**→ 번들 경계:** `$handle` route는 서버에서 받은 `page.isOwner`를 확인한 후
-`src/lib/page-owner-editor.tsx`를 lazy import한다. Owner composition이
-`usePageAutosave`, 편집 Profile fields, `BentoEditor`를 한 번 연결한다. 방문자는
-`BentoGridView`만 렌더한다. Public view와 editor는 서로 import하지 않고 공용
-barrel도 거치지 않는다.
+**→ 번들 경계:** `$handle` route는 `PageEditorSession`을 owner branch에서만
+렌더한다. Session이 `usePageAutosave`를 한 번 소유하고, Context로 공유 초안을
+제공한다. 방문자와 소유자는 같은 `ProfileNameBio` UI를 사용하며, 방문자는 읽기
+전용 필드를 본다. `BentoEditor`도 owner branch에서만 렌더한다. Public view와
+editor는 서로 import하지 않고 공용 barrel도 거치지 않는다.
 
-**→ owner 전용 자산:** `react-grid-layout`과 그 CSS, drag/layout resolver,
-`BentoItemOptions`, crop controls, media upload과 metadata refresh는 owner
-entry에서만 import한다. Provider URL 규칙과 resolver는 server에서만 사용한다.
-방문자 chunk에는 owner UI를 넣지 않고 owner chunk도 prefetch하지 않는다.
+**→ 번들 범위:** 당분간 `PageEditorSession`, `BentoEditor`, RGL과 그 CSS를 route
+bundle에 포함한다. `PermissionGate`가 owner branch에서만 편집 UI와 자동 저장
+hook을 실행한다. `BentoEditor`의 UI 상태만 owner branch에서 마운트한다. Provider
+URL 규칙과 resolver는 server에서만 사용한다.
 
-**→ 의존성:** 현재 `apps/web/package.json`에는 RGL이 없다. 구현 단계에서 web
-workspace에만 RGL v2를 추가한다. 기존 checkout은 `^2.2.3`을 사용했고, 새 코드는
-공식 v2 API만 쓰며 정확한 버전은 구현 시 현재 TanStack/React 환경에서 고정한다.
+**→ 의존성:** `apps/web/package.json`에 RGL `2.3.0`을 둔다. RGL v2 API로
+레이아웃 편집을 구현한다.
 
 ## 아이템 조작 UI
 
@@ -336,10 +336,9 @@ preset 변경 후 overlap이 없고, 한 drag가 저장 드래프트에 한 번�
 반영된다. 공개 페이지는 SSR 콘텐츠를 유지하며, 편집은 키보드·터치로도 열고
 조작할 수 있다.
 
-**→ 번들 기준:** production manifest와 익명 방문자 browser network에서 RGL
-JS/CSS, item options, autosave/upload/edit controls chunk가 요청되지 않는지
-확인한다. Owner page에서는 owner chunk가 lazy load되고 편집 동작을 제공해야
-한다.
+**→ 번들 기준:** 방문자는 읽기 전용 Profile 필드와 공개 Bento를 본다. 소유자만
+편집 UI와 자동 저장 hook을 마운트한다. RGL과 자동 저장 코드의 visitor chunk
+제외는 현재 요구사항에서 제외한다.
 
 **→ provider URL 계약 기준:** target data, resolver, 아이콘 URL 생성과 Scrapper
 provider별 field schema가 `packages/contracts`에 있다. Schema는

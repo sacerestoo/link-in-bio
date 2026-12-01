@@ -1,16 +1,11 @@
 "use client";
 
-import type { PageResponse } from "@grabbin/domain/page";
 import type { ReactElement } from "react";
-import { usePageAutosave } from "../hooks/use-page-autosave";
+import { usePageDraft } from "./page-editor-context";
 import { ProfileFields } from "./profile-fields";
 
-type ProfileNameBioEditorProps = Readonly<{ page: PageResponse }>;
-
-export function ProfileNameBioEditor({
-  page,
-}: ProfileNameBioEditorProps): ReactElement {
-  const draft = usePageAutosave(page.handle, page);
+export function ProfileNameBioEditor(): ReactElement {
+  const draft = usePageDraft();
 
   return (
     <ProfileFields

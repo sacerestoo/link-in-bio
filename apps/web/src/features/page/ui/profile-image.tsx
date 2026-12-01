@@ -16,21 +16,23 @@ export function ProfileImage({
     return <Skeleton className="size-28 rounded-full page-wide:size-46" />;
 
   return (
-    <PermissionGate
-      allowed={page.isOwner}
-      whenAllowed={
-        <ProfileImageEditor
-          key={page.handle}
-          page={page}
-        />
-      }
-      whenDenied={
-        <ProfileImageView
-          imageSrc={page.imageSrc}
-          hasImage={page.hasImage}
-          crop={page.imageCrop}
-        />
-      }
-    />
+    <div className="flex w-full items-center justify-between page-wide:justify-start">
+      <PermissionGate
+        allowed={page.isOwner}
+        whenAllowed={
+          <ProfileImageEditor
+            key={page.handle}
+            page={page}
+          />
+        }
+        whenDenied={
+          <ProfileImageView
+            imageSrc={page.imageSrc}
+            hasImage={page.hasImage}
+            crop={page.imageCrop}
+          />
+        }
+      />
+    </div>
   );
 }

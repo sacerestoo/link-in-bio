@@ -17,6 +17,7 @@ export function ProfileNameBio({
   handle,
 }: Readonly<{ handle: string }>): ReactElement {
   const { data: page } = usePage(handle);
+
   if (page === undefined)
     return (
       <ProfileFields
@@ -39,7 +40,7 @@ export function ProfileNameBio({
       allowed={page.isOwner}
       whenAllowed={
         <Suspense fallback={readOnlyFields}>
-          <ProfileNameBioEditor page={page} />
+          <ProfileNameBioEditor />
         </Suspense>
       }
       whenDenied={readOnlyFields}
