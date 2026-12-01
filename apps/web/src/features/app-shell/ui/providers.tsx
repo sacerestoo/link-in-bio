@@ -32,7 +32,7 @@ export function Providers({
     <DrawerProvider>
       <div className="drawer-indent-root">
         <DrawerIndentBackground className="drawer-indent-background" />
-        <DrawerIndent className="drawer-indent">
+        <DrawerIndent className="drawer-indent data-active:overflow-clip">
           <QueryClientProvider client={queryClient}>
             <OverlayProvider>
               <Toaster>{children}</Toaster>
