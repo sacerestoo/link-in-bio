@@ -1,6 +1,6 @@
 # Bento 편집 영역 아키텍처
 
-상태: 1–2단계 완료, 이후 구현 진행 중
+상태: 1–3단계 완료, 이후 구현 진행 중
 
 참고 기준: `grabbin_old` 체크아웃의 `main` (`f9e08f5b`). 기존 UI와 상호작용은
 참고하되, 현재 Grabbin의 feature/domain 경계에 맞춰 새로 구성한다.
@@ -95,6 +95,42 @@ JSON object다. UI를 만들기 전에 이 계약을 `type`으로 구분되는 i
 저장 검증을 추가한다. URL에서 provider/target을 찾는 일은
 `packages/provider-catalog`이 맡고, 파생된 provider ID나 Scrapper 데이터는 별도
 catalog에 복제하지 않는다.
+
+**→ 타입별 저장 계약:** `BentoItem`은 9개 타입의 strict discriminated union이다.
+`text`는 `text`와 선택적 HTTPS `url`, `media`는 업로드 `objectKey`, 검증된
+`mimeType`, 선택적 `caption`/`url`, `map`은 위경도와 선택적 `zoom`/`caption`,
+`section`은 `title`을 저장한다. `calendly`는 `eventTypeUri`와 `schedulingUrl`을
+저장한다. `link`, `rss`, `spotify`, `tweet`은 HTTPS `url`과 선택적 Scrapper
+`metadata` 객체를 저장한다. 이 객체는 provider_data를 포함한 전체 응답을
+보존하며, Server가 `packages/contracts`의 Scrapper response 계약으로 다시
+검증한다.
+
+**→ 코드 모듈 기준:** `bento.ts`는 아이템 집합과 저장 정책을 맡고,
+`bento-item.ts`는 아이템 union을 조합한다. 공통 id/layout/URL 검증은
+`bento-item-base.ts`에 두며, 텍스트·미디어·맵·섹션은 각 타입 모듈에서 data와
+허용 style을 정의한다. 업로드 계약과 media 아이템 계약은 `bento-media.ts`가 함께
+소유한다. `link`, `rss`, `spotify`, `tweet`은 저장 shape이 모두 URL과 metadata라
+`bento-link.ts`에서 관리한다. `calendly`는 event type 필드가 달라
+`bento-calendly.ts`로 분리한다. 새 provider 모듈은 provider 이름만으로 만들지
+않고, 저장 필드·검증·사용자 선택 설정이 공통 링크 계약과 달라질 때 추가한다.
+
+**→ 시각 설정:** `text`만 `textAlign`, `verticalAlign`, `backgroundColor`를
+저장한다. `media.style`에는 `cover`/`contain` fit과 `wide`/`compact`별 crop을
+둔다. 다른 타입의 style은 실제 편집 옵션이 정해질 때 타입별로 추가한다. Map
+zoom은 이전 편집기와 같은 `data.zoom`에 두며 0–22 범위로 제한한다. 선택 설정은
+schema에서 기본값으로 바꾸지 않는다. 렌더러가 생략된 값의 표시 기본값을 정한다.
+
+**→ 레이아웃 규칙:** `section`은 `fullBanner`, `media`/`map`은
+`squareSmall`/`landscape`/`portrait`/`squareLarge`, `tweet`은 `portrait`/
+`squareLarge`, 나머지 5개 타입은 `squareSmall`/`halfBanner`/`landscape`/
+`portrait`/`squareLarge`를 허용한다. Wide 4열과 compact 2열은 각각 독립
+검증하며, 좌표는 음이 아닌 정수이고 preset 크기가 열 경계 안에 들어오며 같은
+모드의 아이템끼리 겹치지 않아야 한다.
+
+**→ 저장 호환성:** `grabbin_old`의 실제 아이템 필드와 style 이름을 참고해 새
+계약으로 다시 구성했다. provider presentation 복사본은 저장하지 않고 새 Scrapper
+metadata를 사용한다. 개발 DB와 Neon production branch 모두 `bento_items`가 비어
+있어 정규화할 저장 JSON은 없었고, schema는 누락 값을 묵시적으로 채우지 않는다.
 
 **→ 링크 처리:**
 `url → provider/target → provider renderer + preset + item data/style` 순서로
@@ -271,9 +307,10 @@ Schema로 provider 응답을 검증한다. 현재 generic renderer는 공통 met
 소유하며, 빈 capability/renderer registry는 만들지 않는다. workspace
 dependency와 architecture registry를 갱신한다.
 
-**→ 3. domain 계약:** domain owner가 타입별 data/style schema와 preset/layout
-규칙을 확정한다. 실제 provider 전용 user option이 생기면 이 저장 계약에 포함해
-server에서 검증한다.
+**→ 3. domain 계약 완료:** 9개 타입의 data/style schema, provider metadata 검증,
+허용 preset과 wide/compact 레이아웃 규칙을 `packages/domain`에 연결했다. Link의
+provider별 UI 선택 옵션은 아직 없고, Calendly event type은 기존 콘텐츠 필드로
+유지해 domain schema에서 검증한다.
 
 **→ 4. 표현/편집:** Bento owner가 public-only grid, 공통 frame과 exhaustive kind
 renderer를 만든다. 다른 구현자는 `items/<type>/` 파일을 병렬로 추가하고, 모두
