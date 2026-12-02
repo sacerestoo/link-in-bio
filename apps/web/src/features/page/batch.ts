@@ -1,5 +1,9 @@
-import type { BentoBatchRequest, BentoItem } from "@grabbin/domain/bento";
 import type { PageResponse, PageSaveRequest } from "@grabbin/domain/page";
+import {
+  hasBentoItemContent,
+  type BentoBatchRequest,
+  type BentoItem,
+} from "@grabbin/domain/bento";
 import isEqual from "es-toolkit/compat/isEqual";
 
 export type PageSaveDraft = Readonly<{
@@ -22,11 +26,6 @@ const isNewOrChangedBentoItem = (
   return originalItem === undefined || !isEqual(originalItem, draftItem);
 };
 
-const isDeletedBentoItem = (
-  draftItemIds: ReadonlySet<BentoItem["id"]>,
-  originalItem: BentoItem,
-): boolean => !draftItemIds.has(originalItem.id);
-
 const createBentoBatch = (
   originalItems: readonly BentoItem[],
   draftItems: readonly BentoItem[],
@@ -34,12 +33,19 @@ const createBentoBatch = (
   const originalItemById = new Map(
     originalItems.map((item) => [item.id, item] as const),
   );
-  const draftItemIds = new Set(draftItems.map((item) => item.id));
-  const upserts = draftItems.filter((item) =>
-    isNewOrChangedBentoItem(originalItemById, item),
+  const draftItemById = new Map(
+    draftItems.map((item) => [item.id, item] as const),
+  );
+  const upserts = draftItems.filter(
+    (item) =>
+      hasBentoItemContent(item) &&
+      isNewOrChangedBentoItem(originalItemById, item),
   );
   const deletes = originalItems
-    .filter((item) => isDeletedBentoItem(draftItemIds, item))
+    .filter((item) => {
+      const draftItem = draftItemById.get(item.id);
+      return draftItem === undefined || !hasBentoItemContent(draftItem);
+    })
     .map((item) => item.id);
 
   if (upserts.length === 0 && deletes.length === 0) return undefined;

@@ -21,6 +21,27 @@ export type BentoItem = v.InferOutput<typeof bentoItemSchema>;
 export type BentoItemResponse = BentoItem;
 export type BentoBatchRequest = v.InferOutput<typeof bentoBatchRequestSchema>;
 
+export const hasBentoItemContent = (item: BentoItem): boolean => {
+  switch (item.type) {
+    case "text":
+      return item.data.text.trim().length > 0;
+    case "section":
+      return item.data.title.trim().length > 0;
+    case "calendly":
+    case "link":
+    case "map":
+    case "media":
+    case "rss":
+    case "spotify":
+    case "tweet":
+      return true;
+    default: {
+      const exhaustiveItem: never = item;
+      return exhaustiveItem;
+    }
+  }
+};
+
 export const getBentoMediaObjectKey = (item: BentoItem): string | undefined =>
   item.type === "media" ? item.data.objectKey : undefined;
 
@@ -52,6 +73,8 @@ export const applyBentoBatchPolicy = (
   if (batch.upserts.some((item) => deletedItemIds.has(item.id)))
     return { status: "invalid", reason: "upsert-delete-overlap" };
 
+  const upsertsWithContent = batch.upserts.filter(hasBentoItemContent);
+
   const persistedItemById = new Map(
     persistedItems.map((item) => [item.id, item] as const),
   );
@@ -64,13 +87,13 @@ export const applyBentoBatchPolicy = (
     return { status: "invalid", reason: "item-type-change" };
 
   const upsertedItemById = new Map(
-    batch.upserts.map((item) => [item.id, item] as const),
+    upsertsWithContent.map((item) => [item.id, item] as const),
   );
   const finalItems = [
     ...persistedItems
       .filter((item) => !deletedItemIds.has(item.id))
       .map((item) => upsertedItemById.get(item.id) ?? item),
-    ...batch.upserts.filter((item) => !persistedItemById.has(item.id)),
+    ...upsertsWithContent.filter((item) => !persistedItemById.has(item.id)),
   ];
   const finalLayout = v.safeParse(
     bentoLayoutSchema,
