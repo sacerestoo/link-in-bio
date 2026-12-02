@@ -10,7 +10,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@grabbin/ui/components/popover";
-import { Fragment, useRef, useState, type ReactElement } from "react";
+import { Fragment, useState, type ReactElement } from "react";
 import type { BentoCommand } from "../../commands";
 
 type MediaItem = Extract<BentoItem, { type: "media" }>;
@@ -31,7 +31,6 @@ function MediaLinkPopover({
 }: MediaLinkPopoverProps): ReactElement {
   const [isOpen, setIsOpen] = useState(false);
   const [url, setUrl] = useState(item.data.url ?? "");
-  const triggerRef = useRef<HTMLButtonElement>(null);
 
   return (
     <Popover
@@ -42,7 +41,6 @@ function MediaLinkPopover({
         <PopoverTrigger
           render={
             <Button
-              ref={triggerRef}
               type="button"
               variant="ghost"
               size="icon"
@@ -65,6 +63,7 @@ function MediaLinkPopover({
         <PopoverContent
           align="center"
           sideOffset={8}
+          finalFocus={false}
           className="w-[min(14rem,calc(100vw-2rem))] bg-foreground/95 p-0 text-background caret-background!"
         >
           <PopoverTitle className="sr-only">Media link</PopoverTitle>
@@ -81,7 +80,7 @@ function MediaLinkPopover({
               onChange={(event) => {
                 setUrl(event.currentTarget.value);
               }}
-              onBlur={(event) => {
+              onBlur={() => {
                 const data = {
                   ...item.data,
                   url: url.trim() || undefined,
@@ -92,12 +91,13 @@ function MediaLinkPopover({
                   itemType: "media",
                   data,
                 });
-                if (event.relatedTarget !== triggerRef.current) {
-                  setIsOpen(false);
-                }
               }}
               onKeyDown={(event) => {
-                if (event.key === "Enter") event.currentTarget.blur();
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  setIsOpen(false);
+                  event.currentTarget.blur();
+                }
               }}
             />
           </Field>
