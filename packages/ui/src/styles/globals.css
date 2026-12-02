@@ -53,6 +53,7 @@
   --text-profile-name: 2rem;
   --text-profile-name-desktop: 2.75rem;
   --color-brand-light-gray: var(--brand-light-gray);
+  --color-item-action: var(--item-action);
   --font-weight-semimedium: 450;
   --color-brand: var(--brand);
   --color-brand-green: var(--brand-green);
@@ -108,6 +109,7 @@
   --brand: oklch(0.6493 0.193 251.81);
   --brand-light-gray: oklch(0.985104 0 0);
   --brand-green: oklch(0.8003 0.1821 151.71);
+  --item-action: oklch(0 0 0 / 0.447);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
