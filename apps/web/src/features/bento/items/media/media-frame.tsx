@@ -27,6 +27,7 @@ type MediaFrameProps = Readonly<{
   isEditing: boolean;
   children: ReactNode;
   onCommand: ((command: BentoCommand) => void) | undefined;
+  onError: () => void;
 }>;
 
 function getMediaStyle(item: MediaItem, mode: MediaMode): CSSProperties {
@@ -66,12 +67,14 @@ function MediaSource({
   src,
   isCropOpen,
   onLoad,
+  onError,
 }: Readonly<{
   item: MediaItem;
   mode: MediaMode;
   src: string;
   isCropOpen: boolean;
   onLoad: (dimensions: ImageDimensions) => void;
+  onError: () => void;
 }>): ReactElement {
   const classNames = cn(
     "pointer-events-none absolute rounded-[inherit] object-cover",
@@ -99,6 +102,7 @@ function MediaSource({
           height: event.currentTarget.videoHeight,
         });
       }}
+      onError={onError}
     />
   ) : (
     <img
@@ -114,6 +118,7 @@ function MediaSource({
           height: event.currentTarget.naturalHeight,
         });
       }}
+      onError={onError}
     />
   );
 }
@@ -159,6 +164,7 @@ export function MediaFrame({
   isEditing,
   children,
   onCommand,
+  onError,
 }: MediaFrameProps): ReactElement {
   const [isCropOpen, setIsCropOpen] = useState(false);
   const [sourceSize, setSourceSize] = useState<ImageDimensions>({
@@ -197,6 +203,7 @@ export function MediaFrame({
         src={src}
         isCropOpen={isCropOpen}
         onLoad={setSourceSize}
+        onError={onError}
       />
       {canEditCrop ? (
         <ImageCropEditor

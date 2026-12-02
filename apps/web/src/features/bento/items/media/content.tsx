@@ -1,12 +1,12 @@
 import type { BentoItem } from "@grabbin/domain/bento";
 import type { BentoLayoutMode } from "@grabbin/domain/bento-layout";
-import { getPublicMediaUrl } from "@/lib/public-media-url";
 import { Button } from "@grabbin/ui/components/button";
 import { Input } from "@grabbin/ui/components/input";
 import { LinkBroken } from "@grabbin/ui/components/link-broken";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import type { BentoCommand } from "../../commands";
+import { useDisplayedMediaUrl } from "../../hooks/use-displayed-media-url";
 import { MediaFrame } from "./media-frame";
 
 type MediaItem = Extract<BentoItem, { type: "media" }>;
@@ -17,8 +17,6 @@ type MediaContentProps = Readonly<{
   isEditing: boolean;
   onCommand: ((command: BentoCommand) => void) | undefined;
 }>;
-
-const isLocalPreviewUrl = (url: string): boolean => url.startsWith("blob:");
 
 function MediaUnavailable(): ReactElement {
   return (
@@ -52,7 +50,7 @@ function MediaCaption({
         value={caption}
         placeholder="caption"
         aria-label="Media caption"
-        className="pointer-events-auto h-8 w-fit max-w-[calc(100%-2rem)] min-w-20 rounded-md bg-background px-2 py-0 text-sm font-medium text-foreground shadow-none outline-1 outline-black/10 outline-solid not-focus-visible:hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:hover:bg-background"
+        className="pointer-events-auto h-8 w-fit max-w-[calc(100%-2.75rem)] min-w-20 shrink-0 rounded-md bg-background px-2 py-0 text-sm font-medium text-foreground shadow-none outline-1 outline-black/10 outline-solid not-focus-visible:hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:hover:bg-background"
         onChange={(event) => {
           setCaption(event.currentTarget.value);
         }}
@@ -74,7 +72,7 @@ function MediaCaption({
   return trimmedCaption === "" ? null : (
     <p
       data-bento-item-drag-cancel="true"
-      className="pointer-events-auto ml-auto max-w-[calc(100%-2rem)] truncate rounded-md bg-background/90 px-2 py-1 text-sm font-medium text-foreground"
+      className="pointer-events-auto ml-auto max-w-[calc(100%-2.75rem)] shrink-0 truncate rounded-md bg-background/90 px-2 py-1 text-sm font-medium text-foreground"
     >
       {item.data.caption}
     </p>
@@ -111,77 +109,13 @@ function MediaLinkButton({
   );
 }
 
-function useDisplayedMediaUrl(item: MediaItem): string | undefined {
-  const resolvedSrc = isLocalPreviewUrl(item.data.objectKey)
-    ? item.data.objectKey
-    : getPublicMediaUrl(item.data.objectKey);
-  const [displayedSrc, setDisplayedSrc] = useState(resolvedSrc);
-  const previewSrcRef = useRef(
-    resolvedSrc !== undefined && isLocalPreviewUrl(resolvedSrc)
-      ? resolvedSrc
-      : undefined,
-  );
-  const isVideo = item.data.mimeType.startsWith("video/");
-
-  useEffect(() => {
-    let isCancelled = false;
-    let cancelPreload = () => {};
-
-    if (resolvedSrc !== undefined && resolvedSrc !== displayedSrc) {
-      const onLoaded = () => {
-        if (isCancelled) return;
-        if (isLocalPreviewUrl(resolvedSrc)) previewSrcRef.current = resolvedSrc;
-        setDisplayedSrc(resolvedSrc);
-      };
-
-      if (isVideo) {
-        const preloader = document.createElement("video");
-        preloader.preload = "auto";
-        preloader.addEventListener("loadeddata", onLoaded, { once: true });
-        preloader.src = resolvedSrc;
-        preloader.load();
-
-        cancelPreload = () => {
-          preloader.removeEventListener("loadeddata", onLoaded);
-          preloader.removeAttribute("src");
-          preloader.load();
-        };
-      } else {
-        const preloader = new Image();
-        preloader.addEventListener("load", onLoaded, { once: true });
-        preloader.src = resolvedSrc;
-
-        cancelPreload = () => {
-          preloader.removeEventListener("load", onLoaded);
-        };
-      }
-    }
-
-    return () => {
-      isCancelled = true;
-      cancelPreload();
-    };
-  }, [displayedSrc, isVideo, resolvedSrc]);
-
-  useEffect(() => {
-    if (displayedSrc === undefined || isLocalPreviewUrl(displayedSrc)) return;
-    const previewUrl = previewSrcRef.current;
-    if (previewUrl === undefined) return;
-
-    URL.revokeObjectURL(previewUrl);
-    previewSrcRef.current = undefined;
-  }, [displayedSrc]);
-
-  return displayedSrc;
-}
-
 export function MediaContent({
   item,
   mode,
   isEditing,
   onCommand,
 }: MediaContentProps): ReactElement {
-  const src = useDisplayedMediaUrl(item);
+  const { src, onError } = useDisplayedMediaUrl(item);
   if (src === undefined || src === "") return <MediaUnavailable />;
 
   return (
@@ -191,6 +125,7 @@ export function MediaContent({
       src={src}
       isEditing={isEditing}
       onCommand={onCommand}
+      onError={onError}
     >
       <div className="absolute right-4 bottom-4 left-4 z-20 flex items-center justify-between gap-3">
         <MediaCaption
