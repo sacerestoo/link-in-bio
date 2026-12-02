@@ -30,7 +30,7 @@ export default function ImagePickerButton({
           alt=""
           width={96}
           height={96}
-          className="size-full rounded-full object-cover profile-image-outline"
+          className="image-outline size-full rounded-full object-cover"
         />
       ) : (
         <CircleFadingArrowUp className="size-7 text-muted-foreground" />

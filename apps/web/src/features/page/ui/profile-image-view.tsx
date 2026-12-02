@@ -39,7 +39,7 @@ export function ProfileImageView({
     >
       <div
         className={cn(
-          "absolute inset-0 overflow-hidden rounded-full bg-brand-light-gray text-sm font-medium text-muted-foreground profile-image-outline",
+          "image-outline absolute inset-0 overflow-hidden rounded-full bg-brand-light-gray text-sm font-medium text-muted-foreground",
         )}
       >
         <PermissionGate
@@ -55,7 +55,7 @@ export function ProfileImageView({
                 alt=""
                 loading="eager"
                 fetchPriority="high"
-                className="size-full rounded-full object-cover profile-image-outline"
+                className="image-outline size-full rounded-full object-cover"
                 onLoad={(event) => onLoad?.(event.currentTarget)}
               />
             </div>

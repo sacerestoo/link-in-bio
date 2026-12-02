@@ -53,7 +53,7 @@ function AvatarField({
             <AvatarImage
               src={user.image}
               alt={user.name}
-              className="profile-image-outline"
+              className="image-outline"
             />
           )}
           <AvatarFallback />

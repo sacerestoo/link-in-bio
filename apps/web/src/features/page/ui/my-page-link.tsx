@@ -50,7 +50,7 @@ function MyPageLinkButton({
           </Avatar>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10 rounded-full profile-image-outline"
+            className="image-outline pointer-events-none absolute inset-0 z-10 rounded-full"
           />
         </div>
         <span className="text-muted-foreground group-hover:text-primary">
