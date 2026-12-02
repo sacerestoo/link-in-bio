@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { bentoItemBaseFields, optionalHttpsUrlSchema } from "./bento-item-base";
+import { bentoItemBaseFields } from "./bento-item-base";
 import { imageCropSchema } from "./image-crop";
 
 export const BENTO_MEDIA_CONTENT_TYPES = [
@@ -45,7 +45,7 @@ const bentoMediaDataSchema = v.strictObject({
   objectKey: v.pipe(v.string(), v.minLength(1)),
   mimeType: v.picklist(BENTO_MEDIA_CONTENT_TYPES),
   caption: v.optional(v.string()),
-  url: optionalHttpsUrlSchema,
+  url: v.optional(v.string()),
 });
 
 const bentoMediaStyleSchema = v.strictObject({

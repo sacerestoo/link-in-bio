@@ -19,11 +19,23 @@
   z-index: 1;
 }
 
+.bento-layout.is-edit-mode .react-grid-item:has([data-bento-item-type]:hover),
 .bento-layout.is-edit-mode
-  .react-grid-item:has([data-bento-item-type]:is(:hover, :focus-within)),
+  .react-grid-item:has([data-bento-item-type] :focus-visible),
 .bento-layout.is-edit-mode
-  .react-grid-item:has([data-bento-item-options-open="true"]) {
+  .react-grid-item:has([data-bento-item-controls] [aria-expanded="true"]) {
   z-index: 100002 !important;
+}
+
+.bento-layout.is-edit-mode [data-bento-item-controls]:has(:focus-visible) {
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.bento-layout.is-edit-mode
+  [data-bento-item-controls]:has([aria-expanded="true"]) {
+  pointer-events: auto;
+  opacity: 1;
 }
 
 @media (hover: none) {

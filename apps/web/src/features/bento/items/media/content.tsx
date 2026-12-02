@@ -7,6 +7,7 @@ import { Input } from "@grabbin/ui/components/input";
 import { LinkBroken } from "@grabbin/ui/components/link-broken";
 import { cn } from "@grabbin/ui/lib/utils";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
+import Crop from "lucide-react/icons/crop";
 import {
   useEffect,
   useRef,
@@ -160,6 +161,18 @@ function MediaCaption({
   );
 }
 
+function MediaCropButton() {
+  return (
+    <Button
+      size={"icon"}
+      className={
+        "pointer-events-auto inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-item-action text-background transition-colors hover:bg-item-action/90 focus-visible:outline-2 focus-visible:outline-ring"
+      }
+    >
+      <Crop />
+    </Button>
+  );
+}
 function MediaLinkButton({
   url,
 }: Readonly<{ url: string | undefined }>): ReactElement | null {
@@ -270,7 +283,10 @@ export function MediaContent({
         mode={mode}
         src={src}
       />
-      <div className="absolute right-3 bottom-4 left-4 z-20 flex items-center justify-between gap-3">
+      <div className="absolute top-4 right-4">
+        <MediaCropButton />
+      </div>
+      <div className="absolute right-4 bottom-4 left-4 z-20 flex items-center justify-between gap-3">
         <MediaCaption
           key={`${item.id}:${item.data.caption ?? ""}`}
           item={item}

@@ -8,6 +8,9 @@ import {
   type BentoSizePreset,
 } from "@grabbin/domain/bento-layout";
 import {
+  useCallback,
+  useEffect,
+  useRef,
   useState,
   type CSSProperties,
   type ReactElement,
@@ -44,10 +47,7 @@ type BentoEditorProps = Readonly<{
 type BentoEditorItemProps = Readonly<{
   item: BentoItem;
   currentPreset: BentoSizePreset;
-  isOptionsOpen: boolean;
   children: ReactNode;
-  options: ReactNode | null;
-  onOptionsOpenChange: (isOpen: boolean) => void;
   onCommand: (command: BentoCommand) => void;
   onApplyPreset: (preset: BentoSizePreset) => void;
 }>;
@@ -80,20 +80,17 @@ function applyBentoGridDrop(
 function BentoEditorItem({
   item,
   currentPreset,
-  isOptionsOpen,
   children,
-  options,
-  onOptionsOpenChange,
   onCommand,
   onApplyPreset,
 }: BentoEditorItemProps): ReactElement {
+  const options = getBentoItemOptions({ item, onCommand });
+
   return (
     <div className="h-full min-w-0">
       <BentoItemEditorFrame
         item={item}
         currentPreset={currentPreset}
-        isOptionsOpen={isOptionsOpen}
-        onOptionsOpenChange={onOptionsOpenChange}
         onCommand={onCommand}
         onApplyPreset={onApplyPreset}
         options={options}
@@ -119,16 +116,24 @@ export function BentoEditor({
   onItemsChange,
 }: BentoEditorProps): ReactElement | null {
   const [draggingItemId, setDraggingItemId] = useState<string>();
-  const [optionsItemId, setOptionsItemId] = useState<string>();
+  const commandContextRef = useRef({ items, onItemsChange });
+  useEffect(() => {
+    commandContextRef.current = { items, onItemsChange };
+  }, [items, onItemsChange]);
   const { width, containerRef, mounted } = useContainerWidth({
     measureBeforeMount: true,
   });
   const layout = mapBentoItemsToGridLayout(items, mode);
   const placeholderRadius = getPlaceholderRadius(items, draggingItemId, mode);
   const { onDragStart, onDrag, onDragStop } = useBentoDragPointer();
-  const onCommand = (command: BentoCommand) => {
-    handleBentoCommand(items, command, onItemsChange);
-  };
+  const onCommand = useCallback((command: BentoCommand) => {
+    const currentContext = commandContextRef.current;
+    handleBentoCommand(
+      currentContext.items,
+      command,
+      currentContext.onItemsChange,
+    );
+  }, []);
   return (
     <BentoGrid className="flex-1">
       <div
@@ -173,11 +178,6 @@ export function BentoEditor({
                 <BentoEditorItem
                   item={item}
                   currentPreset={item.layouts[mode].preset}
-                  isOptionsOpen={optionsItemId === item.id}
-                  options={getBentoItemOptions({ item, onCommand })}
-                  onOptionsOpenChange={(isOpen) => {
-                    setOptionsItemId(isOpen ? item.id : undefined);
-                  }}
                   onCommand={onCommand}
                   onApplyPreset={(preset) => {
                     onCommand({

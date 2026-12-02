@@ -1,5 +1,4 @@
 import type { BentoItem } from "@grabbin/domain/bento";
-import type { ReactElement, ReactNode } from "react";
 import {
   BENTO_SIZE_PRESET_ICON_RECTS,
   BENTO_SIZE_PRESET_LABELS,
@@ -7,23 +6,15 @@ import {
   type BentoSizePreset,
 } from "@grabbin/domain/bento-layout";
 import { Button } from "@grabbin/ui/components/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@grabbin/ui/components/popover";
 import { Trash } from "@grabbin/ui/components/trash";
-import Settings2 from "lucide-react/icons/settings-2";
+import { Fragment, type ReactElement, type ReactNode } from "react";
 import type { BentoCommand } from "../commands";
 
 type BentoItemEditorFrameProps = Readonly<{
   item: BentoItem;
   currentPreset: BentoSizePreset;
-  isOptionsOpen: boolean;
   children: ReactNode;
   options: ReactNode | null;
-  onOptionsOpenChange: (isOpen: boolean) => void;
   onCommand: (command: BentoCommand) => void;
   onApplyPreset: (preset: BentoSizePreset) => void;
 }>;
@@ -50,27 +41,16 @@ function BentoPresetIcon({
 function BentoItemPresetControls({
   item,
   currentPreset,
-  options,
-  isOptionsOpen,
-  onOptionsOpenChange,
   onApplyPreset,
 }: Pick<
   BentoItemEditorFrameProps,
-  | "item"
-  | "currentPreset"
-  | "options"
-  | "isOptionsOpen"
-  | "onOptionsOpenChange"
-  | "onApplyPreset"
+  "item" | "currentPreset" | "onApplyPreset"
 >): ReactElement | null {
   const presets = getAllowedSizePresets(item.type);
-  if (presets.length <= 1 && options === null) return null;
+  if (presets.length <= 1) return null;
 
   return (
-    <div
-      data-bento-item-controls="true"
-      className="pointer-events-none absolute top-full left-1/2 z-30 mt-2 flex h-10 w-max -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-1 rounded-lg bg-foreground/95 p-1 opacity-0 shadow-large backdrop-blur-sm transition-opacity duration-150 group-focus-within/image:pointer-events-auto group-focus-within/image:opacity-100 group-hover/image:pointer-events-auto group-hover/image:opacity-100 motion-reduce:transition-none"
-    >
+    <Fragment>
       {presets.length > 1
         ? presets.map((preset) => (
             <Button
@@ -90,45 +70,15 @@ function BentoItemPresetControls({
             </Button>
           ))
         : null}
-      {options === null ? null : (
-        <Popover
-          open={isOptionsOpen}
-          onOpenChange={onOptionsOpenChange}
-        >
-          <PopoverTrigger
-            render={
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label="Edit options"
-                title="Edit options"
-                className="size-8 rounded-md text-primary-foreground hover:bg-white/20 hover:text-primary-foreground"
-              />
-            }
-          >
-            <Settings2 aria-hidden="true" />
-          </PopoverTrigger>
-          <PopoverContent
-            align="start"
-            className="max-h-[min(70dvh,36rem)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain"
-          >
-            <PopoverTitle className="mb-1">Edit {item.type}</PopoverTitle>
-            {options}
-          </PopoverContent>
-        </Popover>
-      )}
-    </div>
+    </Fragment>
   );
 }
 
 export function BentoItemEditorFrame({
   item,
   currentPreset,
-  isOptionsOpen,
   children,
   options,
-  onOptionsOpenChange,
   onCommand,
   onApplyPreset,
 }: BentoItemEditorFrameProps): ReactElement {
@@ -137,18 +87,22 @@ export function BentoItemEditorFrame({
       role="group"
       aria-label={`${item.type} item`}
       data-bento-item-type={item.type}
-      data-bento-item-options-open={isOptionsOpen ? "true" : undefined}
       className="group/image relative h-full min-h-0 min-w-0 rounded-xl"
     >
       {children}
-      <BentoItemPresetControls
-        item={item}
-        currentPreset={currentPreset}
-        options={options}
-        isOptionsOpen={isOptionsOpen}
-        onOptionsOpenChange={onOptionsOpenChange}
-        onApplyPreset={onApplyPreset}
-      />
+
+      <div
+        data-bento-item-controls="true"
+        className="pointer-events-none absolute top-full left-1/2 z-30 mt-2 flex h-10 w-max -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-1 rounded-lg bg-foreground/95 p-1 opacity-0 shadow-large backdrop-blur-sm transition-opacity duration-150 group-hover/image:pointer-events-auto group-hover/image:opacity-100 motion-reduce:transition-none"
+      >
+        <BentoItemPresetControls
+          item={item}
+          currentPreset={currentPreset}
+          onApplyPreset={onApplyPreset}
+        />
+        {item.type === "media" ? options : null}
+      </div>
+
       <Button
         type="button"
         variant="outline"
