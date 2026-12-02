@@ -24,7 +24,7 @@ function LinkFallback({ item }: Readonly<{ item: LinkItem }>): ReactElement {
         className="size-5 shrink-0 text-muted-foreground"
       />
       <div className="min-w-0 flex-1">
-        <p className="font-medium break-words">
+        <p className="font-medium wrap-break-word">
           {item.data.metadata !== undefined &&
           typeof item.data.metadata.title === "string"
             ? item.data.metadata.title

@@ -48,7 +48,7 @@ export function TextContent({
 
   return (
     <div
-      className="relative flex h-full min-h-0 min-w-0 flex-col items-center overflow-hidden p-3 text-xl [line-height:var(--bento-compact-line-height)] page-wide:[line-height:var(--bento-wide-line-height)]"
+      className="relative flex h-full min-h-0 min-w-0 flex-col items-center overflow-hidden p-3 text-xl leading-(--bento-compact-line-height) page-wide:leading-(--bento-wide-line-height)"
       style={style}
     >
       <p className="w-full min-w-0 wrap-break-word whitespace-pre-wrap">

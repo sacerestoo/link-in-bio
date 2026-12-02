@@ -36,7 +36,7 @@ function AuthDialogSizeTransition({
 
   return (
     <div
-      className="overflow-hidden transition-[height] duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+      className="overflow-hidden transition-[height] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
       style={{ height }}
     >
       <div ref={contentRef}>{children}</div>

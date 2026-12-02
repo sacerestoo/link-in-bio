@@ -49,7 +49,7 @@ function Switch({
         />
       }
       className={cn(
-        'peer group/switch relative inline-flex shrink-0 items-center justify-start rounded-full p-0.5 transition-[color,background-color,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.4,0,0.2,1)] outline-none before:absolute before:rounded-full before:content-[""] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-4 data-[size=default]:w-6 data-[size=md]:h-7 data-[size=md]:w-11 data-[size=sm]:h-4 data-[size=sm]:w-6 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 pointer-coarse:before:-inset-1.5 pointer-fine:before:-inset-1 data-checked:justify-end data-checked:bg-brand data-unchecked:bg-muted data-disabled:cursor-not-allowed data-disabled:opacity-50',
+        'peer group/switch relative inline-flex shrink-0 items-center justify-start rounded-full p-0.5 transition-[color,background-color,border-color,box-shadow] duration-150 ease-in-out outline-none before:absolute before:rounded-full before:content-[""] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-4 data-[size=default]:w-6 data-[size=md]:h-7 data-[size=md]:w-11 data-[size=sm]:h-4 data-[size=sm]:w-6 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 pointer-coarse:before:-inset-1.5 pointer-fine:before:-inset-1 data-checked:justify-end data-checked:bg-brand data-unchecked:bg-muted data-disabled:cursor-not-allowed data-disabled:opacity-50',
         className,
       )}
       {...props}

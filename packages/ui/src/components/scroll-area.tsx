@@ -51,7 +51,7 @@ function ScrollBar({
       data-orientation={orientation}
       orientation={orientation}
       className={cn(
-        "z-10 m-1.5 flex touch-none rounded-full bg-foreground/[0.06] opacity-0 transition-opacity select-none before:absolute before:h-full before:w-5 before:content-[''] data-[hovering]:pointer-events-auto data-[hovering]:opacity-100 data-[orientation=horizontal]:h-1 data-[orientation=horizontal]:items-center data-[orientation=horizontal]:before:h-5 data-[orientation=horizontal]:before:w-full data-[orientation=vertical]:w-1 data-[orientation=vertical]:justify-center data-[scrolling]:pointer-events-auto data-[scrolling]:opacity-100 data-[scrolling]:duration-0",
+        "z-10 m-1.5 flex touch-none rounded-full bg-foreground/6 opacity-0 transition-opacity select-none before:absolute before:h-full before:w-5 before:content-[''] data-hovering:pointer-events-auto data-hovering:opacity-100 data-scrolling:pointer-events-auto data-scrolling:opacity-100 data-scrolling:duration-0 data-[orientation=horizontal]:h-1 data-[orientation=horizontal]:items-center data-[orientation=horizontal]:before:h-5 data-[orientation=horizontal]:before:w-full data-[orientation=vertical]:w-1 data-[orientation=vertical]:justify-center",
         className,
       )}
       {...props}
@@ -59,7 +59,7 @@ function ScrollBar({
       <ScrollAreaPrimitive.Thumb
         data-slot="scroll-area-thumb"
         className={cn(
-          "relative flex-1 rounded-[inherit] bg-foreground/[0.09]",
+          "relative flex-1 rounded-[inherit] bg-foreground/9",
           orientation === "vertical" ? "w-full" : "h-full",
         )}
       />

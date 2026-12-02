@@ -19,6 +19,7 @@ fi
 
 vp run -r --concurrency-limit 1 test
 bun run check:fix
+bun run check:tailwind-canonical-classes
 
 if [ -n "$(git status --porcelain)" ]; then
   echo "Quality fixes changed files. Commit them, then run push again."
