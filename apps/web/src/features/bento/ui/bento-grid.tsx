@@ -1,5 +1,13 @@
-import type { ReactElement, ReactNode } from "react";
+import type { CSSProperties, ReactElement, ReactNode } from "react";
+import {
+  bentoGridStyle,
+  type BentoGridStyle,
+} from "@grabbin/domain/bento-layout";
 import { cn } from "@grabbin/ui/lib/utils";
+
+const bentoGridReactStyle: CSSProperties & BentoGridStyle = {
+  ...bentoGridStyle,
+};
 
 export function BentoGrid({
   children,
@@ -8,9 +16,10 @@ export function BentoGrid({
   return (
     <section
       className={cn(
-        "mx-auto flex min-h-0 w-full max-w-107 min-w-0 flex-1 flex-col px-6 pt-4 pb-8 page-wide:mx-0 page-wide:w-4xl page-wide:max-w-none page-wide:shrink-0 page-wide:px-8 page-wide:py-16",
+        "mx-auto flex min-h-0 w-max max-w-none min-w-max flex-none flex-col px-6 pt-4 pb-8 page-wide:mx-0 page-wide:px-8 page-wide:py-16",
         className,
       )}
+      style={bentoGridReactStyle}
     >
       {children}
     </section>

@@ -17,23 +17,25 @@ export function BentoGridView({
   onResolveMediaUrl,
 }: BentoGridViewProps): ReactElement | null {
   return (
-    <BentoGrid className="grid auto-rows-[minmax(3rem,auto)] grid-cols-2 gap-3 page-wide:auto-rows-[minmax(3.5rem,auto)] page-wide:grid-cols-4 page-wide:gap-4">
-      {items.map((item) => (
-        <div
-          key={item.id}
-          className="[grid-column:var(--bento-compact-column)] [grid-row:var(--bento-compact-row)] page-wide:[grid-column:var(--bento-wide-column)] page-wide:[grid-row:var(--bento-wide-row)]"
-          style={getBentoGridItemStyle(item)}
-        >
-          <BentoItemViewFrame item={item}>
-            <BentoItemContent
-              item={item}
-              mode="responsive"
-              mapboxAccessToken={mapboxAccessToken}
-              onResolveMediaUrl={onResolveMediaUrl}
-            />
-          </BentoItemViewFrame>
-        </div>
-      ))}
+    <BentoGrid>
+      <div className="grid w-(--bento-compact-grid-width) min-w-0 auto-rows-(--bento-compact-row-height) grid-cols-(--bento-compact-grid-columns) gap-x-(--bento-compact-column-gap) gap-y-(--bento-compact-row-gap) page-wide:w-(--bento-wide-grid-width) page-wide:auto-rows-(--bento-wide-row-height) page-wide:grid-cols-(--bento-wide-grid-columns) page-wide:gap-x-(--bento-wide-column-gap) page-wide:gap-y-(--bento-wide-row-gap)">
+        {items.map((item) => (
+          <div
+            key={item.id}
+            className="col-(--bento-compact-column) row-(--bento-compact-row) page-wide:col-(--bento-wide-column) page-wide:row-(--bento-wide-row)"
+            style={getBentoGridItemStyle(item)}
+          >
+            <BentoItemViewFrame item={item}>
+              <BentoItemContent
+                item={item}
+                mode="responsive"
+                mapboxAccessToken={mapboxAccessToken}
+                onResolveMediaUrl={onResolveMediaUrl}
+              />
+            </BentoItemViewFrame>
+          </div>
+        ))}
+      </div>
     </BentoGrid>
   );
 }

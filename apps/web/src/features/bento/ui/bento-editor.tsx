@@ -3,10 +3,15 @@
 import type { BentoItem } from "@grabbin/domain/bento";
 import {
   BENTO_GRID_CONFIG_BY_MODE,
+  getBentoGridWidth,
   type BentoLayoutMode,
 } from "@grabbin/domain/bento-layout";
 import { useState, type ReactElement } from "react";
-import { GridLayout, noCompactor, useContainerWidth } from "react-grid-layout";
+import {
+  ReactGridLayout,
+  noCompactor,
+  useContainerWidth,
+} from "react-grid-layout";
 import type { BentoCommand, BentoLayoutPosition } from "../commands";
 import {
   mapBentoItemsToGridLayout,
@@ -141,9 +146,10 @@ export function BentoEditor({
       <div
         ref={containerRef}
         className="min-w-0"
+        style={{ width: getBentoGridWidth(mode) }}
       >
         {mounted ? (
-          <GridLayout
+          <ReactGridLayout
             key={`${mode}-${gridRevision}`}
             width={width}
             layout={mapBentoItemsToGridLayout(items, mode)}
@@ -170,24 +176,25 @@ export function BentoEditor({
             }}
           >
             {items.map((item) => (
-              <BentoEditorItem
-                key={item.id}
-                item={item}
-                mode={mode}
-                mapboxAccessToken={mapboxAccessToken}
-                isSelected={selectedItemId === item.id}
-                isOptionsOpen={optionsItemId === item.id}
-                onSelect={() => {
-                  setSelectedItemId(item.id);
-                }}
-                onOptionsOpenChange={(isOpen) => {
-                  setOptionsItemId(isOpen ? item.id : undefined);
-                }}
-                onCommand={onCommand}
-                onResolveMediaUrl={onResolveMediaUrl}
-              />
+              <div key={item.id}>
+                <BentoEditorItem
+                  item={item}
+                  mode={mode}
+                  mapboxAccessToken={mapboxAccessToken}
+                  isSelected={selectedItemId === item.id}
+                  isOptionsOpen={optionsItemId === item.id}
+                  onSelect={() => {
+                    setSelectedItemId(item.id);
+                  }}
+                  onOptionsOpenChange={(isOpen) => {
+                    setOptionsItemId(isOpen ? item.id : undefined);
+                  }}
+                  onCommand={onCommand}
+                  onResolveMediaUrl={onResolveMediaUrl}
+                />
+              </div>
             ))}
-          </GridLayout>
+          </ReactGridLayout>
         ) : null}
       </div>
     </BentoGrid>
