@@ -19,6 +19,21 @@
   z-index: 1;
 }
 
+.bento-layout .react-grid-item:has([data-bento-media-crop-open="true"]) {
+  z-index: 100002 !important;
+}
+
+.bento-layout .bento-item-card:has([data-bento-media-crop-open="true"]) {
+  overflow: visible;
+}
+
+.bento-layout.is-edit-mode
+  [data-bento-item-type]:has([data-bento-media-crop-open="true"])
+  :is([data-bento-item-controls], [data-bento-item-delete-control]) {
+  pointer-events: none !important;
+  opacity: 0 !important;
+}
+
 .bento-layout.is-edit-mode .react-grid-item:has([data-bento-item-type]:hover),
 .bento-layout.is-edit-mode
   .react-grid-item:has([data-bento-item-type] :focus-visible),

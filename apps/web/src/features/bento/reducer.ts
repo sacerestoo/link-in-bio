@@ -174,13 +174,30 @@ export const reduceBentoItems = (
         )
           return item;
 
-        return {
+        const updatedItem = {
           ...item,
           layouts: {
             ...item.layouts,
             [command.mode]: {
               ...item.layouts[command.mode],
               preset: command.preset,
+            },
+          },
+        };
+
+        if (
+          updatedItem.type !== "media" ||
+          updatedItem.style.crop?.[command.mode] === undefined
+        )
+          return updatedItem;
+
+        return {
+          ...updatedItem,
+          style: {
+            ...updatedItem.style,
+            crop: {
+              ...updatedItem.style.crop,
+              [command.mode]: undefined,
             },
           },
         };

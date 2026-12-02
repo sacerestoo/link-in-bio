@@ -19,7 +19,7 @@ type CropDraftOptions = Readonly<{
   crop: ImageCrop | null;
   sourceSize: ImageDimensions;
   frameSize: ImageDimensions;
-  onOpenChange: (isOpen: boolean) => void;
+  onOpenChange?: (isOpen: boolean) => void;
 }>;
 
 type ImageCropEditorOptions = Readonly<{
@@ -29,7 +29,7 @@ type ImageCropEditorOptions = Readonly<{
   sourceSize: ImageDimensions;
   onApply: (crop: ImageCrop) => Promise<void>;
   onError: (cause: unknown) => void;
-  onOpenChange: (isOpen: boolean) => void;
+  onOpenChange?: (isOpen: boolean) => void;
 }>;
 
 const startCropApply = (
@@ -89,12 +89,12 @@ function useCropDraft({
   const cancelCrop = useCallback(() => {
     setDraftCrop(undefined);
     setIsOpen(false);
-    onOpenChange(false);
+    onOpenChange?.(false);
   }, [onOpenChange]);
   const openCrop = () => {
     setDraftCrop(renderedCrop);
     setIsOpen(true);
-    onOpenChange(true);
+    onOpenChange?.(true);
   };
 
   return {

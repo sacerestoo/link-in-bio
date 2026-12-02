@@ -1,21 +1,13 @@
 import type { BentoItem } from "@grabbin/domain/bento";
 import type { BentoLayoutMode } from "@grabbin/domain/bento-layout";
 import { getPublicMediaUrl } from "@/lib/public-media-url";
-import { getCropStyle } from "@grabbin/domain/image-crop";
 import { Button } from "@grabbin/ui/components/button";
 import { Input } from "@grabbin/ui/components/input";
 import { LinkBroken } from "@grabbin/ui/components/link-broken";
-import { cn } from "@grabbin/ui/lib/utils";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
-import Crop from "lucide-react/icons/crop";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactElement,
-} from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import type { BentoCommand } from "../../commands";
+import { MediaFrame } from "./media-frame";
 
 type MediaItem = Extract<BentoItem, { type: "media" }>;
 type MediaMode = BentoLayoutMode | "responsive";
@@ -27,78 +19,6 @@ type MediaContentProps = Readonly<{
 }>;
 
 const isLocalPreviewUrl = (url: string): boolean => url.startsWith("blob:");
-
-function getMediaStyle(item: MediaItem, mode: MediaMode): CSSProperties {
-  const fit = item.style.fit ?? "cover";
-
-  if (mode === "responsive") {
-    const compactCrop = item.style.crop?.compact;
-    const wideCrop = item.style.crop?.wide;
-    const compactStyle =
-      compactCrop === undefined ? undefined : getCropStyle(compactCrop);
-    const wideStyle =
-      wideCrop === undefined ? undefined : getCropStyle(wideCrop);
-
-    return {
-      objectFit: fit,
-      maxWidth: "none",
-      "--media-compact-width": compactStyle?.width ?? "100%",
-      "--media-compact-height": compactStyle?.height ?? "100%",
-      "--media-compact-left": compactStyle?.left ?? "0%",
-      "--media-compact-top": compactStyle?.top ?? "0%",
-      "--media-wide-width": wideStyle?.width ?? "100%",
-      "--media-wide-height": wideStyle?.height ?? "100%",
-      "--media-wide-left": wideStyle?.left ?? "0%",
-      "--media-wide-top": wideStyle?.top ?? "0%",
-    } as CSSProperties;
-  }
-
-  const crop = item.style.crop?.[mode];
-  return crop === undefined
-    ? { objectFit: fit }
-    : { ...getCropStyle(crop), objectFit: fit };
-}
-
-function MediaSource({
-  item,
-  mode,
-  src,
-}: Readonly<{
-  item: MediaItem;
-  mode: MediaMode;
-  src: string;
-}>): ReactElement {
-  const classNames = cn(
-    "pointer-events-none absolute rounded-[inherit]",
-    mode === "responsive"
-      ? "top-(--media-compact-top) left-(--media-compact-left) h-(--media-compact-height) w-(--media-compact-width) page-wide:top-(--media-wide-top) page-wide:left-(--media-wide-left) page-wide:h-(--media-wide-height) page-wide:w-(--media-wide-width)"
-      : "inset-0 size-full",
-  );
-  const style = getMediaStyle(item, mode);
-
-  return item.data.mimeType.startsWith("video/") ? (
-    <video
-      aria-label={item.data.caption ?? "Video"}
-      autoPlay
-      className={classNames}
-      loop
-      muted
-      playsInline
-      preload="metadata"
-      src={src}
-      style={style}
-    />
-  ) : (
-    <img
-      alt={item.data.caption ?? "Media item"}
-      className={classNames}
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      src={src}
-      style={style}
-    />
-  );
-}
 
 function MediaUnavailable(): ReactElement {
   return (
@@ -161,18 +81,6 @@ function MediaCaption({
   );
 }
 
-function MediaCropButton() {
-  return (
-    <Button
-      size={"icon"}
-      className={
-        "pointer-events-auto inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-item-action text-background transition-colors hover:bg-item-action/90 focus-visible:outline-2 focus-visible:outline-ring"
-      }
-    >
-      <Crop />
-    </Button>
-  );
-}
 function MediaLinkButton({
   url,
 }: Readonly<{ url: string | undefined }>): ReactElement | null {
@@ -277,15 +185,13 @@ export function MediaContent({
   if (src === undefined || src === "") return <MediaUnavailable />;
 
   return (
-    <div className="image-outline surface-line relative h-full min-h-20 overflow-hidden bg-secondary">
-      <MediaSource
-        item={item}
-        mode={mode}
-        src={src}
-      />
-      <div className="absolute top-4 right-4">
-        <MediaCropButton />
-      </div>
+    <MediaFrame
+      item={item}
+      mode={mode}
+      src={src}
+      isEditing={isEditing}
+      onCommand={onCommand}
+    >
       <div className="absolute right-4 bottom-4 left-4 z-20 flex items-center justify-between gap-3">
         <MediaCaption
           key={`${item.id}:${item.data.caption ?? ""}`}
@@ -295,6 +201,6 @@ export function MediaContent({
         />
         <MediaLinkButton url={item.data.url} />
       </div>
-    </div>
+    </MediaFrame>
   );
 }
