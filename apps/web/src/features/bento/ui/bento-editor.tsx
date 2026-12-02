@@ -13,7 +13,7 @@ import {
   noCompactor,
   useContainerWidth,
 } from "react-grid-layout";
-import type { BentoCommand, BentoLayoutPosition } from "../commands";
+import type { BentoCommand } from "../commands";
 import {
   mapBentoItemsToGridLayout,
   compactGridLayout,
@@ -31,30 +31,6 @@ type BentoEditorProps = Readonly<{
   mode: BentoLayoutMode;
   onItemsChange: (items: readonly BentoItem[]) => void;
 }>;
-
-const getRequestedLayoutChange = (
-  items: readonly BentoItem[],
-  mode: BentoLayoutMode,
-  layout: readonly BentoLayoutPosition[],
-): boolean => {
-  const positionById = new Map(
-    layout.map((position) => [position.id, position] as const),
-  );
-  return (
-    positionById.size !== layout.length ||
-    positionById.size !== items.length ||
-    items.some((item) => {
-      const position = positionById.get(item.id);
-      const current = item.layouts[mode];
-      return (
-        position === undefined ||
-        position.x !== current.x ||
-        position.y !== current.y ||
-        position.preset !== current.preset
-      );
-    })
-  );
-};
 
 type BentoEditorItemProps = Readonly<{
   item: BentoItem;
@@ -107,20 +83,12 @@ export function BentoEditor({
 }: BentoEditorProps): ReactElement | null {
   const [selectedItemId, setSelectedItemId] = useState<string>();
   const [optionsItemId, setOptionsItemId] = useState<string>();
-  const [gridRevision, setGridRevision] = useState(0);
   const { width, containerRef, mounted } = useContainerWidth({
     measureBeforeMount: true,
   });
   const onCommand = (command: BentoCommand) => {
     const nextItems = reduceBentoItems(items, command);
-    if (nextItems === items) {
-      if (
-        command.type === "replace-layout" &&
-        getRequestedLayoutChange(items, command.mode, command.layout)
-      )
-        setGridRevision((revision) => revision + 1);
-      return;
-    }
+    if (nextItems === items) return;
     onItemsChange(nextItems);
   };
   return (
@@ -132,7 +100,7 @@ export function BentoEditor({
       >
         {mounted ? (
           <ReactGridLayout
-            key={`${mode}-${gridRevision}`}
+            key={mode}
             width={width}
             layout={mapBentoItemsToGridLayout(items, mode)}
             gridConfig={BENTO_GRID_CONFIG_BY_MODE[mode]}
@@ -149,10 +117,7 @@ export function BentoEditor({
                 mode,
                 compactGridLayout(layout, mode),
               );
-              if (positions === undefined) {
-                setGridRevision((revision) => revision + 1);
-                return;
-              }
+              if (positions === undefined) return;
 
               onCommand({ type: "replace-layout", mode, layout: positions });
             }}
