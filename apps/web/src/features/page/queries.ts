@@ -1,4 +1,8 @@
-import type { Handle, PageProfileResponse } from "@grabbin/domain/page";
+import type {
+  Handle,
+  PageProfileResponse,
+  PageResponse,
+} from "@grabbin/domain/page";
 import { getPublicMediaUrl } from "@/lib/public-media-url";
 import {
   queryOptions,
@@ -49,6 +53,30 @@ function selectProfileFields<T extends PageProfileResponse>(
   };
 }
 
+function ensureMediaUrlUsesHttps(url: string): string {
+  const trimmedUrl = url.trim();
+  if (trimmedUrl === "" || /^https:\/\//iu.test(trimmedUrl)) return trimmedUrl;
+
+  return `https://${trimmedUrl.replace(/^http:\/\//iu, "")}`;
+}
+
+function selectPageFields(page: PageResponse) {
+  return {
+    ...selectProfileFields(page),
+    bento: page.bento.map((item) =>
+      item.type === "media" && item.data.url !== undefined
+        ? {
+            ...item,
+            data: {
+              ...item.data,
+              url: ensureMediaUrlUsesHttps(item.data.url),
+            },
+          }
+        : item,
+    ),
+  };
+}
+
 export const pageQueries = {
   all: () => ["page"] as const,
   byHandle: (handle: Handle) =>
@@ -65,6 +93,7 @@ export const pageQueries = {
       queryKey: pageQueries.byHandle(handle),
       queryFn: () => getPublicPageForQuery({ data: handle }),
       retry: false,
+      select: selectPageFields,
     }),
 };
 
@@ -93,9 +122,6 @@ export const useMyPage = ({
 export type MyPageData = NonNullable<ReturnType<typeof useMyPage>["data"]>;
 
 export const usePage = (handle: Handle) =>
-  useSuspenseQuery({
-    ...pageQueries.detail(handle),
-    select: selectProfileFields,
-  });
+  useSuspenseQuery(pageQueries.detail(handle));
 
 export type ProfilePageData = NonNullable<ReturnType<typeof usePage>["data"]>;
