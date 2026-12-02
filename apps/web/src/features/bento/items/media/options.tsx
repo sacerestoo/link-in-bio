@@ -1,5 +1,6 @@
 import type { BentoItem } from "@grabbin/domain/bento";
 import type { BentoLayoutMode } from "@grabbin/domain/bento-layout";
+import { getPublicMediaUrl } from "@/lib/public-media-url";
 import { BENTO_MEDIA_FIT_MODES } from "@grabbin/domain/bento-media";
 import type { BentoCommand } from "../../commands";
 import {
@@ -14,12 +15,10 @@ type MediaItem = Extract<BentoItem, { type: "media" }>;
 export function MediaOptions({
   item,
   mode,
-  onResolveMediaUrl,
   onCommand,
 }: Readonly<{
   item: MediaItem;
   mode: BentoLayoutMode;
-  onResolveMediaUrl: (objectKey: string) => string | undefined;
   onCommand: (command: BentoCommand) => void;
 }>) {
   const commitUrl = (url: string | undefined) => {
@@ -29,7 +28,7 @@ export function MediaOptions({
     onCommand({ type: "update-data", id: item.id, itemType: "media", data });
     return null;
   };
-  const mediaUrl = onResolveMediaUrl(item.data.objectKey);
+  const mediaUrl = getPublicMediaUrl(item.data.objectKey);
 
   return (
     <div className="flex flex-col gap-4">

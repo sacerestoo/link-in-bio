@@ -8,8 +8,7 @@ import {
   type AstNode,
 } from "./naming/ast-utils.ts";
 
-// Files that may read the environment directly. Page queries may read one
-// public URL because the query module is shared with the browser bundle.
+// Public browser settings are allowed only where their values are consumed.
 export const envAccessAllowedFiles = [
   "apps/web/src/lib/env.ts",
   "apps/web/src/features/app-shell/ui/providers.tsx",
@@ -39,18 +38,30 @@ function isProcessEnv(node: Readonly<AstNode>): boolean {
   return getName(object) === "process";
 }
 
-function isAllowedPublicProfileImageUrl(
+function isAllowedPublicBrowserSetting(
   node: Readonly<AstNode>,
   filename: string,
 ): boolean {
   const normalizedFilename = filename.replaceAll("\\", "/");
   const parent = getChild(node, "parent");
-  return (
-    normalizedFilename.endsWith("apps/web/src/features/page/queries.ts") &&
-    parent?.type === "MemberExpression" &&
-    getChild(parent, "object") === node &&
-    getPropertyName(parent) === "VITE_R2_PUBLIC_URL"
-  );
+  if (
+    parent?.type !== "MemberExpression" ||
+    getChild(parent, "object") !== node
+  )
+    return false;
+
+  const setting = getPropertyName(parent);
+  const isPublicMediaUrl =
+    setting === "VITE_R2_PUBLIC_URL" &&
+    (normalizedFilename.endsWith("apps/web/src/lib/public-media-url.ts") ||
+      normalizedFilename.endsWith("apps/web/src/features/page/queries.ts"));
+  const isMapboxToken =
+    setting === "VITE_MAPBOX_ACCESS_TOKEN" &&
+    normalizedFilename.endsWith(
+      "apps/web/src/features/bento/items/map/content.tsx",
+    );
+
+  return isPublicMediaUrl || isMapboxToken;
 }
 
 function isImportMetaEnv(node: Readonly<AstNode>): boolean {
@@ -92,7 +103,7 @@ const noDirectEnv = defineRule({
           context.report({ node: input, messageId: "processEnv" });
         } else if (
           isImportMetaEnv(input) &&
-          !isAllowedPublicProfileImageUrl(input, context.filename)
+          !isAllowedPublicBrowserSetting(input, context.filename)
         ) {
           context.report({ node: input, messageId: "importMetaEnv" });
         }

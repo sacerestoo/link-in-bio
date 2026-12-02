@@ -1,4 +1,5 @@
 import { api, type ApiClient } from "@/lib/api-client";
+import { getPublicMediaUrl } from "@/lib/public-media-url";
 import {
   profileImageUploadResponseSchema,
   pageResponseSchema,
@@ -12,7 +13,7 @@ import { mutationOptions } from "@tanstack/react-query";
 import * as v from "valibot";
 import { putProfileImage } from "./api";
 import { applyPageSaveRequest } from "./batch";
-import { getProfileImageUrl, pageQueries } from "./queries";
+import { pageQueries } from "./queries";
 
 type UpdatePageOptions = Readonly<{
   client?: ApiClient;
@@ -81,7 +82,7 @@ const uploadProfileImage = async (
     param: { handle },
     json: { page: { imageKey, imageCrop: null } },
   });
-  return { imageKey, imageUrl: getProfileImageUrl(imageKey) };
+  return { imageKey, imageUrl: getPublicMediaUrl(imageKey) };
 };
 
 const removeProfileImage = async (

@@ -117,8 +117,10 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
   (`apps/cron/src/env.ts`) and `readTokenManagerEnv()`
   (`apps/token-manager/src/env.ts`). The page query may read only
   `VITE_R2_PUBLIC_URL` directly because it is shared with the browser bundle.
-  The `env-access/no-direct-env` rule rejects direct environment reads
-  elsewhere, except app env files, `*.config.ts` and `tooling/`.
+  Bento map content may read `VITE_MAPBOX_ACCESS_TOKEN` directly because the
+  public token is consumed by the browser map. The `env-access/no-direct-env`
+  rule rejects other direct environment reads, except app env files,
+  `*.config.ts` and `tooling/`.
 - Keep fake examples next to their use: Neon Local and Drizzle Kit settings in
   the root `.env.example`, web settings in `apps/web/.env.example`, server
   settings in `apps/server/.env.example`, token-manager settings in
@@ -171,7 +173,7 @@ here only with its enforcer and a test that proves it catches a violation.
 | Web uses TanStack Start with Vite Plus and Cloudflare; no compatibility adapters or tests in `src/` | `tooling/web-app/tanstack-start.ts`                                                                      | `tanstack-start.test.ts`                                |
 | Client boundaries stay in UI folders; success effects use mutation callbacks                        | `web-app/client-directive-placement`, `web-app/no-success-flag-effect`                                   | `web-app-rules.test.ts`                                 |
 | Server-only modules import `server-only`; no client module reaches them                             | `checkServerOnlyMarkers`, `tooling/web-app/client-boundary.ts`                                           | `client-boundary.test.ts`                               |
-| Env reads only in env readers, Worker entrypoints, configs and tooling                              | `env-access/no-direct-env`                                                                               | `env-access.test.ts`, `lint-config.test.ts`             |
+| Env reads only in approved env readers and public browser settings                                  | `env-access/no-direct-env`                                                                               | `env-access.test.ts`, `lint-config.test.ts`             |
 | Function-valued callback parameters and component props use the `on` prefix                         | `codebase/callback-on-prefix`                                                                            | `naming/__tests__/rules.test.ts`, `lint-config.test.ts` |
 | `fetch` only in `features/<domain>/api.ts`, server, token-manager and cron Worker code              | oxlint `no-restricted-globals`                                                                           | `lint-config.test.ts`                                   |
 | Naming (PascalCase types, hook names, kebab files), no `.js` sources, test file names               | `codebase/*`, `react-codebase/*`, `testing/*`, `unicorn/filename-case`                                   | `naming/__tests__`, `testing.test.ts`                   |

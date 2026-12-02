@@ -2,7 +2,6 @@ import type { BentoItem } from "@grabbin/domain/bento";
 import type { ReactElement, ReactNode } from "react";
 import {
   getAllowedSizePresets,
-  type BentoLayoutMode,
   type BentoSizePreset,
 } from "@grabbin/domain/bento-layout";
 import {
@@ -39,7 +38,7 @@ const PRESET_LABELS: Record<BentoSizePreset, string> = {
 
 type BentoItemEditorFrameProps = Readonly<{
   item: BentoItem;
-  mode: BentoLayoutMode;
+  currentPreset: BentoSizePreset;
   isSelected: boolean;
   isOptionsOpen: boolean;
   children: ReactNode;
@@ -47,6 +46,7 @@ type BentoItemEditorFrameProps = Readonly<{
   onSelect: () => void;
   onOptionsOpenChange: (isOpen: boolean) => void;
   onCommand: (command: BentoCommand) => void;
+  onApplyPreset: (preset: BentoSizePreset) => void;
 }>;
 
 function BentoItemDeleteAction({
@@ -109,7 +109,7 @@ function BentoItemDragHandle(): ReactElement {
 
 export function BentoItemEditorFrame({
   item,
-  mode,
+  currentPreset,
   isSelected,
   isOptionsOpen,
   children,
@@ -117,9 +117,9 @@ export function BentoItemEditorFrame({
   onSelect,
   onOptionsOpenChange,
   onCommand,
+  onApplyPreset,
 }: BentoItemEditorFrameProps): ReactElement {
   const presets = getAllowedSizePresets(item.type);
-  const currentPreset = item.layouts[mode].preset;
 
   return (
     <div
@@ -128,7 +128,7 @@ export function BentoItemEditorFrame({
       tabIndex={0}
       className="group relative h-full min-h-0 min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       style={{
-        borderRadius: `${getBentoItemRadius(item, item.layouts[mode].preset)}px`,
+        borderRadius: `${getBentoItemRadius(item, currentPreset)}px`,
       }}
       onClick={onSelect}
       onKeyDown={(event) => {
@@ -155,12 +155,7 @@ export function BentoItemEditorFrame({
             onValueChange={(preset) => {
               const allowedPreset = presets.find((entry) => entry === preset);
               if (allowedPreset === undefined) return;
-              onCommand({
-                type: "apply-preset",
-                id: item.id,
-                mode,
-                preset: allowedPreset,
-              });
+              onApplyPreset(allowedPreset);
             }}
           />
           {options === null ? null : (

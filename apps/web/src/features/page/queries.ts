@@ -1,4 +1,5 @@
 import type { Handle, PageProfileResponse } from "@grabbin/domain/page";
+import { getPublicMediaUrl } from "@/lib/public-media-url";
 import {
   queryOptions,
   useQuery,
@@ -8,21 +9,6 @@ import {
   getCurrentUserPageForQuery,
   getPublicPageForQuery,
 } from "./page.functions";
-
-export const getProfileImageUrl = (
-  imageKey: string | null,
-): string | undefined => {
-  if (imageKey === null || imageKey === "") return undefined;
-  if (/^https?:\/\//u.test(imageKey)) return imageKey;
-  const imageBaseUrl = import.meta.env.VITE_R2_PUBLIC_URL;
-  if (imageBaseUrl === undefined || imageBaseUrl.length === 0) return undefined;
-
-  const encodedKey = imageKey
-    .split("/")
-    .map((segment) => encodeURIComponent(segment))
-    .join("/");
-  return `${imageBaseUrl.replace(/\/$/u, "")}/${encodedKey}`;
-};
 
 type SelectedProfileFields = Readonly<{
   name: string;
@@ -43,7 +29,7 @@ function selectProfileFields<T extends PageProfileResponse>(
     imageCrop,
     isOwner,
   } = page;
-  const imageUrl = getProfileImageUrl(imageKey);
+  const imageUrl = getPublicMediaUrl(imageKey);
   const imageSrc =
     imageUrl !== undefined && imageUrl.length > 0 ? imageUrl : undefined;
   const name = savedName ?? "";

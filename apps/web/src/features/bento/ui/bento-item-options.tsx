@@ -12,14 +12,12 @@ type BentoItemOptionsProps = Readonly<{
   item: BentoItem;
   mode: BentoLayoutMode;
   onCommand: (command: BentoCommand) => void;
-  onResolveMediaUrl: (objectKey: string) => string | undefined;
 }>;
 
 export function getBentoItemOptions({
   item,
   mode,
   onCommand,
-  onResolveMediaUrl,
 }: BentoItemOptionsProps): ReactElement | null {
   switch (item.type) {
     case "section":
@@ -35,7 +33,6 @@ export function getBentoItemOptions({
           item={item}
           mode={mode}
           onCommand={onCommand}
-          onResolveMediaUrl={onResolveMediaUrl}
         />
       );
     case "map":

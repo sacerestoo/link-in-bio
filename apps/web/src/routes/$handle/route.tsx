@@ -1,14 +1,9 @@
 import NotFound from "@/features/app-shell/ui/not-found";
-import { getBentoMapAccessToken } from "@/features/bento/map.functions";
 import { BentoAddToolbar } from "@/features/bento/ui/bento-add-toolbar";
 import { BentoEditor } from "@/features/bento/ui/bento-editor";
 import { BentoGridView } from "@/features/bento/ui/bento-grid-view";
 import { getPublicProfileRouteState } from "@/features/page/page.functions";
-import {
-  getProfileImageUrl,
-  pageQueries,
-  usePage,
-} from "@/features/page/queries";
+import { pageQueries, usePage } from "@/features/page/queries";
 import CreateYoursLink from "@/features/page/ui/create-yours-link";
 import { PageCreatedConfetti } from "@/features/page/ui/page-created-confetti";
 import { PageEditorSession } from "@/features/page/ui/page-editor-context";
@@ -40,12 +35,11 @@ function serverWideLayout(): boolean {
 export const Route = createFileRoute("/$handle")({
   loader: async ({ context, params }) => {
     try {
-      const [routeState, mapboxAccessToken] = await Promise.all([
+      const [routeState] = await Promise.all([
         getPublicProfileRouteState(),
-        getBentoMapAccessToken(),
         context.queryClient.query(pageQueries.detail(params.handle)),
       ]);
-      return { ...routeState, mapboxAccessToken };
+      return routeState;
     } catch (error: unknown) {
       if (
         error instanceof Error &&
@@ -65,8 +59,7 @@ export const Route = createFileRoute("/$handle")({
 
 function ProfileRoute() {
   const { handle } = Route.useParams();
-  const { hasPageCreatedEvent, hasSessionCookie, mapboxAccessToken } =
-    Route.useLoaderData();
+  const { hasPageCreatedEvent, hasSessionCookie } = Route.useLoaderData();
   const { data: page } = usePage(handle);
   const isWide = useSyncExternalStore(
     subscribeToWideLayout,
@@ -87,9 +80,7 @@ function ProfileRoute() {
                 <BentoEditor
                   items={draft.bento}
                   mode={isWide ? "wide" : "compact"}
-                  mapboxAccessToken={mapboxAccessToken}
                   onItemsChange={draft.setBento}
-                  onResolveMediaUrl={getProfileImageUrl}
                 />
                 <aside className="fixed bottom-18 left-1/2 z-40 w-max -translate-x-1/2 page-wide:bottom-8 page-wide:z-50">
                   <BentoAddToolbar
@@ -106,11 +97,7 @@ function ProfileRoute() {
         whenDenied={
           <Fragment>
             <Profile handle={handle} />
-            <BentoGridView
-              items={page.bento}
-              mapboxAccessToken={mapboxAccessToken}
-              onResolveMediaUrl={getProfileImageUrl}
-            />
+            <BentoGridView items={page.bento} />
             <aside className="fixed bottom-18 left-1/2 z-40 w-max -translate-x-1/2 page-wide:bottom-8 page-wide:hidden">
               <CreateYoursLink />
             </aside>

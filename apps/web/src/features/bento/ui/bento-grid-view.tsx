@@ -7,14 +7,10 @@ import { BentoItemViewFrame } from "./bento-item-view-frame";
 
 type BentoGridViewProps = Readonly<{
   items: readonly BentoItem[];
-  mapboxAccessToken?: string;
-  onResolveMediaUrl: (objectKey: string) => string | undefined;
 }>;
 
 export function BentoGridView({
   items,
-  mapboxAccessToken,
-  onResolveMediaUrl,
 }: BentoGridViewProps): ReactElement | null {
   return (
     <BentoGrid>
@@ -29,8 +25,6 @@ export function BentoGridView({
               <BentoItemContent
                 item={item}
                 mode="responsive"
-                mapboxAccessToken={mapboxAccessToken}
-                onResolveMediaUrl={onResolveMediaUrl}
               />
             </BentoItemViewFrame>
           </div>

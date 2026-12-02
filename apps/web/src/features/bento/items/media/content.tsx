@@ -1,5 +1,6 @@
 import type { BentoItem } from "@grabbin/domain/bento";
 import type { BentoLayoutMode } from "@grabbin/domain/bento-layout";
+import { getPublicMediaUrl } from "@/lib/public-media-url";
 import { getCropStyle } from "@grabbin/domain/image-crop";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
 import ImageOff from "lucide-react/icons/image-off";
@@ -17,7 +18,6 @@ type MediaContentProps = Readonly<{
   item: MediaItem;
   mode: MediaMode;
   isEditing: boolean;
-  onResolveMediaUrl: (objectKey: string) => string | undefined;
 }>;
 
 const isLocalPreviewUrl = (url: string): boolean => url.startsWith("blob:");
@@ -82,13 +82,10 @@ function MediaUnavailable(): ReactElement {
   );
 }
 
-function useDisplayedMediaUrl(
-  item: MediaItem,
-  onResolveMediaUrl: MediaContentProps["onResolveMediaUrl"],
-): string | undefined {
+function useDisplayedMediaUrl(item: MediaItem): string | undefined {
   const resolvedSrc = isLocalPreviewUrl(item.data.objectKey)
     ? item.data.objectKey
-    : onResolveMediaUrl(item.data.objectKey);
+    : getPublicMediaUrl(item.data.objectKey);
   const [displayedSrc, setDisplayedSrc] = useState(resolvedSrc);
   const previewSrcRef = useRef(
     resolvedSrc !== undefined && isLocalPreviewUrl(resolvedSrc)
@@ -153,9 +150,8 @@ export function MediaContent({
   item,
   mode,
   isEditing,
-  onResolveMediaUrl,
 }: MediaContentProps): ReactElement {
-  const src = useDisplayedMediaUrl(item, onResolveMediaUrl);
+  const src = useDisplayedMediaUrl(item);
   if (src === undefined || src === "") return <MediaUnavailable />;
 
   return (

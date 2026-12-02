@@ -5,8 +5,9 @@ import {
   BENTO_GRID_CONFIG_BY_MODE,
   getBentoGridWidth,
   type BentoLayoutMode,
+  type BentoSizePreset,
 } from "@grabbin/domain/bento-layout";
-import { useState, type ReactElement } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import {
   ReactGridLayout,
   noCompactor,
@@ -28,9 +29,7 @@ import { BentoItemViewFrame } from "./bento-item-view-frame";
 type BentoEditorProps = Readonly<{
   items: readonly BentoItem[];
   mode: BentoLayoutMode;
-  mapboxAccessToken?: string;
   onItemsChange: (items: readonly BentoItem[]) => void;
-  onResolveMediaUrl: (objectKey: string) => string | undefined;
 }>;
 
 const getRequestedLayoutChange = (
@@ -59,55 +58,43 @@ const getRequestedLayoutChange = (
 
 type BentoEditorItemProps = Readonly<{
   item: BentoItem;
-  mode: BentoLayoutMode;
-  mapboxAccessToken?: string;
+  currentPreset: BentoSizePreset;
   isSelected: boolean;
   isOptionsOpen: boolean;
+  children: ReactNode;
+  options: ReactNode | null;
   onSelect: () => void;
   onOptionsOpenChange: (isOpen: boolean) => void;
   onCommand: (command: BentoCommand) => void;
-  onResolveMediaUrl: (objectKey: string) => string | undefined;
+  onApplyPreset: (preset: BentoSizePreset) => void;
 }>;
 
 function BentoEditorItem({
   item,
-  mode,
-  mapboxAccessToken,
+  currentPreset,
   isSelected,
   isOptionsOpen,
+  children,
+  options,
   onSelect,
   onOptionsOpenChange,
   onCommand,
-  onResolveMediaUrl,
+  onApplyPreset,
 }: BentoEditorItemProps): ReactElement {
   return (
     <div className="h-full min-w-0">
       <BentoItemEditorFrame
         item={item}
-        mode={mode}
+        currentPreset={currentPreset}
         isSelected={isSelected}
         isOptionsOpen={isOptionsOpen}
         onSelect={onSelect}
         onOptionsOpenChange={onOptionsOpenChange}
         onCommand={onCommand}
-        options={getBentoItemOptions({
-          item,
-          mode,
-          onCommand,
-          onResolveMediaUrl,
-        })}
+        onApplyPreset={onApplyPreset}
+        options={options}
       >
-        <BentoItemViewFrame item={item}>
-          <BentoItemContent
-            item={item}
-            mode={mode}
-            isEditing
-            isInteractive={isSelected}
-            mapboxAccessToken={mapboxAccessToken}
-            onCommand={onCommand}
-            onResolveMediaUrl={onResolveMediaUrl}
-          />
-        </BentoItemViewFrame>
+        {children}
       </BentoItemEditorFrame>
     </div>
   );
@@ -116,9 +103,7 @@ function BentoEditorItem({
 export function BentoEditor({
   items,
   mode,
-  mapboxAccessToken,
   onItemsChange,
-  onResolveMediaUrl,
 }: BentoEditorProps): ReactElement | null {
   const [selectedItemId, setSelectedItemId] = useState<string>();
   const [optionsItemId, setOptionsItemId] = useState<string>();
@@ -126,7 +111,6 @@ export function BentoEditor({
   const { width, containerRef, mounted } = useContainerWidth({
     measureBeforeMount: true,
   });
-
   const onCommand = (command: BentoCommand) => {
     const nextItems = reduceBentoItems(items, command);
     if (nextItems === items) {
@@ -137,10 +121,8 @@ export function BentoEditor({
         setGridRevision((revision) => revision + 1);
       return;
     }
-
     onItemsChange(nextItems);
   };
-
   return (
     <BentoGrid>
       <div
@@ -179,10 +161,10 @@ export function BentoEditor({
               <div key={item.id}>
                 <BentoEditorItem
                   item={item}
-                  mode={mode}
-                  mapboxAccessToken={mapboxAccessToken}
+                  currentPreset={item.layouts[mode].preset}
                   isSelected={selectedItemId === item.id}
                   isOptionsOpen={optionsItemId === item.id}
+                  options={getBentoItemOptions({ item, mode, onCommand })}
                   onSelect={() => {
                     setSelectedItemId(item.id);
                   }}
@@ -190,8 +172,25 @@ export function BentoEditor({
                     setOptionsItemId(isOpen ? item.id : undefined);
                   }}
                   onCommand={onCommand}
-                  onResolveMediaUrl={onResolveMediaUrl}
-                />
+                  onApplyPreset={(preset) => {
+                    onCommand({
+                      type: "apply-preset",
+                      id: item.id,
+                      mode,
+                      preset,
+                    });
+                  }}
+                >
+                  <BentoItemViewFrame item={item}>
+                    <BentoItemContent
+                      item={item}
+                      mode={mode}
+                      isEditing
+                      isInteractive={selectedItemId === item.id}
+                      onCommand={onCommand}
+                    />
+                  </BentoItemViewFrame>
+                </BentoEditorItem>
               </div>
             ))}
           </ReactGridLayout>
