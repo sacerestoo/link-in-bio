@@ -13,3 +13,24 @@ export const getPublicMediaUrl = (
     .join("/");
   return `${mediaBaseUrl.replace(/\/$/u, "")}/${encodedKey}`;
 };
+
+export const getOptimizedPublicImageUrl = (
+  mediaKey: string | null,
+): string | undefined => {
+  const publicMediaUrl = getPublicMediaUrl(mediaKey);
+  if (publicMediaUrl === undefined) return undefined;
+
+  try {
+    const sourceUrl = new URL(publicMediaUrl);
+    if (
+      sourceUrl.hostname === "localhost" ||
+      sourceUrl.hostname === "127.0.0.1"
+    ) {
+      return publicMediaUrl;
+    }
+
+    return `/cdn-cgi/image/format=auto,width=auto/${publicMediaUrl}`;
+  } catch {
+    return undefined;
+  }
+};
