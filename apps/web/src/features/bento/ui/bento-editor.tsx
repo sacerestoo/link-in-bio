@@ -126,8 +126,9 @@ export function BentoEditor({
   const layout = mapBentoItemsToGridLayout(items, mode);
   const placeholderRadius = getPlaceholderRadius(items, draggingItemId, mode);
   const { onDragStart, onDrag, onDragStop } = useBentoDragPointer();
-  const onCommand = (command: BentoCommand) =>
+  const onCommand = (command: BentoCommand) => {
     handleBentoCommand(items, command, onItemsChange);
+  };
   return (
     <BentoGrid className="flex-1">
       <div

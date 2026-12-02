@@ -2,6 +2,7 @@ import type { Variants } from "motion/react";
 import type { ReactElement } from "react";
 import { FieldDescription } from "@grabbin/ui/components/field";
 import { TextEffect } from "@grabbin/ui/components/text-effect";
+import { cn } from "cn";
 
 type TextEffectWithExitProps = Readonly<{
   children: string;
@@ -50,7 +51,11 @@ export default function TextEffectWithExit({
   return (
     <div className="grid items-baseline text-xs">
       <FieldDescription
-        className={`col-start-1 row-start-1 text-xs ${descriptionClassName ?? ""} ${isActive ? "invisible" : ""}`}
+        className={cn(
+          "col-start-1 row-start-1 text-xs",
+          descriptionClassName,
+          !isActive && "invisible",
+        )}
       >
         {description}
       </FieldDescription>
