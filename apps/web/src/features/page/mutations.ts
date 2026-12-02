@@ -25,7 +25,6 @@ type UpdateProfileContext = Readonly<{
 export type PageSaveVariables = Readonly<{
   handle: Handle;
   save: PageSaveRequest;
-  waitForMediaUploads: () => Promise<void>;
 }>;
 type PageSaveContext = Readonly<{
   previousPage: PageResponse | undefined;
@@ -111,10 +110,7 @@ export const pageMutations = {
   savePage: (handle: Handle) =>
     mutationOptions<PageResponse, Error, PageSaveVariables, PageSaveContext>({
       mutationKey: pageMutationKeys.savePage(handle),
-      mutationFn: async ({ handle: saveHandle, save, waitForMediaUploads }) => {
-        await waitForMediaUploads();
-        return savePage(saveHandle, save);
-      },
+      mutationFn: ({ handle: saveHandle, save }) => savePage(saveHandle, save),
       onMutate: async ({ handle: saveHandle, save }, { client }) => {
         await client.cancelQueries({
           queryKey: pageQueries.byHandle(saveHandle),

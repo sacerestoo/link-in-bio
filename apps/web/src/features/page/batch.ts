@@ -39,6 +39,7 @@ const createBentoBatch = (
   const upserts = draftItems.filter(
     (item) =>
       hasBentoItemContent(item) &&
+      (item.type !== "media" || !item.data.objectKey.startsWith("blob:")) &&
       isNewOrChangedBentoItem(originalItemById, item),
   );
   const deletes = originalItems

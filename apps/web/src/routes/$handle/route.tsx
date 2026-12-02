@@ -90,9 +90,6 @@ function ProfileRoute() {
                       handle={page.handle}
                       items={draft.bento}
                       onItemsChange={draft.setBento}
-                      onRegisterBentoMediaUpload={
-                        draft.registerBentoMediaUpload
-                      }
                     />
                   </aside>
                 </Fragment>

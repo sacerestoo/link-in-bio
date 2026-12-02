@@ -9,16 +9,10 @@ import { useEffect, useRef, type ChangeEvent } from "react";
 import { startBentoMediaUpload } from "../api";
 import { reduceBentoItems } from "../reducer";
 
-export type RegisterBentoMediaUpload = (
-  objectKey: string,
-  completion: Promise<void>,
-) => void;
-
 type UseBentoMediaAdderOptions = Readonly<{
   handle: Handle;
   items: readonly BentoItem[];
   onItemsChange: (items: readonly BentoItem[]) => void;
-  onRegisterBentoMediaUpload: RegisterBentoMediaUpload;
 }>;
 
 type AddMediaItemOptions = Readonly<{
@@ -28,7 +22,6 @@ type AddMediaItemOptions = Readonly<{
   itemsRef: { current: readonly BentoItem[] };
   previewUrlsRef: { current: Map<string, string> };
   onItemsChange: UseBentoMediaAdderOptions["onItemsChange"];
-  onRegisterBentoMediaUpload: RegisterBentoMediaUpload;
 }>;
 
 const addMediaItem = async ({
@@ -38,7 +31,6 @@ const addMediaItem = async ({
   itemsRef,
   previewUrlsRef,
   onItemsChange,
-  onRegisterBentoMediaUpload,
 }: AddMediaItemOptions): Promise<void> => {
   const previewUrl = URL.createObjectURL(file);
   const itemId = crypto.randomUUID();
@@ -94,7 +86,6 @@ const addMediaItem = async ({
     if (uploadedItems === currentItems)
       throw new Error("The media item could not be updated. Try again.");
 
-    onRegisterBentoMediaUpload(upload.objectKey, upload.completion);
     itemsRef.current = uploadedItems;
     onItemsChange(uploadedItems);
   } catch (cause: unknown) {
@@ -114,7 +105,6 @@ export const useBentoMediaAdder = ({
   handle,
   items,
   onItemsChange,
-  onRegisterBentoMediaUpload,
 }: UseBentoMediaAdderOptions) => {
   const itemsRef = useRef(items);
   const previewUrlsRef = useRef(new Map<string, string>());
@@ -152,7 +142,6 @@ export const useBentoMediaAdder = ({
       itemsRef,
       previewUrlsRef,
       onItemsChange,
-      onRegisterBentoMediaUpload,
     }).catch((cause: unknown) => {
       toast.add({
         title: "Media upload failed",

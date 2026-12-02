@@ -5,24 +5,19 @@ import type { Handle } from "@grabbin/domain/page";
 import { BENTO_MEDIA_CONTENT_TYPES } from "@grabbin/domain/bento-media";
 import { Button } from "@grabbin/ui/components/button";
 import { useRef, type ReactElement } from "react";
-import {
-  useBentoMediaAdder,
-  type RegisterBentoMediaUpload,
-} from "../hooks/use-bento-media-adder";
+import { useBentoMediaAdder } from "../hooks/use-bento-media-adder";
 import { reduceBentoItems } from "../reducer";
 
 type BentoAddToolbarProps = Readonly<{
   handle: Handle;
   items: readonly BentoItem[];
   onItemsChange: (items: readonly BentoItem[]) => void;
-  onRegisterBentoMediaUpload: RegisterBentoMediaUpload;
 }>;
 
 export function BentoAddToolbar({
   handle,
   items,
   onItemsChange,
-  onRegisterBentoMediaUpload,
 }: BentoAddToolbarProps): ReactElement {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -30,7 +25,6 @@ export function BentoAddToolbar({
     handle,
     items,
     onItemsChange,
-    onRegisterBentoMediaUpload,
   });
   const onSectionAdd = () => {
     const sectionItem: BentoItem = {
