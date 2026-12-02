@@ -28,6 +28,7 @@ export function BentoItemContent({
         <SectionContent
           item={item}
           isEditing={isEditing}
+          onCommand={onCommand}
         />
       );
     case "media":

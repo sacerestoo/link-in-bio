@@ -39,6 +39,7 @@ export function BentoItemViewFrame({
     <article
       className={cn(
         "bento-item-card h-full min-h-0 min-w-0 overflow-hidden rounded-(--bento-compact-radius) shadow-bento-item page-wide:rounded-(--bento-wide-radius)",
+        item.type === "section" ? "bento-section-item" : undefined,
         isMediaDragHandle
           ? "bento-item-drag-handle cursor-grab active:cursor-grabbing"
           : undefined,

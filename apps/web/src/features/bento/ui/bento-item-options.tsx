@@ -4,7 +4,6 @@ import type { BentoCommand } from "../commands";
 import { CalendlyOptions } from "../items/calendly/options";
 import { LinkOptions } from "../items/link/options";
 import { MediaOptions } from "../items/media/options";
-import { SectionOptions } from "../items/section/options";
 import { TextOptions } from "../items/text/options";
 
 type BentoItemOptionsProps = Readonly<{
@@ -17,13 +16,6 @@ export function getBentoItemOptions({
   onCommand,
 }: BentoItemOptionsProps): ReactElement | null {
   switch (item.type) {
-    case "section":
-      return (
-        <SectionOptions
-          item={item}
-          onCommand={onCommand}
-        />
-      );
     case "media":
       return (
         <MediaOptions
@@ -32,6 +24,7 @@ export function getBentoItemOptions({
         />
       );
     case "map":
+    case "section":
       return null;
     case "link":
     case "rss":

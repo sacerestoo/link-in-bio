@@ -9,6 +9,7 @@ import {
   useBentoMediaAdder,
   type RegisterBentoMediaUpload,
 } from "../hooks/use-bento-media-adder";
+import { reduceBentoItems } from "../reducer";
 
 type BentoAddToolbarProps = Readonly<{
   handle: Handle;
@@ -24,18 +25,45 @@ export function BentoAddToolbar({
   onRegisterBentoMediaUpload,
 }: BentoAddToolbarProps): ReactElement {
   const inputRef = useRef<HTMLInputElement>(null);
+
   const { onMediaFileChange } = useBentoMediaAdder({
     handle,
     items,
     onItemsChange,
     onRegisterBentoMediaUpload,
   });
+  const onSectionAdd = () => {
+    const sectionItem: BentoItem = {
+      id: crypto.randomUUID(),
+      type: "section",
+      layouts: {
+        wide: { x: 0, y: 0, preset: "fullBanner" },
+        compact: { x: 0, y: 0, preset: "fullBanner" },
+      },
+      data: { title: "" },
+      style: {},
+    };
+    const nextItems = reduceBentoItems(items, {
+      type: "add",
+      item: sectionItem,
+    });
+    if (nextItems === items) return;
+
+    onItemsChange(nextItems);
+  };
 
   return (
     <div className="flex flex-row items-center gap-2 rounded-2xl p-2 shadow-default">
       <Button variant="ghost">link</Button>
       <Button variant="ghost">text</Button>
-      <Button variant="ghost">section</Button>
+      <Button
+        type="button"
+        variant="ghost"
+        aria-label="Add section"
+        onClick={onSectionAdd}
+      >
+        section
+      </Button>
       <Button variant="ghost">map</Button>
       <Button
         type="button"
