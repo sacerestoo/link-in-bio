@@ -26,10 +26,6 @@ type BentoEditorProps = Readonly<{
   mapboxAccessToken?: string;
   onItemsChange: (items: readonly BentoItem[]) => void;
   onResolveMediaUrl: (objectKey: string) => string | undefined;
-  onRegisterBentoMediaUpload: (
-    objectKey: string,
-    completion: Promise<void>,
-  ) => void;
 }>;
 
 const getRequestedLayoutChange = (

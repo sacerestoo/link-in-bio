@@ -1,5 +1,6 @@
 import NotFound from "@/features/app-shell/ui/not-found";
 import { getBentoMapAccessToken } from "@/features/bento/map.functions";
+import { BentoAddToolbar } from "@/features/bento/ui/bento-add-toolbar";
 import { BentoEditor } from "@/features/bento/ui/bento-editor";
 import { BentoGridView } from "@/features/bento/ui/bento-grid-view";
 import { getPublicProfileRouteState } from "@/features/page/page.functions";
@@ -89,8 +90,15 @@ function ProfileRoute() {
                   mapboxAccessToken={mapboxAccessToken}
                   onItemsChange={draft.setBento}
                   onResolveMediaUrl={getProfileImageUrl}
-                  onRegisterBentoMediaUpload={draft.registerBentoMediaUpload}
                 />
+                <aside className="fixed bottom-18 left-1/2 z-40 w-max -translate-x-1/2 page-wide:bottom-8 page-wide:z-50">
+                  <BentoAddToolbar
+                    handle={page.handle}
+                    items={draft.bento}
+                    onItemsChange={draft.setBento}
+                    onRegisterBentoMediaUpload={draft.registerBentoMediaUpload}
+                  />
+                </aside>
               </Fragment>
             )}
           />
@@ -103,6 +111,9 @@ function ProfileRoute() {
               mapboxAccessToken={mapboxAccessToken}
               onResolveMediaUrl={getProfileImageUrl}
             />
+            <aside className="fixed bottom-18 left-1/2 z-40 w-max -translate-x-1/2 page-wide:bottom-8 page-wide:hidden">
+              <CreateYoursLink />
+            </aside>
           </Fragment>
         }
       />
@@ -111,13 +122,6 @@ function ProfileRoute() {
         hasSession={hasSessionCookie}
         isOwner={page.isOwner}
       />
-
-      <aside className="fixed bottom-18 left-1/2 z-40 w-max -translate-x-1/2 page-wide:hidden">
-        <PermissionGate
-          allowed={!page.isOwner}
-          whenAllowed={<CreateYoursLink />}
-        />
-      </aside>
 
       <PermissionGate
         allowed={hasPageCreatedEvent}
