@@ -68,42 +68,50 @@ function ProfileRoute() {
   );
 
   return (
-    <div className="isolate flex min-h-svh w-full flex-col items-center page-wide:flex-row page-wide:items-start page-wide:justify-around page-wide:overflow-visible">
-      <PermissionGate
-        allowed={page.isOwner}
-        whenAllowed={
-          <PageEditorSession
-            page={page}
-            onRender={(draft) => (
-              <Fragment>
-                <Profile handle={page.handle} />
-                <BentoEditor
-                  items={draft.bento}
-                  mode={isWide ? "wide" : "compact"}
-                  onItemsChange={draft.setBento}
-                />
-                <aside className="fixed bottom-18 left-1/2 z-40 w-max -translate-x-1/2 page-wide:bottom-8 page-wide:z-50">
-                  <BentoAddToolbar
-                    handle={page.handle}
-                    items={draft.bento}
-                    onItemsChange={draft.setBento}
-                    onRegisterBentoMediaUpload={draft.registerBentoMediaUpload}
-                  />
-                </aside>
-              </Fragment>
-            )}
-          />
-        }
-        whenDenied={
-          <Fragment>
-            <Profile handle={handle} />
-            <BentoGridView items={page.bento} />
-            <aside className="fixed bottom-18 left-1/2 z-40 w-max -translate-x-1/2 page-wide:bottom-8 page-wide:hidden">
-              <CreateYoursLink />
-            </aside>
-          </Fragment>
-        }
-      />
+    <div className="isolate flex min-h-svh w-full flex-col items-center page-wide:pb-17.5">
+      <div className="flex w-full flex-1 flex-col items-center page-wide:flex-row page-wide:items-stretch page-wide:overflow-visible">
+        <PermissionGate
+          allowed={page.isOwner}
+          whenAllowed={
+            <PageEditorSession
+              page={page}
+              onRender={(draft) => (
+                <Fragment>
+                  <Profile handle={page.handle} />
+                  <div className="flex w-full flex-1 flex-col page-wide:min-w-0">
+                    <BentoEditor
+                      items={draft.bento}
+                      mode={isWide ? "wide" : "compact"}
+                      onItemsChange={draft.setBento}
+                    />
+                  </div>
+                  <aside className="fixed bottom-18 left-1/2 z-40 w-max -translate-x-1/2 page-wide:bottom-8 page-wide:z-50">
+                    <BentoAddToolbar
+                      handle={page.handle}
+                      items={draft.bento}
+                      onItemsChange={draft.setBento}
+                      onRegisterBentoMediaUpload={
+                        draft.registerBentoMediaUpload
+                      }
+                    />
+                  </aside>
+                </Fragment>
+              )}
+            />
+          }
+          whenDenied={
+            <Fragment>
+              <Profile handle={handle} />
+              <div className="flex w-full flex-1 flex-col page-wide:min-w-0">
+                <BentoGridView items={page.bento} />
+              </div>
+              <aside className="fixed bottom-18 left-1/2 z-40 w-max -translate-x-1/2 page-wide:bottom-8 page-wide:hidden">
+                <CreateYoursLink />
+              </aside>
+            </Fragment>
+          }
+        />
+      </div>
 
       <ProfileFooter
         hasSession={hasSessionCookie}

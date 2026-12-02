@@ -13,7 +13,7 @@ export function BentoGridView({
   items,
 }: BentoGridViewProps): ReactElement | null {
   return (
-    <BentoGrid>
+    <BentoGrid className="flex-1">
       <div className="grid w-(--bento-compact-grid-width) min-w-0 auto-rows-(--bento-compact-row-height) grid-cols-(--bento-compact-grid-columns) gap-x-(--bento-compact-column-gap) gap-y-(--bento-compact-row-gap) page-wide:w-(--bento-wide-grid-width) page-wide:auto-rows-(--bento-wide-row-height) page-wide:grid-cols-(--bento-wide-grid-columns) page-wide:gap-x-(--bento-wide-column-gap) page-wide:gap-y-(--bento-wide-row-gap)">
         {items.map((item) => (
           <div

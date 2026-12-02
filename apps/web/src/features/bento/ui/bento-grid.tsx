@@ -16,7 +16,7 @@ export function BentoGrid({
   return (
     <section
       className={cn(
-        "mx-auto flex min-h-0 w-max max-w-none min-w-max flex-none flex-col px-6 pt-4 pb-8 page-wide:mx-0 page-wide:px-8 page-wide:py-16",
+        "mx-auto flex w-max max-w-none min-w-max flex-none flex-col px-6 pt-4 pb-8 page-wide:mx-0 page-wide:px-8 page-wide:py-16",
         className,
       )}
       style={bentoGridReactStyle}
