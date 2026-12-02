@@ -1,8 +1,8 @@
 "use client";
 
+import { PermissionGate } from "@grabbin/ui/components/permission-gate";
 import { lazy, Suspense, type ReactElement } from "react";
 import { usePage } from "../queries";
-import { PermissionGate } from "./permission-gate";
 import { ProfileFields } from "./profile-fields";
 
 const ProfileNameBioEditor = lazy(() =>

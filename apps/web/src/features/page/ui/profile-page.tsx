@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
+import { PermissionGate } from "@grabbin/ui/components/permission-gate";
 import CreateYoursLink from "./create-yours-link";
 import { PageCreatedConfetti } from "./page-created-confetti";
-import { PermissionGate } from "./permission-gate";
 import { Profile } from "./profile";
 import ProfileFooter from "./profile-footer";
 

@@ -6,6 +6,7 @@ import {
   type BentoSizePreset,
 } from "@grabbin/domain/bento-layout";
 import { Button } from "@grabbin/ui/components/button";
+import { PermissionGate } from "@grabbin/ui/components/permission-gate";
 import { Trash } from "@grabbin/ui/components/trash";
 import { Fragment, type ReactElement, type ReactNode } from "react";
 import type { BentoCommand } from "../commands";
@@ -51,25 +52,23 @@ function BentoItemPresetControls({
 
   return (
     <Fragment>
-      {presets.length > 1
-        ? presets.map((preset) => (
-            <Button
-              key={preset}
-              type="button"
-              size="icon"
-              variant="ghost"
-              aria-label={BENTO_SIZE_PRESET_LABELS[preset]}
-              aria-pressed={currentPreset === preset}
-              title={BENTO_SIZE_PRESET_LABELS[preset]}
-              className="size-8 cursor-pointer! rounded-md text-primary-foreground hover:bg-white/20 hover:text-primary-foreground aria-pressed:bg-primary-foreground aria-pressed:text-primary"
-              onClick={() => {
-                onApplyPreset(preset);
-              }}
-            >
-              <BentoPresetIcon preset={preset} />
-            </Button>
-          ))
-        : null}
+      {presets.map((preset) => (
+        <Button
+          key={preset}
+          type="button"
+          size="icon"
+          variant="ghost"
+          aria-label={BENTO_SIZE_PRESET_LABELS[preset]}
+          aria-pressed={currentPreset === preset}
+          title={BENTO_SIZE_PRESET_LABELS[preset]}
+          className="size-8 cursor-pointer! rounded-md text-primary-foreground hover:bg-white/20 hover:text-primary-foreground aria-pressed:bg-primary-foreground aria-pressed:text-primary"
+          onClick={() => {
+            onApplyPreset(preset);
+          }}
+        >
+          <BentoPresetIcon preset={preset} />
+        </Button>
+      ))}
     </Fragment>
   );
 }
@@ -82,6 +81,9 @@ export function BentoItemEditorFrame({
   onCommand,
   onApplyPreset,
 }: BentoItemEditorFrameProps): ReactElement {
+  const hasOptions = options !== null;
+  const hasPresetControls = getAllowedSizePresets(item.type).length > 1;
+
   return (
     <div
       role="group"
@@ -91,17 +93,22 @@ export function BentoItemEditorFrame({
     >
       {children}
 
-      <div
-        data-bento-item-controls="true"
-        className="pointer-events-none absolute top-full left-1/2 z-30 mt-2 flex h-10 w-max -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-1 rounded-lg bg-foreground/95 p-1 opacity-0 shadow-large backdrop-blur-sm transition-opacity duration-150 group-hover/image:pointer-events-auto group-hover/image:opacity-100 motion-reduce:transition-none"
-      >
-        <BentoItemPresetControls
-          item={item}
-          currentPreset={currentPreset}
-          onApplyPreset={onApplyPreset}
-        />
-        {item.type === "media" ? options : null}
-      </div>
+      <PermissionGate
+        allowed={hasOptions || hasPresetControls}
+        whenAllowed={
+          <div
+            data-bento-item-controls="true"
+            className="pointer-events-none absolute top-full left-1/2 z-30 mt-2 flex h-10 w-max -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-1 rounded-lg bg-foreground/95 p-1 opacity-0 shadow-large backdrop-blur-sm transition-opacity duration-150 group-hover/image:pointer-events-auto group-hover/image:opacity-100 motion-reduce:transition-none"
+          >
+            <BentoItemPresetControls
+              item={item}
+              currentPreset={currentPreset}
+              onApplyPreset={onApplyPreset}
+            />
+            {options}
+          </div>
+        }
+      />
 
       <Button
         type="button"

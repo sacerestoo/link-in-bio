@@ -7,10 +7,10 @@ import { pageQueries, usePage } from "@/features/page/queries";
 import CreateYoursLink from "@/features/page/ui/create-yours-link";
 import { PageCreatedConfetti } from "@/features/page/ui/page-created-confetti";
 import { PageEditorSession } from "@/features/page/ui/page-editor-context";
-import { PermissionGate } from "@/features/page/ui/permission-gate";
 import { Profile } from "@/features/page/ui/profile";
 import ProfileFooter from "@/features/page/ui/profile-footer";
 import { WIDE_LAYOUT_BASE_WIDTH_REM } from "@grabbin/domain/bento-layout";
+import { PermissionGate } from "@grabbin/ui/components/permission-gate";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Fragment, useSyncExternalStore } from "react";
 

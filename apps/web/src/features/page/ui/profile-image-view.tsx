@@ -1,8 +1,8 @@
 import { getCropStyle } from "@grabbin/domain/image-crop";
+import { PermissionGate } from "@grabbin/ui/components/permission-gate";
 import { cn } from "@grabbin/ui/lib/utils";
 import { useCallback, type ReactElement, type ReactNode } from "react";
 import type { ProfilePageData } from "../queries";
-import { PermissionGate } from "./permission-gate";
 
 type ProfileImageViewProps = Readonly<
   Pick<ProfilePageData, "imageSrc" | "hasImage"> & {

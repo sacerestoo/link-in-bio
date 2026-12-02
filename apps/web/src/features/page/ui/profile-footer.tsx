@@ -1,3 +1,4 @@
+import { PermissionGate } from "@grabbin/ui/components/permission-gate";
 import {
   Tooltip,
   TooltipContent,
@@ -7,7 +8,6 @@ import {
 import { Link } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { MyPageLink } from "./my-page-link";
-import { PermissionGate } from "./permission-gate";
 import { ProfileActions } from "./profile-actions";
 import { ShareProfileDrawer } from "./share-profile-drawer";
 
