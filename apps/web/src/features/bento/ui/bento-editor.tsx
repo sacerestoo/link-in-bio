@@ -7,13 +7,19 @@ import {
   type BentoLayoutMode,
   type BentoSizePreset,
 } from "@grabbin/domain/bento-layout";
-import { useState, type ReactElement, type ReactNode } from "react";
+import {
+  useState,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import {
   ReactGridLayout,
   noCompactor,
   useContainerWidth,
 } from "react-grid-layout";
 import type { BentoCommand } from "../commands";
+import { useBentoDragPointer } from "../hooks/use-bento-drag-pointer";
 import {
   mapBentoItemsToGridLayout,
   compactGridLayout,
@@ -24,7 +30,10 @@ import { BentoGrid } from "./bento-grid";
 import { BentoItemContent } from "./bento-item-content";
 import { BentoItemEditorFrame } from "./bento-item-editor-frame";
 import { getBentoItemOptions } from "./bento-item-options";
-import { BentoItemViewFrame } from "./bento-item-view-frame";
+import {
+  BentoItemViewFrame,
+  getBentoItemRadius,
+} from "./bento-item-view-frame";
 
 type BentoEditorProps = Readonly<{
   items: readonly BentoItem[];
@@ -76,6 +85,15 @@ function BentoEditorItem({
   );
 }
 
+function getPlaceholderRadius(
+  items: readonly BentoItem[],
+  selectedItemId: string | undefined,
+  mode: BentoLayoutMode,
+): number {
+  const item = items.find((entry) => entry.id === selectedItemId);
+  return item ? getBentoItemRadius(item, item.layouts[mode].preset) : 24;
+}
+
 export function BentoEditor({
   items,
   mode,
@@ -86,36 +104,48 @@ export function BentoEditor({
   const { width, containerRef, mounted } = useContainerWidth({
     measureBeforeMount: true,
   });
+  const layout = mapBentoItemsToGridLayout(items, mode);
+  const placeholderRadius = getPlaceholderRadius(items, selectedItemId, mode);
+  const { onDragStart, onDrag, onDragStop } = useBentoDragPointer();
   const onCommand = (command: BentoCommand) => {
     const nextItems = reduceBentoItems(items, command);
-    if (nextItems === items) return;
-    onItemsChange(nextItems);
+    if (nextItems !== items) onItemsChange(nextItems);
   };
   return (
-    <BentoGrid>
+    <BentoGrid className="flex-1">
       <div
         ref={containerRef}
         className="min-w-0"
-        style={{ width: getBentoGridWidth(mode) }}
+        style={
+          {
+            width: getBentoGridWidth(mode),
+            "--bento-placeholder-radius": `${placeholderRadius}px`,
+          } as CSSProperties
+        }
       >
         {mounted ? (
           <ReactGridLayout
             key={mode}
+            className="bento-layout is-edit-mode"
             width={width}
-            layout={mapBentoItemsToGridLayout(items, mode)}
+            layout={layout}
             gridConfig={BENTO_GRID_CONFIG_BY_MODE[mode]}
             dragConfig={{
               enabled: true,
               handle: ".bento-item-drag-handle",
+              threshold: 0,
               allowMobileScroll: true,
             }}
             resizeConfig={{ enabled: false, handles: [] }}
             compactor={noCompactor}
-            onDragStop={(layout) => {
+            onDragStart={onDragStart}
+            onDrag={onDrag}
+            onDragStop={(...args) => {
+              onDragStop(...args);
               const positions = mapGridLayoutToBentoLayout(
                 items,
                 mode,
-                compactGridLayout(layout, mode),
+                compactGridLayout(args[0], mode),
               );
               if (positions === undefined) return;
 

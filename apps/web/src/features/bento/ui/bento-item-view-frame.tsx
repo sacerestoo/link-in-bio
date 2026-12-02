@@ -33,7 +33,7 @@ export function BentoItemViewFrame({
 
   return (
     <article
-      className="h-full min-h-0 min-w-0 overflow-hidden rounded-(--bento-compact-radius) page-wide:rounded-(--bento-wide-radius)"
+      className="bento-item-card h-full min-h-0 min-w-0 overflow-hidden rounded-(--bento-compact-radius) page-wide:rounded-(--bento-wide-radius)"
       style={style}
     >
       {children}
