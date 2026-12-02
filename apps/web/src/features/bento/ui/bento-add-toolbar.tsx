@@ -24,7 +24,7 @@ export function BentoAddToolbar({
   onRegisterBentoMediaUpload,
 }: BentoAddToolbarProps): ReactElement {
   const inputRef = useRef<HTMLInputElement>(null);
-  const { isAddingMedia, onMediaFileChange } = useBentoMediaAdder({
+  const { onMediaFileChange } = useBentoMediaAdder({
     handle,
     items,
     onItemsChange,
@@ -41,11 +41,9 @@ export function BentoAddToolbar({
         type="button"
         variant="ghost"
         aria-label="Add media"
-        aria-busy={isAddingMedia}
-        disabled={isAddingMedia}
         onClick={() => inputRef.current?.click()}
       >
-        {isAddingMedia ? "uploading" : "media"}
+        media
       </Button>
       <input
         ref={inputRef}
@@ -54,7 +52,6 @@ export function BentoAddToolbar({
         aria-hidden="true"
         tabIndex={-1}
         className="sr-only"
-        disabled={isAddingMedia}
         onChange={onMediaFileChange}
       />
     </div>

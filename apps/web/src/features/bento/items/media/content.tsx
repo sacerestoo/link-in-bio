@@ -1,9 +1,15 @@
 import type { BentoItem } from "@grabbin/domain/bento";
 import type { BentoLayoutMode } from "@grabbin/domain/bento-layout";
-import type { CSSProperties, ReactElement } from "react";
 import { getCropStyle } from "@grabbin/domain/image-crop";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
 import ImageOff from "lucide-react/icons/image-off";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+} from "react";
 
 type MediaItem = Extract<BentoItem, { type: "media" }>;
 type MediaMode = BentoLayoutMode | "responsive";
@@ -13,6 +19,8 @@ type MediaContentProps = Readonly<{
   isEditing: boolean;
   onResolveMediaUrl: (objectKey: string) => string | undefined;
 }>;
+
+const isLocalPreviewUrl = (url: string): boolean => url.startsWith("blob:");
 
 function getMediaStyle(item: MediaItem, mode: BentoLayoutMode): CSSProperties {
   const crop = item.style.crop?.[mode];
@@ -74,13 +82,80 @@ function MediaUnavailable(): ReactElement {
   );
 }
 
+function useDisplayedMediaUrl(
+  item: MediaItem,
+  onResolveMediaUrl: MediaContentProps["onResolveMediaUrl"],
+): string | undefined {
+  const resolvedSrc = isLocalPreviewUrl(item.data.objectKey)
+    ? item.data.objectKey
+    : onResolveMediaUrl(item.data.objectKey);
+  const [displayedSrc, setDisplayedSrc] = useState(resolvedSrc);
+  const previewSrcRef = useRef(
+    resolvedSrc !== undefined && isLocalPreviewUrl(resolvedSrc)
+      ? resolvedSrc
+      : undefined,
+  );
+  const isVideo = item.data.mimeType.startsWith("video/");
+
+  useEffect(() => {
+    let isCancelled = false;
+    let cancelPreload = () => {};
+
+    if (resolvedSrc !== undefined && resolvedSrc !== displayedSrc) {
+      const onLoaded = () => {
+        if (isCancelled) return;
+        if (isLocalPreviewUrl(resolvedSrc)) previewSrcRef.current = resolvedSrc;
+        setDisplayedSrc(resolvedSrc);
+      };
+
+      if (isVideo) {
+        const preloader = document.createElement("video");
+        preloader.preload = "auto";
+        preloader.addEventListener("loadeddata", onLoaded, { once: true });
+        preloader.src = resolvedSrc;
+        preloader.load();
+
+        cancelPreload = () => {
+          preloader.removeEventListener("loadeddata", onLoaded);
+          preloader.removeAttribute("src");
+          preloader.load();
+        };
+      } else {
+        const preloader = new Image();
+        preloader.addEventListener("load", onLoaded, { once: true });
+        preloader.src = resolvedSrc;
+
+        cancelPreload = () => {
+          preloader.removeEventListener("load", onLoaded);
+        };
+      }
+    }
+
+    return () => {
+      isCancelled = true;
+      cancelPreload();
+    };
+  }, [displayedSrc, isVideo, resolvedSrc]);
+
+  useEffect(() => {
+    if (displayedSrc === undefined || isLocalPreviewUrl(displayedSrc)) return;
+    const previewUrl = previewSrcRef.current;
+    if (previewUrl === undefined) return;
+
+    URL.revokeObjectURL(previewUrl);
+    previewSrcRef.current = undefined;
+  }, [displayedSrc]);
+
+  return displayedSrc;
+}
+
 export function MediaContent({
   item,
   mode,
   isEditing,
   onResolveMediaUrl,
 }: MediaContentProps): ReactElement {
-  const src = onResolveMediaUrl(item.data.objectKey);
+  const src = useDisplayedMediaUrl(item, onResolveMediaUrl);
   if (src === undefined || src === "") return <MediaUnavailable />;
 
   return (
