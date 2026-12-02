@@ -1,10 +1,12 @@
 import type { BentoItem } from "@grabbin/domain/bento";
 import type { BentoSizePreset } from "@grabbin/domain/bento-layout";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
+import { cn } from "@grabbin/ui/lib/utils";
 
 type BentoItemViewFrameProps = Readonly<{
   item: BentoItem;
   children: ReactNode;
+  isEditing?: boolean;
 }>;
 
 type BentoItemViewStyle = CSSProperties & {
@@ -25,7 +27,9 @@ export const getBentoItemRadius = (
 export function BentoItemViewFrame({
   item,
   children,
+  isEditing = false,
 }: BentoItemViewFrameProps): ReactElement {
+  const isMediaDragHandle = isEditing && item.type === "media";
   const style: BentoItemViewStyle = {
     "--bento-compact-radius": `${getBentoItemRadius(item, item.layouts.compact.preset)}px`,
     "--bento-wide-radius": `${getBentoItemRadius(item, item.layouts.wide.preset)}px`,
@@ -33,7 +37,12 @@ export function BentoItemViewFrame({
 
   return (
     <article
-      className="bento-item-card h-full min-h-0 min-w-0 overflow-hidden rounded-(--bento-compact-radius) page-wide:rounded-(--bento-wide-radius)"
+      className={cn(
+        "bento-item-card h-full min-h-0 min-w-0 overflow-hidden rounded-(--bento-compact-radius) shadow-bento-item page-wide:rounded-(--bento-wide-radius)",
+        isMediaDragHandle
+          ? "bento-item-drag-handle cursor-grab active:cursor-grabbing"
+          : undefined,
+      )}
       style={style}
     >
       {children}

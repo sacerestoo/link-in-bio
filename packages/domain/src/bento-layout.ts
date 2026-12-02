@@ -91,6 +91,32 @@ export const BENTO_SIZE_PRESETS = [
 
 export type BentoSizePreset = (typeof BENTO_SIZE_PRESETS)[number];
 
+export const BENTO_SIZE_PRESET_LABELS = {
+  fullBanner: "Full banner",
+  halfBanner: "Half banner",
+  squareSmall: "Small square",
+  landscape: "Landscape",
+  squareLarge: "Large square",
+  portrait: "Portrait",
+} as const satisfies Record<BentoSizePreset, string>;
+
+export type BentoSizePresetIconRect = Readonly<{
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rx: number;
+}>;
+
+export const BENTO_SIZE_PRESET_ICON_RECTS = {
+  fullBanner: { x: 2, y: 10, width: 20, height: 4, rx: 2.5 },
+  halfBanner: { x: 2, y: 8, width: 20, height: 8, rx: 2.5 },
+  squareSmall: { x: 7, y: 7, width: 10, height: 10, rx: 2.5 },
+  landscape: { x: 2, y: 6, width: 20, height: 12, rx: 2.5 },
+  squareLarge: { x: 3, y: 3, width: 18, height: 18, rx: 2.5 },
+  portrait: { x: 7, y: 2, width: 10, height: 20, rx: 2.5 },
+} as const satisfies Record<BentoSizePreset, BentoSizePresetIconRect>;
+
 export const BENTO_BLOCK_TYPES = [
   "section",
   "media",

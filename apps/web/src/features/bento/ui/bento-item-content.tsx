@@ -13,7 +13,6 @@ type BentoItemContentProps = Readonly<{
   item: BentoItem;
   mode?: BentoLayoutMode | "responsive";
   isEditing?: boolean;
-  isInteractive?: boolean;
   onCommand?: (command: BentoCommand) => void;
 }>;
 
@@ -21,18 +20,23 @@ export function BentoItemContent({
   item,
   mode = "responsive",
   isEditing = false,
-  isInteractive = false,
   onCommand,
 }: BentoItemContentProps): ReactElement {
   switch (item.type) {
     case "section":
-      return <SectionContent item={item} />;
+      return (
+        <SectionContent
+          item={item}
+          isEditing={isEditing}
+        />
+      );
     case "media":
       return (
         <MediaContent
           item={item}
           mode={mode}
           isEditing={isEditing}
+          onCommand={onCommand}
         />
       );
     case "map":
@@ -40,7 +44,6 @@ export function BentoItemContent({
         <MapContent
           item={item}
           isEditing={isEditing}
-          isInteractive={isEditing && isInteractive}
           onCommand={onCommand}
         />
       );

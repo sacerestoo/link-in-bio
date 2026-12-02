@@ -1,0 +1,127 @@
+.bento-layout {
+  --bento-position-duration: 700ms;
+  --bento-position-ease: cubic-bezier(0.34, 1.5, 0.4, 1);
+  --bento-placeholder-shadow-blur: 12px;
+  --bento-placeholder-fill-strength: 1.5%;
+  --bento-placeholder-shadow-strength: 1.5%;
+  --bento-placeholder-depth-strength: 0.5%;
+}
+
+.bento-layout .react-grid-item {
+  transition:
+    transform var(--bento-position-duration) var(--bento-position-ease),
+    translate var(--bento-position-duration) var(--bento-position-ease),
+    width 320ms cubic-bezier(0.34, 1.25, 0.64, 1),
+    height 320ms cubic-bezier(0.34, 1.25, 0.64, 1);
+}
+
+.bento-layout .react-grid-item:not(.react-grid-placeholder) {
+  z-index: 1;
+}
+
+.bento-layout.is-edit-mode
+  .react-grid-item:has([data-bento-item-type]:is(:hover, :focus-within)),
+.bento-layout.is-edit-mode
+  .react-grid-item:has([data-bento-item-options-open="true"]) {
+  z-index: 100002 !important;
+}
+
+@media (hover: none) {
+  .bento-layout.is-edit-mode [data-bento-item-controls],
+  .bento-layout.is-edit-mode [data-bento-item-delete-control] {
+    pointer-events: auto;
+    opacity: 1;
+  }
+}
+
+.bento-layout.is-edit-mode
+  .react-grid-item.react-draggable-dragging
+  :is([data-bento-item-controls], [data-bento-item-delete-control]) {
+  pointer-events: none !important;
+  opacity: 0 !important;
+}
+
+.bento-layout .react-grid-item.react-grid-placeholder {
+  z-index: 0;
+  background: color-mix(
+    in oklab,
+    var(--primary) var(--bento-placeholder-fill-strength),
+    var(--background)
+  ) !important;
+  border: 0 !important;
+  border-radius: var(--bento-placeholder-radius) !important;
+  box-shadow:
+    inset 0 0 var(--bento-placeholder-shadow-blur) 2px
+      color-mix(
+        in oklab,
+        var(--primary) var(--bento-placeholder-shadow-strength),
+        transparent
+      ),
+    inset 0 0 4px
+      color-mix(
+        in oklab,
+        var(--primary) var(--bento-placeholder-shadow-strength),
+        transparent
+      ),
+    inset 0 -8px 16px
+      color-mix(
+        in oklab,
+        var(--primary) var(--bento-placeholder-depth-strength),
+        transparent
+      );
+  opacity: 1 !important;
+  transition: transform var(--bento-position-duration)
+    var(--bento-position-ease) !important;
+  will-change: transform;
+}
+
+.bento-layout
+  .react-grid-item.react-draggable-dragging[data-bento-pointer-tracking="true"] {
+  transform: var(--bento-drag-start-transform) !important;
+}
+
+.bento-layout .react-grid-item.react-draggable-dragging {
+  z-index: 100004 !important;
+  opacity: 1 !important;
+  transition: none !important;
+  will-change: transform, translate;
+}
+
+.bento-layout .react-grid-item.react-draggable-dragging .bento-item-card {
+  box-shadow: var(--shadow-value-bento-item-dragging);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-layout .react-grid-item,
+  .bento-layout .react-grid-placeholder,
+  .bento-layout .react-grid-item.react-draggable-dragging,
+  .bento-layout .react-grid-item.react-draggable-dragging .bento-item-card {
+    transition: none !important;
+  }
+}
+
+.bencho-image-accordion {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.bencho-image-accordion__cell {
+  position: relative;
+  flex-basis: 0;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bencho-image-accordion__cell img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}

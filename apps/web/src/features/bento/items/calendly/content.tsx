@@ -1,5 +1,6 @@
 import type { BentoItem } from "@grabbin/domain/bento";
 import type { ReactElement } from "react";
+import { cn } from "@grabbin/ui/lib/utils";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
 import CalendarDays from "lucide-react/icons/calendar-days";
 
@@ -10,7 +11,14 @@ export function CalendlyContent({
   isEditing,
 }: Readonly<{ item: CalendlyItem; isEditing: boolean }>): ReactElement {
   const content = (
-    <div className="flex h-full min-h-24 min-w-0 items-center gap-3 bg-secondary p-4">
+    <div
+      className={cn(
+        "flex h-full min-h-24 min-w-0 items-center gap-3 bg-secondary p-4",
+        isEditing
+          ? "bento-item-drag-handle cursor-grab active:cursor-grabbing"
+          : undefined,
+      )}
+    >
       <CalendarDays
         aria-hidden="true"
         className="size-6 shrink-0 text-primary"

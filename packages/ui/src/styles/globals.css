@@ -16,8 +16,36 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@utility profile-image-outline {
-  @apply outline -outline-offset-1 outline-black/10;
+@utility image-outline {
+  --image-outline-color: rgba(0, 0, 0, 0.1);
+  --image-outline-shadow: inset 0 0 0 1px var(--image-outline-color);
+
+  &:not(img, video):not(
+      [class*="absolute"],
+      [class*="fixed"],
+      [class*="sticky"]
+    ) {
+    position: relative;
+  }
+
+  &:not(img, video)::before {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    content: "";
+    border-radius: inherit;
+    box-shadow: var(--image-outline-shadow);
+  }
+
+  &:is(img, video) {
+    outline: 1px solid var(--image-outline-color) !important;
+    outline-offset: -1px !important;
+  }
+
+  @variant dark {
+    --image-outline-color: rgba(255, 255, 255, 0.1);
+  }
 }
 
 @utility outline-depth {
@@ -43,6 +71,21 @@
 
   @variant dark {
     --outline-depth-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+@utility surface-line {
+  position: relative;
+  border-radius: inherit;
+
+  &::after {
+    position: absolute;
+    inset: 1px;
+    pointer-events: none;
+    content: "";
+    border: 1px solid rgb(255 255 255 / 22%);
+    border-radius: inherit;
+    mask-image: linear-gradient(0deg, transparent, black);
   }
 }
 
@@ -103,6 +146,8 @@
   --shadow-float: var(--shadow-value-large);
   --shadow-large: var(--shadow-value-large);
   --shadow-extra-large: var(--shadow-value-extra-large);
+  --shadow-bento-item: var(--shadow-value-bento-item);
+  --shadow-bento-item-dragging: var(--shadow-value-bento-item-dragging);
 }
 
 :root {
@@ -144,6 +189,8 @@
   --shadow-value-extra-large:
     0 0 0 0.5px rgb(0 0 0 / 6%), 0 8px 40px 0 rgb(0 0 0 / 5%),
     0 12px 32px -16px rgb(0 0 0 / 15%);
+  --shadow-value-bento-item: 0 2px 4px rgb(0 0 0 / 8%);
+  --shadow-value-bento-item-dragging: 0 2px 16px 2px rgb(0 0 0 / 4%);
   --sidebar: oklch(0.97 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);

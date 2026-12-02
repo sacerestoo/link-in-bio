@@ -16,7 +16,6 @@ type MapItem = Extract<BentoItem, { type: "map" }>;
 type MapContentProps = Readonly<{
   item: MapItem;
   isEditing: boolean;
-  isInteractive: boolean;
   onCommand: ((command: BentoCommand) => void) | undefined;
 }>;
 
@@ -82,14 +81,14 @@ function MapCaption({
 export function MapContent({
   item,
   isEditing,
-  isInteractive,
   onCommand,
 }: MapContentProps): ReactElement {
   const mapboxAccessToken = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN ?? "";
   const frameRef = useRef<HTMLDivElement>(null);
   const [isNearViewport, setIsNearViewport] = useState(false);
   const hasMapToken = mapboxAccessToken !== "";
-  const shouldRenderMap = hasMapToken && (isNearViewport || isInteractive);
+  const isInteractive = isEditing && isNearViewport;
+  const shouldRenderMap = hasMapToken && isNearViewport;
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -117,6 +116,12 @@ export function MapContent({
       className="relative h-full min-h-24 overflow-hidden bg-secondary"
       data-bento-map-location-editing={isInteractive ? "true" : undefined}
     >
+      {isEditing ? (
+        <div
+          aria-hidden="true"
+          className="bento-item-drag-handle absolute inset-x-0 top-0 z-30 h-2 cursor-grab active:cursor-grabbing"
+        />
+      ) : null}
       {shouldRenderMap ? (
         <Suspense fallback={<MapFallback item={item} />}>
           <BentoMapView

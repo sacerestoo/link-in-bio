@@ -1,22 +1,18 @@
 import type { BentoItem } from "@grabbin/domain/bento";
-import type { BentoLayoutMode } from "@grabbin/domain/bento-layout";
 import type { ReactElement } from "react";
 import type { BentoCommand } from "../commands";
 import { CalendlyOptions } from "../items/calendly/options";
 import { LinkOptions } from "../items/link/options";
-import { MediaOptions } from "../items/media/options";
 import { SectionOptions } from "../items/section/options";
 import { TextOptions } from "../items/text/options";
 
 type BentoItemOptionsProps = Readonly<{
   item: BentoItem;
-  mode: BentoLayoutMode;
   onCommand: (command: BentoCommand) => void;
 }>;
 
 export function getBentoItemOptions({
   item,
-  mode,
   onCommand,
 }: BentoItemOptionsProps): ReactElement | null {
   switch (item.type) {
@@ -28,13 +24,7 @@ export function getBentoItemOptions({
         />
       );
     case "media":
-      return (
-        <MediaOptions
-          item={item}
-          mode={mode}
-          onCommand={onCommand}
-        />
-      );
+      return null;
     case "map":
       return null;
     case "link":

@@ -44,24 +44,45 @@ type BentoEditorProps = Readonly<{
 type BentoEditorItemProps = Readonly<{
   item: BentoItem;
   currentPreset: BentoSizePreset;
-  isSelected: boolean;
   isOptionsOpen: boolean;
   children: ReactNode;
   options: ReactNode | null;
-  onSelect: () => void;
   onOptionsOpenChange: (isOpen: boolean) => void;
   onCommand: (command: BentoCommand) => void;
   onApplyPreset: (preset: BentoSizePreset) => void;
 }>;
 
+function handleBentoCommand(
+  items: readonly BentoItem[],
+  command: BentoCommand,
+  onItemsChange: BentoEditorProps["onItemsChange"],
+): void {
+  const nextItems = reduceBentoItems(items, command);
+  if (nextItems !== items) onItemsChange(nextItems);
+}
+
+function applyBentoGridDrop(
+  items: readonly BentoItem[],
+  mode: BentoLayoutMode,
+  layout: Parameters<typeof compactGridLayout>[0],
+  onCommand: (command: BentoCommand) => void,
+): void {
+  const positions = mapGridLayoutToBentoLayout(
+    items,
+    mode,
+    compactGridLayout(layout, mode),
+  );
+  if (positions === undefined) return;
+
+  onCommand({ type: "replace-layout", mode, layout: positions });
+}
+
 function BentoEditorItem({
   item,
   currentPreset,
-  isSelected,
   isOptionsOpen,
   children,
   options,
-  onSelect,
   onOptionsOpenChange,
   onCommand,
   onApplyPreset,
@@ -71,9 +92,7 @@ function BentoEditorItem({
       <BentoItemEditorFrame
         item={item}
         currentPreset={currentPreset}
-        isSelected={isSelected}
         isOptionsOpen={isOptionsOpen}
-        onSelect={onSelect}
         onOptionsOpenChange={onOptionsOpenChange}
         onCommand={onCommand}
         onApplyPreset={onApplyPreset}
@@ -87,10 +106,10 @@ function BentoEditorItem({
 
 function getPlaceholderRadius(
   items: readonly BentoItem[],
-  selectedItemId: string | undefined,
+  draggingItemId: string | undefined,
   mode: BentoLayoutMode,
 ): number {
-  const item = items.find((entry) => entry.id === selectedItemId);
+  const item = items.find((entry) => entry.id === draggingItemId);
   return item ? getBentoItemRadius(item, item.layouts[mode].preset) : 24;
 }
 
@@ -99,18 +118,16 @@ export function BentoEditor({
   mode,
   onItemsChange,
 }: BentoEditorProps): ReactElement | null {
-  const [selectedItemId, setSelectedItemId] = useState<string>();
+  const [draggingItemId, setDraggingItemId] = useState<string>();
   const [optionsItemId, setOptionsItemId] = useState<string>();
   const { width, containerRef, mounted } = useContainerWidth({
     measureBeforeMount: true,
   });
   const layout = mapBentoItemsToGridLayout(items, mode);
-  const placeholderRadius = getPlaceholderRadius(items, selectedItemId, mode);
+  const placeholderRadius = getPlaceholderRadius(items, draggingItemId, mode);
   const { onDragStart, onDrag, onDragStop } = useBentoDragPointer();
-  const onCommand = (command: BentoCommand) => {
-    const nextItems = reduceBentoItems(items, command);
-    if (nextItems !== items) onItemsChange(nextItems);
-  };
+  const onCommand = (command: BentoCommand) =>
+    handleBentoCommand(items, command, onItemsChange);
   return (
     <BentoGrid className="flex-1">
       <div
@@ -133,23 +150,21 @@ export function BentoEditor({
             dragConfig={{
               enabled: true,
               handle: ".bento-item-drag-handle",
+              cancel: "[data-bento-item-drag-cancel='true']",
               threshold: 0,
               allowMobileScroll: true,
             }}
             resizeConfig={{ enabled: false, handles: [] }}
             compactor={noCompactor}
-            onDragStart={onDragStart}
+            onDragStart={(...args) => {
+              onDragStart(...args);
+              setDraggingItemId(args[1]?.i);
+            }}
             onDrag={onDrag}
             onDragStop={(...args) => {
               onDragStop(...args);
-              const positions = mapGridLayoutToBentoLayout(
-                items,
-                mode,
-                compactGridLayout(args[0], mode),
-              );
-              if (positions === undefined) return;
-
-              onCommand({ type: "replace-layout", mode, layout: positions });
+              setDraggingItemId(undefined);
+              applyBentoGridDrop(items, mode, args[0], onCommand);
             }}
           >
             {items.map((item) => (
@@ -157,12 +172,8 @@ export function BentoEditor({
                 <BentoEditorItem
                   item={item}
                   currentPreset={item.layouts[mode].preset}
-                  isSelected={selectedItemId === item.id}
                   isOptionsOpen={optionsItemId === item.id}
-                  options={getBentoItemOptions({ item, mode, onCommand })}
-                  onSelect={() => {
-                    setSelectedItemId(item.id);
-                  }}
+                  options={getBentoItemOptions({ item, onCommand })}
                   onOptionsOpenChange={(isOpen) => {
                     setOptionsItemId(isOpen ? item.id : undefined);
                   }}
@@ -176,12 +187,14 @@ export function BentoEditor({
                     });
                   }}
                 >
-                  <BentoItemViewFrame item={item}>
+                  <BentoItemViewFrame
+                    item={item}
+                    isEditing
+                  >
                     <BentoItemContent
                       item={item}
                       mode={mode}
                       isEditing
-                      isInteractive={selectedItemId === item.id}
                       onCommand={onCommand}
                     />
                   </BentoItemViewFrame>
