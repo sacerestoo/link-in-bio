@@ -60,6 +60,7 @@ export const architecture = {
     ".vscode",
     ".zed",
     "docs",
+    "scripts",
     "tooling",
   ],
   generatedDirectories: [
