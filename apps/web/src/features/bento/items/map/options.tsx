@@ -70,6 +70,7 @@ export function MapOptions({
         align="center"
         side="bottom"
         sideOffset={8}
+        finalFocus={false}
         positionerClassName="z-[100003]"
         data-bento-item-drag-cancel="true"
         className="grid-action flex w-auto flex-row items-center gap-0.5 rounded-lg border-0 bg-foreground/95 p-1 text-white shadow-large"
