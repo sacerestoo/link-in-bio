@@ -11,18 +11,26 @@ type BentoJsonValue =
   | { [key: string]: BentoJsonValue };
 
 type BentoJsonObject = Record<string, BentoJsonValue>;
+type BentoLinkMetadata = BentoJsonObject & { image_url?: string | null };
 
-// Valibot expects a boolean check; don't leak isJSONObject's any-based type guard.
-const isBentoJsonObject = (value: unknown): boolean => isJSONObject(value);
+const isBentoLinkMetadata = (value: unknown): value is BentoLinkMetadata => {
+  if (!isJSONObject(value)) return false;
 
-const bentoJsonObjectSchema = v.custom<BentoJsonObject>(
-  isBentoJsonObject,
-  "Value must be a JSON object.",
+  // Older saved metadata may still use an empty string for no preview.
+  const imageUrl: unknown = value.image_url;
+  return (
+    imageUrl === undefined || imageUrl === null || typeof imageUrl === "string"
+  );
+};
+
+const bentoLinkMetadataSchema = v.custom<BentoLinkMetadata>(
+  isBentoLinkMetadata,
+  "Metadata image_url must be a string or null.",
 );
 
 const bentoLinkDataSchema = v.strictObject({
   url: httpsUrlSchema,
-  metadata: v.optional(bentoJsonObjectSchema),
+  metadata: v.optional(bentoLinkMetadataSchema),
 });
 
 const bentoLinkStyleSchema = v.strictObject({});

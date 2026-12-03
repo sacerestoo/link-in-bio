@@ -1,9 +1,9 @@
+import { Type, type Static } from "typebox";
+import { Value } from "typebox/value";
 import * as v from "valibot";
 import {
-  isAnyProviderData,
   isProviderData,
   isProviderId,
-  type ProviderData,
   type ProviderDataByProvider,
   type ProviderId,
 } from "./provider-data";
@@ -30,39 +30,40 @@ export type ScrapperMetadataRequest = v.InferOutput<
   typeof scrapperMetadataRequestSchema
 >;
 
-const scrapperMetadataResponseSchema = v.strictObject({
-  requested_url: v.string(),
-  final_url: v.string(),
-  provider: v.string(),
-  http_status: v.number(),
-  title: v.string(),
-  description: v.string(),
-  image_url: v.string(),
-  site_name: v.string(),
-  type: v.string(),
-  canonical_url: v.string(),
-  favicon_url: v.string(),
-  target_type: v.nullable(v.string()),
-  provider_data: v.custom<ProviderData>((value) => isAnyProviderData(value)),
-  fetcher: v.picklist(["Fetcher", "FetcherSession", "yt-dlp"]),
-  is_fallback: v.boolean(),
-});
+const nullableString = Type.Union([Type.String(), Type.Null()]);
 
-type ScrapperMetadataResponseCommon = Readonly<{
-  requested_url: string;
-  final_url: string;
-  http_status: number;
-  title: string;
-  description: string;
-  image_url: string;
-  site_name: string;
-  type: string;
-  canonical_url: string;
-  favicon_url: string;
-  target_type: string | null;
-  fetcher: "Fetcher" | "FetcherSession" | "yt-dlp";
-  is_fallback: boolean;
-}>;
+export const scrapperMetadataResponseFieldsSchema = Type.Object(
+  {
+    requested_url: Type.String(),
+    final_url: Type.String(),
+    http_status: Type.Integer(),
+    title: nullableString,
+    description: nullableString,
+    image_url: nullableString,
+    site_name: nullableString,
+    type: nullableString,
+    canonical_url: nullableString,
+    favicon_url: nullableString,
+    target_type: nullableString,
+    fetcher: Type.Union([
+      Type.Literal("Fetcher"),
+      Type.Literal("FetcherSession"),
+      Type.Literal("yt-dlp"),
+    ]),
+    is_fallback: Type.Boolean(),
+  },
+  { additionalProperties: true },
+);
+
+const scrapperMetadataResponseKeys = new Set([
+  ...Object.keys(scrapperMetadataResponseFieldsSchema.properties),
+  "provider",
+  "provider_data",
+]);
+
+type ScrapperMetadataResponseCommon = Readonly<
+  Static<typeof scrapperMetadataResponseFieldsSchema>
+>;
 
 export type ScrapperMetadataResponse = ScrapperMetadataResponseCommon &
   {
@@ -75,10 +76,26 @@ export type ScrapperMetadataResponse = ScrapperMetadataResponseCommon &
 export const isScrapperMetadataResponse = (
   value: unknown,
 ): value is ScrapperMetadataResponse => {
-  const result = v.safeParse(scrapperMetadataResponseSchema, value);
-  if (!result.success || !isProviderId(result.output.provider)) return false;
+  if (
+    !Value.Check(scrapperMetadataResponseFieldsSchema, value) ||
+    typeof value !== "object" ||
+    value === null ||
+    Array.isArray(value)
+  )
+    return false;
 
-  return isProviderData(result.output.provider, result.output.provider_data);
+  const response = value as Record<string, unknown>;
+  if (
+    Object.keys(response).some((key) => !scrapperMetadataResponseKeys.has(key))
+  )
+    return false;
+
+  const provider = response.provider;
+  return (
+    typeof provider === "string" &&
+    isProviderId(provider) &&
+    isProviderData(provider, response.provider_data)
+  );
 };
 
 export const parseScrapperMetadataResponse = (

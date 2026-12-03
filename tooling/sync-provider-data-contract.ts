@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
+import { scrapperMetadataResponseFieldsSchema } from "../packages/contracts/src/metadata";
 import { providerDataSchemas } from "../packages/contracts/src/provider-data";
 
 const schemaPath = "apps/scrapper/contracts/provider_data.schema.json";
@@ -7,57 +8,19 @@ const typesPath = "apps/scrapper/contracts/provider_data_types.py";
 const responseTypesPath = "apps/scrapper/contracts/provider_response_types.py";
 const pythonTypesPath = "contracts/provider_data_types.py";
 const pythonResponseTypesPath = "contracts/provider_response_types.py";
-const schemaDialect = "https://json-schema.org/draft/2020-12/schema";
 
-type JsonSchema = {
-  $ref?: string;
-  type?: string;
-  anyOf?: JsonSchema[];
-  oneOf?: JsonSchema[];
-  items?: JsonSchema;
-  properties?: Record<string, JsonSchema>;
-  patternProperties?: Record<string, JsonSchema>;
-};
+type JsonSchema = Record<string, unknown>;
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+const isRecord = (value: unknown): value is JsonSchema =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-const isJsonSchema = (value: unknown): value is JsonSchema => {
-  if (!isRecord(value)) return false;
-  if (value.$ref !== undefined && typeof value.$ref !== "string") return false;
-  if (value.type !== undefined && typeof value.type !== "string") return false;
-  if (
-    value.anyOf !== undefined &&
-    (!Array.isArray(value.anyOf) ||
-      value.anyOf.some((schema) => !isJsonSchema(schema)))
-  )
-    return false;
-  if (
-    value.oneOf !== undefined &&
-    (!Array.isArray(value.oneOf) ||
-      value.oneOf.some((schema) => !isJsonSchema(schema)))
-  )
-    return false;
-  if (value.items !== undefined && !isJsonSchema(value.items)) return false;
-  if (
-    value.properties !== undefined &&
-    (!isRecord(value.properties) ||
-      Object.values(value.properties).some((schema) => !isJsonSchema(schema)))
-  )
-    return false;
-  if (
-    value.patternProperties !== undefined &&
-    (!isRecord(value.patternProperties) ||
-      Object.values(value.patternProperties).some(
-        (schema) => !isJsonSchema(schema),
-      ))
-  )
-    return false;
-  return true;
+const toJsonSchema = (value: unknown): JsonSchema => {
+  if (!isRecord(value)) throw new TypeError("Invalid JSON Schema object.");
+  return value;
 };
 
 const providerDataContractSchema = {
-  $schema: schemaDialect,
+  $schema: "https://json-schema.org/draft/2020-12/schema",
   title: "Grabbin Scrapper provider_data contract",
   oneOf: Object.entries(providerDataSchemas).map(([provider, schema]) => ({
     type: "object",
@@ -119,11 +82,36 @@ const schemaPythonType = (
   declarations: string[],
 ): string => {
   if (schema.$ref !== undefined)
-    throw new TypeError(`Unsupported provider-data reference: ${schema.$ref}`);
+    throw new TypeError("Unsupported provider-data reference.");
+
+  if (schema.const !== undefined) {
+    if (typeof schema.const !== "string")
+      throw new TypeError("Only string literals are supported in contracts.");
+    return `Literal[${JSON.stringify(schema.const)}]`;
+  }
+  if (schema.enum !== undefined) {
+    if (!Array.isArray(schema.enum))
+      throw new TypeError("Provider-data enums must be arrays.");
+    const enumValues: unknown[] = schema.enum;
+    const stringValues = enumValues.filter(
+      (value): value is string => typeof value === "string",
+    );
+    if (stringValues.length !== enumValues.length)
+      throw new TypeError("Only string enums are supported in contracts.");
+    return `Literal[${stringValues.map((value) => JSON.stringify(value)).join(", ")}]`;
+  }
 
   const variants = schema.anyOf ?? schema.oneOf;
   if (Array.isArray(variants)) {
-    const types = variants.map((variant, index) =>
+    const schemas = variants.map((variant) => toJsonSchema(variant));
+    const literalValues = schemas.map((variant) => variant.const);
+    if (
+      literalValues.length > 0 &&
+      literalValues.every((value): value is string => typeof value === "string")
+    )
+      return `Literal[${literalValues.map((value) => JSON.stringify(value)).join(", ")}]`;
+
+    const types = schemas.map((variant, index) =>
       schemaPythonType(
         variant,
         `${className}Variant${index + 1}`,
@@ -134,10 +122,8 @@ const schemaPythonType = (
   }
 
   if (schema.type === "array") {
-    if (schema.items === undefined)
-      throw new TypeError("Provider-data arrays must define their item type.");
     return `list[${schemaPythonType(
-      schema.items,
+      toJsonSchema(schema.items),
       `${className}Item`,
       declarations,
     )}]`;
@@ -154,25 +140,29 @@ const schemaPythonType = (
       `Unsupported provider-data schema: ${JSON.stringify(schema)}`,
     );
   if (schema.patternProperties !== undefined) {
+    if (!isRecord(schema.patternProperties))
+      throw new TypeError(
+        "Provider-data records must define their value type.",
+      );
     const valueSchema = Object.values(schema.patternProperties)[0];
     if (valueSchema === undefined)
       throw new TypeError(
         "Provider-data records must define their value type.",
       );
     return `dict[str, ${schemaPythonType(
-      valueSchema,
+      toJsonSchema(valueSchema),
       `${className}Value`,
       declarations,
     )}]`;
   }
 
-  const properties = schema.properties ?? {};
+  const properties = isRecord(schema.properties) ? schema.properties : {};
 
   const typeName = pythonIdentifier(className);
   const fields = Object.entries(properties).map(
     ([fieldName, fieldSchema]) =>
       `    ${pythonIdentifier(fieldName)}: ${schemaPythonType(
-        fieldSchema,
+        toJsonSchema(fieldSchema),
         `${typeName}${pascalCase(fieldName)}`,
         declarations,
       )}`,
@@ -188,10 +178,7 @@ const pythonTypeDefinitions = (): string => {
   const providerClasses = Object.entries(providerDataSchemas).map(
     ([provider, rawSchema]) => {
       const typeName = `${pascalCase(provider)}ProviderData`;
-      const schema: unknown = JSON.parse(JSON.stringify(rawSchema));
-      if (!isJsonSchema(schema))
-        throw new TypeError(`Invalid JSON Schema for ${provider}.`);
-      schemaPythonType(schema, typeName, declarations);
+      schemaPythonType(toJsonSchema(rawSchema), typeName, declarations);
       return { provider, typeName };
     },
   );
@@ -202,11 +189,15 @@ const pythonTypeDefinitions = (): string => {
     .map(({ typeName }) => typeName)
     .join(" | ");
 
+  const typingImports = ["TypeAlias", "TypedDict"];
+  if (declarations.some((declaration) => declaration.includes("Literal[")))
+    typingImports.unshift("Literal");
+
   return [
     "# Generated from packages/contracts/src/provider-data.ts. Do not edit.",
     "from __future__ import annotations",
     "",
-    "from typing import TypeAlias, TypedDict",
+    `from typing import ${typingImports.join(", ")}`,
     "",
     ...declarations,
     "",
@@ -214,6 +205,35 @@ const pythonTypeDefinitions = (): string => {
     "",
     `ProviderData: TypeAlias = ${providerUnion}`,
     "",
+  ].join("\n");
+};
+
+const pythonMetadataResponseFieldDefinitions = (): string => {
+  const schema = toJsonSchema(scrapperMetadataResponseFieldsSchema);
+  if (schema.type !== "object")
+    throw new TypeError("Invalid Scrapper metadata response schema.");
+
+  const declarations: string[] = [];
+  const properties = isRecord(schema.properties) ? schema.properties : {};
+  const fields = Object.entries(properties).map(
+    ([fieldName, fieldSchema]) =>
+      `    ${pythonIdentifier(fieldName)}: ${schemaPythonType(
+        toJsonSchema(fieldSchema),
+        `MetadataResponse${pascalCase(fieldName)}`,
+        declarations,
+      )}`,
+  );
+  const typingImports = ["TypedDict"];
+  if (fields.some((field) => field.includes("Literal[")))
+    typingImports.unshift("Literal");
+
+  return [
+    "# Generated from packages/contracts/src/metadata.ts. Do not edit.",
+    `from typing import ${typingImports.join(", ")}`,
+    "",
+    `class MetadataResponseFields(TypedDict):\n${fields.join("\n")}`,
+    "",
+    ...declarations,
   ].join("\n");
 };
 
@@ -237,10 +257,10 @@ const pythonResponseTypeDefinitions = (): string => {
     .join(" | ");
 
   return [
-    "# Generated from packages/contracts/src/provider-data.ts. Do not edit.",
+    "# Generated from packages/contracts/src/metadata.ts and provider-data.ts. Do not edit.",
     "from typing import Literal, TypeAlias",
     "",
-    "from contracts.metadata_fields import MetadataResponseFields",
+    "from contracts.metadata_response_fields import MetadataResponseFields",
     "from contracts.provider_data_types import (",
     providerImports,
     ")",
@@ -256,6 +276,13 @@ const outputs = [
   [schemaPath, providerDataContractJson()],
   [typesPath, formatPython(pythonTypesPath, pythonTypeDefinitions())],
   [
+    "apps/scrapper/contracts/metadata_response_fields.py",
+    formatPython(
+      "contracts/metadata_response_fields.py",
+      pythonMetadataResponseFieldDefinitions(),
+    ),
+  ],
+  [
     responseTypesPath,
     formatPython(pythonResponseTypesPath, pythonResponseTypeDefinitions()),
   ],
@@ -263,14 +290,8 @@ const outputs = [
 const checkOnly = process.argv.includes("--check");
 
 for (const [path, expected] of outputs) {
-  if (checkOnly) {
-    const actual = await readFile(path, "utf8").catch(() => null);
-    if (actual !== expected) {
-      throw new Error(
-        `${path} is stale; run bun run sync:provider-data-contract.`,
-      );
-    }
-  } else {
-    await writeFile(path, expected);
-  }
+  const actual = await readFile(path, "utf8").catch(() => null);
+  if (checkOnly && actual !== expected)
+    throw new Error(`Run bun run sync:provider-data-contract for ${path}.`);
+  if (!checkOnly) await writeFile(path, expected);
 }

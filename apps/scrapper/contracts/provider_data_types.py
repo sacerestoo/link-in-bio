@@ -9,93 +9,93 @@ class GenericProviderData(TypedDict, total=False):
 
 
 class AppleMusicProviderDataTracksItem(TypedDict, total=False):
-    song_id: str
-    song_name: str
-    song_url: str
-    duration: str
+    song_id: str | None
+    song_name: str | None
+    song_url: str | None
+    duration: str | None
 
 
 class AppleMusicProviderData(TypedDict, total=False):
-    album_id: str
-    album_name: str
-    album_url: str
-    artist_id: str
-    artist_name: str
-    artist_url: str
-    description: str
-    duration: str
-    image_url: str
-    playlist_id: str
-    playlist_name: str
-    playlist_url: str
-    preview_url: str
-    release_date: str
-    song_id: str
-    song_name: str
-    song_url: str
+    album_id: str | None
+    album_name: str | None
+    album_url: str | None
+    artist_id: str | None
+    artist_name: str | None
+    artist_url: str | None
+    description: str | None
+    duration: str | None
+    image_url: str | None
+    playlist_id: str | None
+    playlist_name: str | None
+    playlist_url: str | None
+    preview_url: str | None
+    release_date: str | None
+    song_id: str | None
+    song_name: str | None
+    song_url: str | None
     track_count: int
     tracks: list[AppleMusicProviderDataTracksItem]
 
 
 class AppStoreProviderData(TypedDict, total=False):
     app_id: int
-    app_name: str
-    bundle_id: str
-    category: str
-    content_rating: str
-    currency: str
-    current_version_release_date: str
-    developer_name: str
-    developer_url: str
+    app_name: str | None
+    bundle_id: str | None
+    category: str | None
+    content_rating: str | None
+    currency: str | None
+    current_version_release_date: str | None
+    developer_name: str | None
+    developer_url: str | None
     ipad_screenshots: list[str]
-    minimum_os_version: str
+    minimum_os_version: str | None
     price: float | str | None
-    price_formatted: str
+    price_formatted: str | None
     rating: float
     rating_count: int
-    release_date: str
+    release_date: str | None
     screenshots: list[str]
-    version: str
+    version: str | None
 
 
 class BehanceProviderData(TypedDict, total=False):
-    avatar_url: str
-    bio: str
-    description: str
-    display_name: str
+    avatar_url: str | None
+    bio: str | None
+    description: str | None
+    display_name: str | None
     follower_count: int
     image_urls: list[str]
-    location: str
-    modified_at: str
-    occupation: str
-    owner_name: str
-    owner_url: str
-    profile_url: str
+    location: str | None
+    modified_at: str | None
+    occupation: str | None
+    owner_name: str | None
+    owner_url: str | None
+    profile_url: str | None
     project_count: int
-    project_id: str
-    project_title: str
-    project_url: str
-    published_at: str
+    project_id: str | None
+    project_title: str | None
+    project_url: str | None
+    published_at: str | None
     tags: list[str]
-    username: str
+    username: str | None
 
 
 class BuyMeACoffeeProviderData(TypedDict, total=False):
-    bio: str
-    creator_handle: str
-    display_name: str
-    profile_image_url: str
-    support_url: str
+    bio: str | None
+    creator_handle: str | None
+    display_name: str | None
+    profile_image_url: str | None
+    support_url: str | None
     supporter_count: int
     supporter_count_approximate: bool
-    supporter_count_text: str
-    tagline: str
+    supporter_count_text: str | None
+    tagline: str | None
 
 
 class ChzzkProviderData(TypedDict, total=False):
-    channel_id: str
-    channel_image_url: str
-    channel_name: str
+    channel_id: str | None
+    channel_image_url: str | None
+    channel_name: str | None
     follower_count: int
     verified_mark: bool
 
@@ -104,49 +104,49 @@ class DiscordProviderData(TypedDict, total=False):
     approximate_member_count: int
     approximate_presence_count: int
     expires_at: str | None
-    guild_banner_url: str
-    guild_description: str
-    guild_icon_url: str
-    guild_name: str
-    invite_code: str
-    invite_url: str
+    guild_banner_url: str | None
+    guild_description: str | None
+    guild_icon_url: str | None
+    guild_name: str | None
+    invite_code: str | None
+    invite_url: str | None
 
 
 class DribbbleProviderData(TypedDict, total=False):
-    author_name: str
-    bio: str
-    display_name: str
-    image_url: str
-    profile_image_url: str
-    published_at: str
-    shot_id: str
-    title: str
-    username: str
+    author_name: str | None
+    bio: str | None
+    display_name: str | None
+    image_url: str | None
+    profile_image_url: str | None
+    published_at: str | None
+    shot_id: str | None
+    title: str | None
+    username: str | None
 
 
 class FacebookProviderData(TypedDict, total=False):
-    author_image_url: str
-    author_name: str
-    author_url: str
+    author_image_url: str | None
+    author_name: str | None
+    author_url: str | None
     available: bool
     comment_count: int
-    created_at: str
-    description: str
-    display_name: str
+    created_at: str | None
+    description: str | None
+    display_name: str | None
     follower_count: int
-    image_url: str
+    image_url: str | None
     like_count: int
-    permalink: str
-    post_id: str
-    profile_id: str
-    profile_image_url: str
-    profile_url: str
+    permalink: str | None
+    post_id: str | None
+    profile_id: str | None
+    profile_image_url: str | None
+    profile_url: str | None
     reaction_count: int
     share_count: int
     talking_about_count: int
-    text: str
-    text_excerpt: str
-    username: str
+    text: str | None
+    text_excerpt: str | None
+    username: str | None
 
 
 class FigmaProviderData(TypedDict, total=False):
@@ -154,63 +154,63 @@ class FigmaProviderData(TypedDict, total=False):
 
 
 class GhostProviderDataAuthorsItem(TypedDict, total=False):
-    name: str
-    url: str
+    name: str | None
+    url: str | None
 
 
 class GhostProviderData(TypedDict, total=False):
-    author_name: str
-    author_url: str
+    author_name: str | None
+    author_url: str | None
     authors: list[GhostProviderDataAuthorsItem]
-    canonical_url: str
+    canonical_url: str | None
     content_api_used: bool
-    content_html: str
-    cover_image_url: str
-    excerpt: str
-    feature_image_url: str
-    generator: str
-    logo_url: str
-    name: str
-    post_slug: str
-    publication_description: str
-    publication_name: str
-    publication_url: str
-    published_at: str
-    publisher_name: str
+    content_html: str | None
+    cover_image_url: str | None
+    excerpt: str | None
+    feature_image_url: str | None
+    generator: str | None
+    logo_url: str | None
+    name: str | None
+    post_slug: str | None
+    publication_description: str | None
+    publication_name: str | None
+    publication_url: str | None
+    published_at: str | None
+    publisher_name: str | None
     reading_time_minutes: int
-    rss_url: str
+    rss_url: str | None
     tags: list[str]
-    title: str
-    updated_at: str
-    url: str
+    title: str | None
+    updated_at: str | None
+    url: str | None
 
 
 class GithubProviderData(TypedDict, total=False):
-    account_type: str
+    account_type: str | None
     followers: int
     fork_count: int
-    full_name: str
-    github_contribution_graph: str
-    name: str
-    owner: str
+    full_name: str | None
+    github_contribution_graph: str | None
+    name: str | None
+    owner: str | None
     public_members: int
     public_repos: int
-    pushed_at: str
+    pushed_at: str | None
     star_count: int
-    username: str
+    username: str | None
     uses_custom_open_graph_image: bool
 
 
 class GooglePlayProviderData(TypedDict, total=False):
-    app_name: str
-    category: str
-    content_rating: str
-    developer_name: str
-    developer_url: str
-    operating_system: str
-    package_name: str
+    app_name: str | None
+    category: str | None
+    content_rating: str | None
+    developer_name: str | None
+    developer_url: str | None
+    operating_system: str | None
+    package_name: str | None
     price: float | str | None
-    price_currency: str
+    price_currency: str | None
     rating: float
     rating_count: int
 
@@ -230,7 +230,7 @@ class GumroadProviderData(TypedDict, total=False):
     creator_handle: str | None
     creator_id: str | int | None
     currency: str | None
-    description: str
+    description: str | None
     display_name: str | None
     image_url: str | None
     is_pay_what_you_want: bool
@@ -256,165 +256,165 @@ class GumroadProviderData(TypedDict, total=False):
 
 
 class HashnodeProviderData(TypedDict, total=False):
-    author_name: str
-    author_username: str
-    bio: str
-    description: str
-    display_name: str
-    image_url: str
-    logo_url: str
-    modified_at: str
-    owner_name: str
-    profile_image_url: str
-    profile_url: str
-    publication_name: str
-    publication_url: str
-    published_at: str
-    slug: str
+    author_name: str | None
+    author_username: str | None
+    bio: str | None
+    description: str | None
+    display_name: str | None
+    image_url: str | None
+    logo_url: str | None
+    modified_at: str | None
+    owner_name: str | None
+    profile_image_url: str | None
+    profile_url: str | None
+    publication_name: str | None
+    publication_url: str | None
+    published_at: str | None
+    slug: str | None
     social_links: list[str]
-    title: str
-    username: str
+    title: str | None
+    username: str | None
 
 
 class InstagramProviderDataRecentPostsItem(TypedDict, total=False):
-    shortcode: str
-    permalink: str
-    thumbnail_url: str
+    shortcode: str | None
+    permalink: str | None
+    thumbnail_url: str | None
 
 
 class InstagramProviderData(TypedDict, total=False):
-    caption: str
+    caption: str | None
     comment_count: int
     follower_count: int
     following_count: int
     like_count: int
     post_count: int
     recent_posts: list[InstagramProviderDataRecentPostsItem]
-    shortcode: str
-    username: str
+    shortcode: str | None
+    username: str | None
 
 
 class KoFiProviderData(TypedDict, total=False):
-    bio: str
-    creator_handle: str
-    display_name: str
-    profile_image_url: str
-    support_url: str
+    bio: str | None
+    creator_handle: str | None
+    display_name: str | None
+    profile_image_url: str | None
+    support_url: str | None
     supporter_count: int
     supporter_count_approximate: bool
-    supporter_count_text: str
+    supporter_count_text: str | None
 
 
 class LinkedinProviderData(TypedDict, total=False):
-    bio: str
-    company_name: str
-    description: str
+    bio: str | None
+    company_name: str | None
+    description: str | None
     followers_count: int
-    full_name: str
-    headline: str
-    location: str
-    logo_url: str
-    organization_slug: str
-    person_slug: str
-    profile_image_url: str
-    website_url: str
+    full_name: str | None
+    headline: str | None
+    location: str | None
+    logo_url: str | None
+    organization_slug: str | None
+    person_slug: str | None
+    profile_image_url: str | None
+    website_url: str | None
 
 
 class MediumProviderDataItemsItem(TypedDict, total=False):
-    title: str
-    url: str
-    published_at: str
-    author_name: str
-    summary: str
-    image_url: str
+    title: str | None
+    url: str | None
+    published_at: str | None
+    author_name: str | None
+    summary: str | None
+    image_url: str | None
     tags: list[str]
 
 
 class MediumProviderDataStoriesItem(TypedDict, total=False):
-    title: str
-    url: str
-    published_at: str
-    author_name: str
-    summary: str
-    image_url: str
+    title: str | None
+    url: str | None
+    published_at: str | None
+    author_name: str | None
+    summary: str | None
+    image_url: str | None
     tags: list[str]
 
 
 class MediumProviderData(TypedDict, total=False):
-    author_name: str
-    author_url: str
-    description: str
-    display_name: str
-    feed_url: str
-    handle: str
-    image_url: str
+    author_name: str | None
+    author_url: str | None
+    description: str | None
+    display_name: str | None
+    feed_url: str | None
+    handle: str | None
+    image_url: str | None
     item_count: int
     items: list[MediumProviderDataItemsItem]
-    permalink: str
-    publication_description: str
-    publication_image_url: str
-    publication_name: str
-    publication_url: str
-    published_at: str
-    slug: str
+    permalink: str | None
+    publication_description: str | None
+    publication_image_url: str | None
+    publication_name: str | None
+    publication_url: str | None
+    published_at: str | None
+    slug: str | None
     stories: list[MediumProviderDataStoriesItem]
     story_count: int
-    summary: str
+    summary: str | None
     tags: list[str]
-    title: str
-    url: str
+    title: str | None
+    url: str | None
 
 
 class NoteProviderData(TypedDict, total=False):
     article_count: int
-    author_name: str
-    author_username: str
-    bio: str
+    author_name: str | None
+    author_username: str | None
+    bio: str | None
     comment_count: int
-    creator_id: str
-    description: str
-    display_name: str
+    creator_id: str | None
+    description: str | None
+    display_name: str | None
     external_links: list[str]
     follower_count: int
     following_count: int
-    header_image_url: str
-    image_url: str
+    header_image_url: str | None
+    image_url: str | None
     is_official: bool
     is_published: bool
-    note_id: str
-    profile_image_url: str
-    published_at: str
-    slug: str
-    title: str
-    username: str
+    note_id: str | None
+    profile_image_url: str | None
+    published_at: str | None
+    slug: str | None
+    title: str | None
+    username: str | None
 
 
 class PatreonProviderData(TypedDict, total=False):
-    about: str
-    creator_handle: str
-    creator_name: str
-    creator_url: str
-    description: str
-    image_url: str
-    modified_at: str
-    post_id: str
-    profile_image_url: str
-    published_at: str
+    about: str | None
+    creator_handle: str | None
+    creator_name: str | None
+    creator_url: str | None
+    description: str | None
+    image_url: str | None
+    modified_at: str | None
+    post_id: str | None
+    profile_image_url: str | None
+    published_at: str | None
     social_links: list[str]
-    title: str
+    title: str | None
 
 
 class PinterestProviderData(TypedDict, total=False):
-    author_name: str
-    author_url: str
-    description: str
-    embed_text: str
+    author_name: str | None
+    author_url: str | None
+    description: str | None
+    embed_text: str | None
     height: int
-    pin_id: str
-    resolved_url: str
-    resource_type: str
-    thumbnail_url: str
-    title: str
+    pin_id: str | None
+    resolved_url: str | None
+    resource_type: str | None
+    thumbnail_url: str | None
+    title: str | None
     width: int
 
 
@@ -456,12 +456,12 @@ class ProductHuntProviderData(TypedDict, total=False):
 
 
 class RedditProviderData(TypedDict, total=False):
-    author_name: str
-    embed_html: str
+    author_name: str | None
+    embed_html: str | None
     height: int
-    post_id: str
-    thumbnail_url: str
-    title: str
+    post_id: str | None
+    thumbnail_url: str | None
+    title: str | None
     width: int
 
 
@@ -471,231 +471,231 @@ class RssProviderData(TypedDict, total=False):
 
 class SoopProviderData(TypedDict, total=False):
     favorite_count: int
-    profile_image: str
-    profile_text: str
-    station_name: str
-    station_no: str
-    station_title: str
-    user_id: str
-    user_name: str
+    profile_image: str | None
+    profile_text: str | None
+    station_name: str | None
+    station_no: str | None
+    station_title: str | None
+    user_id: str | None
+    user_name: str | None
 
 
 class SoundcloudProviderDataEmbed(TypedDict, total=False):
-    author_name: str
-    author_url: str
+    author_name: str | None
+    author_url: str | None
     height: int
-    player_url: str
-    thumbnail_url: str
+    player_url: str | None
+    thumbnail_url: str | None
     width: int
 
 
 class SoundcloudProviderDataTracksItem(TypedDict, total=False):
-    artist_name: str
-    artist_url: str
-    artwork_url: str
+    artist_name: str | None
+    artist_url: str | None
+    artwork_url: str | None
     duration_ms: int
-    genre: str
+    genre: str | None
     likes_count: int
-    permalink_url: str
+    permalink_url: str | None
     playback_count: int
-    resource_id: str
-    title: str
+    resource_id: str | None
+    title: str | None
 
 
 class SoundcloudProviderData(TypedDict, total=False):
-    artist_avatar_url: str
-    artist_name: str
-    artist_url: str
-    artwork_url: str
-    avatar_url: str
-    city: str
+    artist_avatar_url: str | None
+    artist_name: str | None
+    artist_url: str | None
+    artwork_url: str | None
+    avatar_url: str | None
+    city: str | None
     comment_count: int
     comments_count: int
-    country_code: str
-    created_at: str
-    description: str
-    display_name: str
+    country_code: str | None
+    created_at: str | None
+    description: str | None
+    display_name: str | None
     download_count: int
     duration_ms: int
     embed: SoundcloudProviderDataEmbed
     followers_count: int
     followings_count: int
-    full_name: str
-    genre: str
+    full_name: str | None
+    genre: str | None
     is_album: bool
-    isrc: str
-    last_modified: str
-    license: str
+    isrc: str | None
+    last_modified: str | None
+    license: str | None
     likes_count: int
-    owner_avatar_url: str
-    owner_name: str
-    owner_url: str
-    permalink_url: str
+    owner_avatar_url: str | None
+    owner_name: str | None
+    owner_url: str | None
+    permalink_url: str | None
     playback_count: int
     playlist_count: int
-    profile_url: str
-    release_date: str
+    profile_url: str | None
+    release_date: str | None
     reposts_count: int
-    resource_id: str
-    resource_type: str
-    sharing: str
-    tag_list: str
-    title: str
+    resource_id: str | None
+    resource_type: str | None
+    sharing: str | None
+    tag_list: str | None
+    title: str | None
     track_count: int
     tracks: list[SoundcloudProviderDataTracksItem]
-    urn: str
-    username: str
+    urn: str | None
+    username: str | None
     verified: bool
 
 
 class SpotifyProviderDataPreview(TypedDict, total=False):
-    date: str
-    title: str
-    type: str
-    track: str
-    description: str
-    artist: str
-    image: str
-    audio: str
-    link: str
-    embed: str
+    date: str | None
+    title: str | None
+    type: str | None
+    track: str | None
+    description: str | None
+    artist: str | None
+    image: str | None
+    audio: str | None
+    link: str | None
+    embed: str | None
 
 
 class SpotifyProviderDataTracksItem(TypedDict, total=False):
-    artist: str
+    artist: str | None
     duration: float
-    name: str
-    preview_url: str
-    uri: str
+    name: str | None
+    preview_url: str | None
+    uri: str | None
 
 
 class SpotifyProviderData(TypedDict, total=False):
-    embed_url: str
+    embed_url: str | None
     monthly_listeners_count: int
     monthly_listeners_count_approximate: bool
-    monthly_listeners_text: str
-    open_url: str
+    monthly_listeners_text: str | None
+    open_url: str | None
     preview: SpotifyProviderDataPreview
-    resource_id: str
-    resource_type: str
-    spotify_uri: str
+    resource_id: str | None
+    resource_type: str | None
+    spotify_uri: str | None
     tracks: list[SpotifyProviderDataTracksItem]
 
 
 class SubstackProviderDataAuthorsItem(TypedDict, total=False):
-    name: str
-    handle: str
-    profile_url: str
+    name: str | None
+    handle: str | None
+    profile_url: str | None
 
 
 class SubstackProviderDataItemsItem(TypedDict, total=False):
-    title: str
-    url: str
-    published_at: str
-    author: str
-    summary: str
+    title: str | None
+    url: str | None
+    published_at: str | None
+    author: str | None
+    summary: str | None
 
 
 class SubstackProviderDataPublicationsItem(TypedDict, total=False):
-    name: str
-    url: str
-    description: str
+    name: str | None
+    url: str | None
+    description: str | None
 
 
 class SubstackProviderData(TypedDict, total=False):
-    audience: str
+    audience: str | None
     authors: list[SubstackProviderDataAuthorsItem]
-    display_name: str
-    feed_url: str
-    handle: str
+    display_name: str | None
+    feed_url: str | None
+    handle: str | None
     item_count: int
     items: list[SubstackProviderDataItemsItem]
-    name: str
-    permalink: str
-    post_id: str
-    post_type: str
-    profile_url: str
-    publication_description: str
-    publication_image_url: str
-    publication_name: str
-    publication_url: str
+    name: str | None
+    permalink: str | None
+    post_id: str | None
+    post_type: str | None
+    profile_url: str | None
+    publication_description: str | None
+    publication_image_url: str | None
+    publication_name: str | None
+    publication_url: str | None
     publications: list[SubstackProviderDataPublicationsItem]
-    published_at: str
-    slug: str
-    subscribe_url: str
-    subtitle: str
+    published_at: str | None
+    slug: str | None
+    subscribe_url: str | None
+    subtitle: str | None
 
 
 class ThreadsProviderData(TypedDict, total=False):
     follower_count: int
     follower_count_approximate: bool
     like_count: int
-    permalink: str
-    post_id: str
-    profile_url: str
-    text: str
-    username: str
+    permalink: str | None
+    post_id: str | None
+    profile_url: str | None
+    text: str | None
+    username: str | None
 
 
 class TiktokProviderData(TypedDict, total=False):
-    avatar_url: str
-    bio: str
+    avatar_url: str | None
+    bio: str | None
     follower_count: int
-    username: str
-    video_id: str
+    username: str | None
+    video_id: str | None
     view_count: int
 
 
 class TwitchProviderData(TypedDict, total=False):
-    display_name: str
+    display_name: str | None
     follower_count: int
-    image_url: str
-    login: str
-    thumbnail_url: str
-    user_id: str
-    user_login: str
-    video_id: str
+    image_url: str | None
+    login: str | None
+    thumbnail_url: str | None
+    user_id: str | None
+    user_login: str | None
+    video_id: str | None
     view_count: int
 
 
 class XProviderDataEntitiesHashtagsItem(TypedDict, total=False):
     indices: list[int]
-    text: str
-    expanded_url: str
-    display_url: str
-    screen_name: str
+    text: str | None
+    expanded_url: str | None
+    display_url: str | None
+    screen_name: str | None
 
 
 class XProviderDataEntitiesUrlsItem(TypedDict, total=False):
     indices: list[int]
-    text: str
-    expanded_url: str
-    display_url: str
-    screen_name: str
+    text: str | None
+    expanded_url: str | None
+    display_url: str | None
+    screen_name: str | None
 
 
 class XProviderDataEntitiesUserMentionsItem(TypedDict, total=False):
     indices: list[int]
-    text: str
-    expanded_url: str
-    display_url: str
-    screen_name: str
+    text: str | None
+    expanded_url: str | None
+    display_url: str | None
+    screen_name: str | None
 
 
 class XProviderDataEntitiesSymbolsItem(TypedDict, total=False):
     indices: list[int]
-    text: str
-    expanded_url: str
-    display_url: str
-    screen_name: str
+    text: str | None
+    expanded_url: str | None
+    display_url: str | None
+    screen_name: str | None
 
 
 class XProviderDataEntitiesMediaItem(TypedDict, total=False):
     indices: list[int]
-    text: str
-    expanded_url: str
-    display_url: str
-    screen_name: str
+    text: str | None
+    expanded_url: str | None
+    display_url: str | None
+    screen_name: str | None
 
 
 class XProviderDataEntities(TypedDict, total=False):
@@ -712,8 +712,8 @@ class XProviderDataMediaDetailsItemOriginalInfo(TypedDict, total=False):
 
 
 class XProviderDataMediaDetailsItemVideoInfoVariantsItem(TypedDict, total=False):
-    url: str
-    content_type: str
+    url: str | None
+    content_type: str | None
     bitrate: float
 
 
@@ -722,55 +722,55 @@ class XProviderDataMediaDetailsItemVideoInfo(TypedDict, total=False):
 
 
 class XProviderDataMediaDetailsItem(TypedDict, total=False):
-    media_url_https: str
-    type: str
-    ext_alt_text: str
+    media_url_https: str | None
+    type: str | None
+    ext_alt_text: str | None
     original_info: XProviderDataMediaDetailsItemOriginalInfo
     video_info: XProviderDataMediaDetailsItemVideoInfo
 
 
 class XProviderDataNoteTweet(TypedDict, total=False):
-    id: str
+    id: str | None
 
 
 class XProviderDataQuotedTweetEntitiesHashtagsItem(TypedDict, total=False):
     indices: list[int]
-    text: str
-    expanded_url: str
-    display_url: str
-    screen_name: str
+    text: str | None
+    expanded_url: str | None
+    display_url: str | None
+    screen_name: str | None
 
 
 class XProviderDataQuotedTweetEntitiesUrlsItem(TypedDict, total=False):
     indices: list[int]
-    text: str
-    expanded_url: str
-    display_url: str
-    screen_name: str
+    text: str | None
+    expanded_url: str | None
+    display_url: str | None
+    screen_name: str | None
 
 
 class XProviderDataQuotedTweetEntitiesUserMentionsItem(TypedDict, total=False):
     indices: list[int]
-    text: str
-    expanded_url: str
-    display_url: str
-    screen_name: str
+    text: str | None
+    expanded_url: str | None
+    display_url: str | None
+    screen_name: str | None
 
 
 class XProviderDataQuotedTweetEntitiesSymbolsItem(TypedDict, total=False):
     indices: list[int]
-    text: str
-    expanded_url: str
-    display_url: str
-    screen_name: str
+    text: str | None
+    expanded_url: str | None
+    display_url: str | None
+    screen_name: str | None
 
 
 class XProviderDataQuotedTweetEntitiesMediaItem(TypedDict, total=False):
     indices: list[int]
-    text: str
-    expanded_url: str
-    display_url: str
-    screen_name: str
+    text: str | None
+    expanded_url: str | None
+    display_url: str | None
+    screen_name: str | None
 
 
 class XProviderDataQuotedTweetEntities(TypedDict, total=False):
@@ -782,22 +782,22 @@ class XProviderDataQuotedTweetEntities(TypedDict, total=False):
 
 
 class XProviderDataQuotedTweetUserHighlightedLabelBadge(TypedDict, total=False):
-    url: str
+    url: str | None
 
 
 class XProviderDataQuotedTweetUserHighlightedLabel(TypedDict, total=False):
-    description: str
+    description: str | None
     badge: XProviderDataQuotedTweetUserHighlightedLabelBadge
 
 
 class XProviderDataQuotedTweetUser(TypedDict, total=False):
-    id_str: str
-    name: str
-    profile_image_url_https: str
-    profile_image_shape: str
-    screen_name: str
+    id_str: str | None
+    name: str | None
+    profile_image_url_https: str | None
+    profile_image_shape: str | None
+    screen_name: str | None
     verified: bool
-    verified_type: str
+    verified_type: str | None
     is_blue_verified: bool
     highlighted_label: XProviderDataQuotedTweetUserHighlightedLabel
 
@@ -810,8 +810,8 @@ class XProviderDataQuotedTweetMediaDetailsItemOriginalInfo(TypedDict, total=Fals
 class XProviderDataQuotedTweetMediaDetailsItemVideoInfoVariantsItem(
     TypedDict, total=False
 ):
-    url: str
-    content_type: str
+    url: str | None
+    content_type: str | None
     bitrate: float
 
 
@@ -820,17 +820,17 @@ class XProviderDataQuotedTweetMediaDetailsItemVideoInfo(TypedDict, total=False):
 
 
 class XProviderDataQuotedTweetMediaDetailsItem(TypedDict, total=False):
-    media_url_https: str
-    type: str
-    ext_alt_text: str
+    media_url_https: str | None
+    type: str | None
+    ext_alt_text: str | None
     original_info: XProviderDataQuotedTweetMediaDetailsItemOriginalInfo
     video_info: XProviderDataQuotedTweetMediaDetailsItemVideoInfo
 
 
 class XProviderDataQuotedTweet(TypedDict, total=False):
-    id_str: str
-    text: str
-    lang: str
+    id_str: str | None
+    text: str | None
+    lang: str | None
     display_text_range: list[int]
     entities: XProviderDataQuotedTweetEntities
     user: XProviderDataQuotedTweetUser
@@ -838,80 +838,80 @@ class XProviderDataQuotedTweet(TypedDict, total=False):
 
 
 class XProviderDataUserHighlightedLabelBadge(TypedDict, total=False):
-    url: str
+    url: str | None
 
 
 class XProviderDataUserHighlightedLabel(TypedDict, total=False):
-    description: str
+    description: str | None
     badge: XProviderDataUserHighlightedLabelBadge
 
 
 class XProviderDataUser(TypedDict, total=False):
-    id_str: str
-    name: str
-    profile_image_url_https: str
-    profile_image_shape: str
-    screen_name: str
+    id_str: str | None
+    name: str | None
+    profile_image_url_https: str | None
+    profile_image_shape: str | None
+    screen_name: str | None
     verified: bool
-    verified_type: str
+    verified_type: str | None
     is_blue_verified: bool
     highlighted_label: XProviderDataUserHighlightedLabel
 
 
 class XProviderData(TypedDict, total=False):
-    created_at: str
+    created_at: str | None
     display_text_range: list[int]
     entities: XProviderDataEntities
     favorite_count: float
     conversation_count: float
     follower_count: int
     follower_count_approximate: bool
-    id_str: str
-    in_reply_to_screen_name: str
-    in_reply_to_status_id_str: str
-    lang: str
+    id_str: str | None
+    in_reply_to_screen_name: str | None
+    in_reply_to_status_id_str: str | None
+    lang: str | None
     media_details: list[XProviderDataMediaDetailsItem]
     note_tweet: XProviderDataNoteTweet
     quoted_tweet: XProviderDataQuotedTweet
-    text: str
+    text: str | None
     user: XProviderDataUser
 
 
 class YoutubeProviderData(TypedDict, total=False):
-    channel_id: str
-    channel_image_url: str
-    channel_title: str
+    channel_id: str | None
+    channel_image_url: str | None
+    channel_title: str | None
     recent_video_thumbnail_urls: list[str]
     subscriber_count: int
     view_count: int
-    video_id: str
+    video_id: str | None
 
 
 class YoutubeMusicProviderData(TypedDict, total=False):
-    album_id: str
-    album_image_url: str
-    artist_id: str
-    artist_image_url: str
-    artist_name: str
-    channel_avatar_url: str
-    channel_id: str
-    channel_image_url: str
+    album_id: str | None
+    album_image_url: str | None
+    artist_id: str | None
+    artist_image_url: str | None
+    artist_name: str | None
+    channel_avatar_url: str | None
+    channel_id: str | None
+    channel_image_url: str | None
     like_count: int
     monthly_audience_count: int
     monthly_audience_count_approximate: bool
-    monthly_audience_text: str
-    owner_image_url: str
-    owner_name: str
-    playlist_id: str
-    playlist_image_url: str
-    playlist_title: str
+    monthly_audience_text: str | None
+    owner_image_url: str | None
+    owner_name: str | None
+    playlist_id: str | None
+    playlist_image_url: str | None
+    playlist_title: str | None
     subscriber_count: int
     subscriber_count_approximate: bool
-    total_duration_approximate: str
+    total_duration_approximate: str | None
     total_duration_seconds: int
     track_count: int
-    video_id: str
-    video_image_url: str
+    video_id: str | None
+    video_image_url: str | None
     view_count: int
     year: int
 

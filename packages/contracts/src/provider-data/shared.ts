@@ -1,6 +1,7 @@
 import { Type } from "typebox";
 
-export const string = Type.Optional(Type.String());
+// Emitted scalar string fields without a value are represented as null.
+export const string = Type.Optional(Type.Union([Type.String(), Type.Null()]));
 export const integer = Type.Optional(Type.Integer());
 export const number = Type.Optional(Type.Number());
 export const boolean = Type.Optional(Type.Boolean());

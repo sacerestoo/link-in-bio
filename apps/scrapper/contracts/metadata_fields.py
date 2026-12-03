@@ -14,9 +14,3 @@ class MetadataFields(TypedDict):
     type: str
     canonical_url: str
     favicon_url: str
-
-
-class MetadataResponseFields(MetadataFields):
-    target_type: str | None
-    fetcher: FetcherName
-    is_fallback: bool

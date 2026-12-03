@@ -15,10 +15,12 @@ export const GenericProviderRenderer = ({
         metadata={metadata}
       />
       <p className="min-w-0 leading-relaxed font-medium wrap-break-word">
-        {metadata.title}
+        {metadata.title ??
+          metadata.site_name ??
+          new URL(metadata.final_url).hostname}
       </p>
     </div>
-    {metadata.image_url === "" ? (
+    {metadata.image_url === null || metadata.image_url === "" ? (
       <div
         aria-hidden="true"
         className="aspect-video w-full rounded-md bg-secondary object-cover"

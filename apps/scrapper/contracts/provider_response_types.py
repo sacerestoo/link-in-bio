@@ -1,7 +1,7 @@
-# Generated from packages/contracts/src/provider-data.ts. Do not edit.
+# Generated from packages/contracts/src/metadata.ts and provider-data.ts. Do not edit.
 from typing import Literal, TypeAlias
 
-from contracts.metadata_fields import MetadataResponseFields
+from contracts.metadata_response_fields import MetadataResponseFields
 from contracts.provider_data_types import (
     AppleMusicProviderData,
     AppStoreProviderData,
