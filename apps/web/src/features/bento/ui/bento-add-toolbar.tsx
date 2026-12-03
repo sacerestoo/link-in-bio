@@ -11,6 +11,7 @@ import { Button } from "@grabbin/ui/components/button";
 import { useRef, type ReactElement } from "react";
 import { useBentoMediaAdder } from "../hooks/use-bento-media-adder";
 import { reduceBentoItems } from "../reducer";
+import { BentoLinkAddPopover } from "./bento-link-add-popover";
 
 type BentoAddToolbarProps = Readonly<{
   handle: Handle;
@@ -87,6 +88,8 @@ export function BentoAddToolbar({
   return (
     <div className="flex flex-row items-center gap-2 rounded-2xl p-2 shadow-default">
       <BentoAddToolbarActions
+        items={items}
+        onItemsChange={onItemsChange}
         onTextAdd={onTextAdd}
         onMapAdd={onMapAdd}
         onMediaAdd={onMediaAdd}
@@ -105,17 +108,24 @@ export function BentoAddToolbar({
 }
 
 function BentoAddToolbarActions({
+  items,
+  onItemsChange,
   onTextAdd,
   onMapAdd,
   onMediaAdd,
 }: Readonly<{
+  items: readonly BentoItem[];
+  onItemsChange: (items: readonly BentoItem[]) => void;
   onTextAdd: () => void;
   onMapAdd: () => void;
   onMediaAdd: () => void;
 }>): ReactElement {
   return (
     <>
-      <Button variant="ghost">link</Button>
+      <BentoLinkAddPopover
+        items={items}
+        onItemsChange={onItemsChange}
+      />
       <Button
         type="button"
         variant="ghost"

@@ -1,5 +1,8 @@
 import type { Handle } from "@grabbin/domain/page";
-import { bentoMediaUploadResponseContract } from "@/features/bento/contracts";
+import {
+  bentoLinkMetadataResponseContract,
+  bentoMediaUploadResponseContract,
+} from "@/features/bento/contracts";
 import { api, type ApiClient } from "@/lib/api-client";
 import { readJson } from "@/lib/contract";
 import {
@@ -13,6 +16,16 @@ export type BentoMediaUploadTask = Readonly<{
   objectKey: string;
   completion: Promise<void>;
 }>;
+
+export const fetchBentoLinkMetadata = async (
+  url: string,
+  client: ApiClient = api,
+) => {
+  const response = await client.v1.metadata.$get({
+    query: { url, mode: "fetcher" },
+  });
+  return readJson(bentoLinkMetadataResponseContract, response);
+};
 
 const requestBentoMediaUpload = async (
   handle: Handle,
