@@ -3,7 +3,7 @@ from collections.abc import Mapping
 
 from scrapling.fetchers import Fetcher
 
-from contracts.metadata_fields import MetadataResponseFields
+from contracts.metadata_response_fields import MetadataResponseFields
 from contracts.settings import ADAPTIVE_SELECTORS_ENABLED
 from sources.fetcher import FETCH_OPTIONS
 
@@ -47,12 +47,14 @@ def assert_common_response(response: Mapping[str, object], requested_url: str) -
     assert isinstance(response["final_url"], str) and response["final_url"]
     http_status = response["http_status"]
     assert isinstance(http_status, int) and 200 <= http_status < 300
-    assert isinstance(response["title"], str)
-    assert isinstance(response["description"], str)
-    assert isinstance(response["image_url"], str)
-    assert isinstance(response["site_name"], str)
-    assert isinstance(response["type"], str)
-    assert isinstance(response["canonical_url"], str)
-    assert isinstance(response["favicon_url"], str)
+    assert response["title"] is None or isinstance(response["title"], str)
+    assert response["description"] is None or isinstance(response["description"], str)
+    assert response["image_url"] is None or isinstance(response["image_url"], str)
+    assert response["site_name"] is None or isinstance(response["site_name"], str)
+    assert response["type"] is None or isinstance(response["type"], str)
+    assert response["canonical_url"] is None or isinstance(
+        response["canonical_url"], str
+    )
+    assert response["favicon_url"] is None or isinstance(response["favicon_url"], str)
     assert isinstance(response["provider_data"], dict)
     _assert_snake_case_keys(response)

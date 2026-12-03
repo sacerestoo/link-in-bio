@@ -51,7 +51,14 @@ def _normalize_response_value(value: object) -> object:
             for key, item in value.items()
         }
     if isinstance(value, (list, tuple)):
-        return [_normalize_response_value(item) for item in value]
+        return [
+            _normalize_response_value(item)
+            if isinstance(item, (Mapping, list, tuple))
+            else item
+            for item in value
+        ]
+    if value == "":
+        return None
     return value
 
 
@@ -80,6 +87,13 @@ def build_metadata_response(
         MetadataResponse,
         {
             **metadata,
+            "title": metadata["title"] or None,
+            "description": metadata["description"] or None,
+            "image_url": metadata["image_url"] or None,
+            "site_name": metadata["site_name"] or None,
+            "type": metadata["type"] or None,
+            "canonical_url": metadata["canonical_url"] or None,
+            "favicon_url": metadata["favicon_url"] or None,
             "target_type": target_type,
             "provider_data": normalized_provider_data,
             "fetcher": fetcher,
