@@ -8,7 +8,8 @@ import {
 } from "@grabbin/domain/bento-map";
 import { BENTO_MEDIA_CONTENT_TYPES } from "@grabbin/domain/bento-media";
 import { Button } from "@grabbin/ui/components/button";
-import { useRef, type ReactElement } from "react";
+import { Fragment, useRef, type ReactElement } from "react";
+import { useBentoLinkAdder } from "../hooks/use-bento-link-adder";
 import { useBentoMediaAdder } from "../hooks/use-bento-media-adder";
 import { reduceBentoItems } from "../reducer";
 import { BentoLinkAddPopover } from "./bento-link-add-popover";
@@ -28,6 +29,10 @@ export function BentoAddToolbar({
 
   const { onMediaFileChange } = useBentoMediaAdder({
     handle,
+    items,
+    onItemsChange,
+  });
+  const { isPending: isLinkPending, onLinkAdd } = useBentoLinkAdder({
     items,
     onItemsChange,
   });
@@ -88,8 +93,8 @@ export function BentoAddToolbar({
   return (
     <div className="flex flex-row items-center gap-2 rounded-2xl p-2 shadow-default">
       <BentoAddToolbarActions
-        items={items}
-        onItemsChange={onItemsChange}
+        isLinkPending={isLinkPending}
+        onLinkAdd={onLinkAdd}
         onTextAdd={onTextAdd}
         onMapAdd={onMapAdd}
         onMediaAdd={onMediaAdd}
@@ -108,23 +113,23 @@ export function BentoAddToolbar({
 }
 
 function BentoAddToolbarActions({
-  items,
-  onItemsChange,
+  isLinkPending,
+  onLinkAdd,
   onTextAdd,
   onMapAdd,
   onMediaAdd,
 }: Readonly<{
-  items: readonly BentoItem[];
-  onItemsChange: (items: readonly BentoItem[]) => void;
+  isLinkPending: boolean;
+  onLinkAdd: (url: string) => Promise<void>;
   onTextAdd: () => void;
   onMapAdd: () => void;
   onMediaAdd: () => void;
 }>): ReactElement {
   return (
-    <>
+    <Fragment>
       <BentoLinkAddPopover
-        items={items}
-        onItemsChange={onItemsChange}
+        isPending={isLinkPending}
+        onLinkAdd={onLinkAdd}
       />
       <Button
         type="button"
@@ -150,6 +155,6 @@ function BentoAddToolbarActions({
       >
         media
       </Button>
-    </>
+    </Fragment>
   );
 }

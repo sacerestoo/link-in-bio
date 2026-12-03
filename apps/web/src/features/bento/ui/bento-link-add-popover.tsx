@@ -1,6 +1,5 @@
 "use client";
 
-import type { BentoItem } from "@grabbin/domain/bento";
 import { Button } from "@grabbin/ui/components/button";
 import {
   InputGroup,
@@ -17,27 +16,22 @@ import {
 } from "@grabbin/ui/components/popover";
 import { toast } from "@grabbin/ui/components/toast";
 import { useState, type ReactElement, type SubmitEvent } from "react";
-import { useBentoLinkAdder } from "../hooks/use-bento-link-adder";
 
 type BentoLinkAddPopoverProps = Readonly<{
-  items: readonly BentoItem[];
-  onItemsChange: (items: readonly BentoItem[]) => void;
+  isPending: boolean;
+  onLinkAdd: (url: string) => Promise<void>;
 }>;
 
 export function BentoLinkAddPopover({
-  items,
-  onItemsChange,
+  isPending,
+  onLinkAdd,
 }: BentoLinkAddPopoverProps): ReactElement {
   const [isOpen, setIsOpen] = useState(false);
   const [url, setUrl] = useState("");
-  const { isPending, onAddLink } = useBentoLinkAdder({
-    items,
-    onItemsChange,
-  });
 
   const onSubmitLink = async (value: string) => {
     try {
-      await onAddLink(value);
+      await onLinkAdd(value);
       setUrl("");
       setIsOpen(false);
     } catch (cause: unknown) {
@@ -73,21 +67,25 @@ export function BentoLinkAddPopover({
       <PopoverContent
         align="start"
         side="top"
-        className="w-80"
+        sideOffset={12}
+        className="w-80 p-0"
       >
-        <PopoverHeader>
-          <PopoverTitle>Add link</PopoverTitle>
+        <PopoverHeader hidden>
+          <PopoverTitle className={"sr-only"}>Add link</PopoverTitle>
         </PopoverHeader>
         <form onSubmit={onSubmit}>
-          <InputGroup>
+          <InputGroup
+            size={"xl"}
+            className="h-full! shadow-none has-[[data-slot=input-group-control]:focus-visible]:ring-0"
+          >
             <InputGroupInput
               autoCapitalize="none"
-              autoComplete="url"
+              autoComplete="off"
               autoCorrect="off"
               autoFocus
               inputMode="url"
               aria-label="Link URL"
-              placeholder="https://example.com"
+              placeholder="Add link..."
               value={url}
               onChange={(event) => {
                 setUrl(event.currentTarget.value);

@@ -79,7 +79,7 @@ export const useBentoLinkAdder = ({
     itemsRef.current = items;
   }, [items]);
 
-  const onAddLink = (url: string) =>
+  const onLinkAdd = (url: string) =>
     addBentoLinkItem({
       url,
       itemsRef,
@@ -87,5 +87,5 @@ export const useBentoLinkAdder = ({
       onItemsChange,
     });
 
-  return { isPending, onAddLink };
+  return { isPending, onLinkAdd };
 };
