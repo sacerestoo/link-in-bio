@@ -9,12 +9,17 @@ import {
   PopoverTitle,
 } from "@grabbin/ui/components/popover";
 import { overlay, useOverlayData } from "overlay-kit";
-import { useRef, useState, type ReactElement } from "react";
+import {
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactElement,
+} from "react";
 
 type BentoLinkControlProps = Readonly<{
   label: string;
   value: string;
-  onFinalFocus?: () => void;
+  onKeyboardDismiss?: () => void;
   onCommit: (value: string | undefined) => string | undefined | null;
 }>;
 
@@ -29,7 +34,7 @@ const normalizeLinkUrl = (value: string): string | undefined => {
 export function BentoLinkControl({
   label,
   value,
-  onFinalFocus,
+  onKeyboardDismiss,
   onCommit,
 }: BentoLinkControlProps): ReactElement {
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -59,7 +64,7 @@ export function BentoLinkControl({
         label={label}
         value={value}
         onCommit={onCommit}
-        onFinalFocus={onFinalFocus}
+        onKeyboardDismiss={onKeyboardDismiss}
       />
     ));
     setActiveOverlayId(overlayId);
@@ -101,7 +106,7 @@ function BentoLinkPopover({
   anchor,
   label,
   value,
-  onFinalFocus,
+  onKeyboardDismiss,
   onCommit,
 }: Readonly<{
   isOpen: boolean;
@@ -110,7 +115,7 @@ function BentoLinkPopover({
   anchor: HTMLButtonElement;
   label: string;
   value: string;
-  onFinalFocus?: () => void;
+  onKeyboardDismiss?: () => void;
   onCommit: BentoLinkControlProps["onCommit"];
 }>): ReactElement {
   const invalidRef = useRef(false);
@@ -119,18 +124,28 @@ function BentoLinkPopover({
     onClose();
     window.setTimeout(onUnmount, 200);
   };
-  const finalFocus =
-    onFinalFocus === undefined
+  const finalFocus: ComponentProps<typeof PopoverContent>["finalFocus"] =
+    onKeyboardDismiss === undefined
       ? false
-      : () => {
-          onFinalFocus();
+      : (closeType) => {
+          if (closeType === "keyboard") onKeyboardDismiss();
           return false;
         };
 
   return (
     <Popover
       open={isOpen}
-      onOpenChange={(nextOpen) => {
+      onOpenChange={(nextOpen, eventDetails) => {
+        const target = eventDetails.event.target;
+        if (
+          !nextOpen &&
+          eventDetails.reason === "outside-press" &&
+          target instanceof Node &&
+          anchor.contains(target)
+        ) {
+          eventDetails.cancel();
+          return;
+        }
         if (!nextOpen && !invalidRef.current) closePopover();
       }}
     >

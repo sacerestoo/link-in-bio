@@ -123,8 +123,17 @@ function TextBackgroundPaletteOverlay({
   return (
     <Popover
       open={isOpen}
-      onOpenChange={(nextOpen) => {
+      onOpenChange={(nextOpen, eventDetails) => {
         if (nextOpen) return;
+        const target = eventDetails.event.target;
+        if (
+          eventDetails.reason === "outside-press" &&
+          target instanceof Node &&
+          anchor.contains(target)
+        ) {
+          eventDetails.cancel();
+          return;
+        }
         onClose();
         window.setTimeout(onUnmount, 200);
       }}

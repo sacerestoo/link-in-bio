@@ -78,7 +78,7 @@ export function TextOptions({
           <BentoLinkControl
             label="Text"
             value={item.data.url ?? ""}
-            onFinalFocus={() => {
+            onKeyboardDismiss={() => {
               setOpen(false);
             }}
             onCommit={commitLink}
