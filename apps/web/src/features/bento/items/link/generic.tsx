@@ -1,9 +1,36 @@
 import type { ScrapperMetadataResponse } from "@grabbin/contracts/metadata";
+import { useDisplayedLinkImageUrl } from "../../hooks/use-displayed-link-image-url";
 import { ProviderIcon } from "./provider-icon";
 
 export type ProviderRendererProps = Readonly<{
   metadata: ScrapperMetadataResponse;
 }>;
+
+const LinkPreviewImage = ({
+  imageUrl,
+}: Readonly<{ imageUrl: string | null }>) => {
+  const { src, onError } = useDisplayedLinkImageUrl(imageUrl);
+  if (src === undefined)
+    return (
+      <div
+        aria-hidden="true"
+        className="aspect-video w-full rounded-md bg-secondary object-cover"
+      />
+    );
+
+  return (
+    <img
+      alt=""
+      className="aspect-video w-full rounded-md bg-secondary object-cover"
+      loading="lazy"
+      onError={() => {
+        onError(src);
+      }}
+      referrerPolicy="no-referrer"
+      src={src}
+    />
+  );
+};
 
 export const GenericProviderRenderer = ({
   metadata,
@@ -20,19 +47,6 @@ export const GenericProviderRenderer = ({
           new URL(metadata.final_url).hostname}
       </p>
     </div>
-    {metadata.image_url === null || metadata.image_url === "" ? (
-      <div
-        aria-hidden="true"
-        className="aspect-video w-full rounded-md bg-secondary object-cover"
-      />
-    ) : (
-      <img
-        alt=""
-        className="aspect-video w-full rounded-md bg-secondary object-cover"
-        loading="lazy"
-        referrerPolicy="no-referrer"
-        src={metadata.image_url}
-      />
-    )}
+    <LinkPreviewImage imageUrl={metadata.image_url} />
   </div>
 );

@@ -1,6 +1,7 @@
 "use client";
 
 import type { BentoItem } from "@grabbin/domain/bento";
+import type { Handle } from "@grabbin/domain/page";
 import {
   BENTO_GRID_CONFIG_BY_MODE,
   getBentoGridWidth,
@@ -40,12 +41,14 @@ import {
 } from "./bento-item-view-frame";
 
 type BentoEditorProps = Readonly<{
+  handle: Handle;
   items: readonly BentoItem[];
   mode: BentoLayoutMode;
   onItemsChange: (items: readonly BentoItem[]) => void;
 }>;
 
 type BentoEditorItemProps = Readonly<{
+  handle: Handle;
   item: BentoItem;
   currentPreset: BentoSizePreset;
   children: ReactNode;
@@ -79,13 +82,14 @@ function applyBentoGridDrop(
 }
 
 function BentoEditorItem({
+  handle,
   item,
   currentPreset,
   children,
   onCommand,
   onApplyPreset,
 }: BentoEditorItemProps): ReactElement {
-  const options = getBentoItemOptions({ item, onCommand });
+  const options = getBentoItemOptions({ handle, item, onCommand });
 
   return (
     <div className="h-full min-w-0">
@@ -124,6 +128,7 @@ function getPlaceholderRadius(
 }
 
 export function BentoEditor({
+  handle,
   items,
   mode,
   onItemsChange,
@@ -189,6 +194,7 @@ export function BentoEditor({
             {items.map((item) => (
               <div key={item.id}>
                 <BentoEditorItem
+                  handle={handle}
                   item={item}
                   currentPreset={item.layouts[mode].preset}
                   onCommand={onCommand}

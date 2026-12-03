@@ -1,4 +1,5 @@
 import type { BentoItem } from "@grabbin/domain/bento";
+import type { Handle } from "@grabbin/domain/page";
 import type { ReactElement } from "react";
 import type { BentoCommand } from "../commands";
 import { CalendlyOptions } from "../items/calendly/options";
@@ -8,11 +9,13 @@ import { MediaOptions } from "../items/media/options";
 import { TextOptions } from "../items/text/options";
 
 type BentoItemOptionsProps = Readonly<{
+  handle: Handle;
   item: BentoItem;
   onCommand: (command: BentoCommand) => void;
 }>;
 
 export function getBentoItemOptions({
+  handle,
   item,
   onCommand,
 }: BentoItemOptionsProps): ReactElement | null {
@@ -34,6 +37,7 @@ export function getBentoItemOptions({
     case "tweet":
       return (
         <LinkOptions
+          handle={handle}
           item={item}
           onCommand={onCommand}
         />

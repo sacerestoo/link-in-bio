@@ -1,10 +1,10 @@
 # Bento 편집 영역 아키텍처
 
-상태: 1–3단계 완료, 이후 구현 진행 중
+상태: link preview image 계약·자산 추적·편집/렌더링 단계 완료, 후속 구현 진행 중
 
-링크 preview image의 `image_url` 계약은 반영됐고, 업로드 UI와 link key 자산
-추적은 아직 구현 전이다. 현재 책임 경계와 상태 전이는 `2026-12-03` 결정으로
-아래에 적는다.
+링크 preview image의 `image_url` 계약, `bento_media_assets` 추적, owner 편집
+UI와 R2 최적화 렌더링이 구현됐다. 현재 책임 경계와 상태 전이는 `2026-12-03`
+결정으로 아래에 적는다.
 
 참고 기준: `grabbin_old` 체크아웃의 `main` (`f9e08f5b`). 기존 UI와 상호작용은
 참고하되, 현재 Grabbin의 feature/domain 경계에 맞춰 새로 구성한다.
@@ -78,12 +78,14 @@ DB transaction에서 rollback되며 새 `pending` object는 만료 정리된다.
 DELETE 실패는 자산 행을 남겨 재시도한다. 저장 응답 유실처럼 commit 여부가
 불분명하면 Web은 R2를 보상 삭제하지 않고 page를 다시 읽어 draft와 맞춘다.
 
-**→ 현재 구현 간격:** domain은 link metadata의 `image_url`에서 R2 key를
+**→ 현재 구현 상태:** domain은 link metadata의 `image_url`에서 R2 key를
 추출하고, DB repository는 media와 같은 `bento_media_assets` 참조 상태를
 transaction 안에서 갱신한다. Server는 저장 전에 page 소유 key와 실제 업로드
-object를 확인한다. Generic renderer는 아직 `image_url`을 그대로 `<img>`에
-전달하므로 R2 key를 public URL로 해석하고 Cloudflare Images 최적화와 원본
-fallback을 적용하는 구현이 남아 있다. 링크 이미지 편집·업로드 UI도 아직 없다.
+object를 확인한다. Owner UI는 업로드 확인 전에는 기존 `image_url`을 유지하고,
+성공한 key만 draft에 반영한다. 삭제는 `null`을 draft에 반영해 기존 자산을
+`pending_delete`로 보낸다. Generic renderer는 스크랩 URL을 그대로 표시하고, R2
+key는 Cloudflare Images 최적화 URL로 표시하며 실패하면 원본 URL로 fallback한다.
+편집 컨트롤은 Scrapper metadata가 유효한 링크에서 제공한다.
 
 **→ 앱 조립:** 현재 `ProfileNameBioEditor`가 `usePageAutosave`를 직접 호출한다.
 Bento와 이름/소개 편집이 같은 드래프트를 쓰도록 autosave 호출을

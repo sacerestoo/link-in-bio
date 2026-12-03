@@ -80,6 +80,7 @@ function ProfileRoute() {
                   <Profile handle={page.handle} />
                   <div className="flex w-full flex-1 flex-col page-wide:min-w-0">
                     <BentoEditor
+                      handle={page.handle}
                       items={draft.bento}
                       mode={isWide ? "wide" : "compact"}
                       onItemsChange={draft.setBento}
