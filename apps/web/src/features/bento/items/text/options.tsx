@@ -1,15 +1,17 @@
 import type { BentoItem } from "@grabbin/domain/bento";
+import { Button } from "@grabbin/ui/components/button";
 import {
-  BENTO_TEXT_ALIGNMENTS,
-  BENTO_VERTICAL_ALIGNMENTS,
-} from "@grabbin/domain/bento-text";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@grabbin/ui/components/popover";
+import Ellipsis from "lucide-react/icons/ellipsis";
+import { useState, type ReactElement } from "react";
 import type { BentoCommand } from "../../commands";
-import {
-  BentoOptionDraftField,
-  BentoOptionSelect,
-  BentoOptionTextarea,
-  getBentoItemValidationError,
-} from "../shared/options";
+import { BentoLinkControl } from "../shared/link-control";
+import { getBentoItemValidationError } from "../shared/options";
+import { TextAlignmentOptions } from "./text-alignment-options";
+import { TextBackgroundTrigger } from "./text-background-options";
 
 type TextItem = Extract<BentoItem, { type: "text" }>;
 
@@ -19,90 +21,70 @@ export function TextOptions({
 }: Readonly<{
   item: TextItem;
   onCommand: (command: BentoCommand) => void;
-}>) {
-  const commitStyle = (style: TextItem["style"]) => {
-    const error = getBentoItemValidationError({ ...item, style });
-    if (error !== undefined) return error;
-    onCommand({ type: "update-style", id: item.id, itemType: "text", style });
-    return null;
-  };
-  const commitUrl = (url: string | undefined) => {
-    const data = { ...item.data, url };
-    const error = getBentoItemValidationError({ ...item, data });
-    if (error !== undefined) return "Use a valid HTTPS URL.";
-    onCommand({ type: "update-data", id: item.id, itemType: "text", data });
-    return null;
-  };
+}>): ReactElement {
+  const [open, setOpen] = useState(false);
+  const backgroundColor = item.style.backgroundColor ?? "#ffffff";
 
+  const updateStyle = (style: TextItem["style"]) => {
+    if (getBentoItemValidationError({ ...item, style }) !== undefined) return;
+    onCommand({ type: "update-style", id: item.id, itemType: "text", style });
+  };
+  const commitLink = (url: string | undefined) => {
+    const data = { ...item.data, url };
+    onCommand({ type: "update-data", id: item.id, itemType: "text", data });
+    return url;
+  };
   return (
-    <div className="flex flex-col gap-4">
-      <BentoOptionTextarea
-        id={`${item.id}-text`}
-        label="Text"
-        value={item.data.text}
-        onValueChange={(text) => {
-          onCommand({
-            type: "update-data",
-            id: item.id,
-            itemType: "text",
-            data: { ...item.data, text },
-          });
-        }}
-      />
-      <BentoOptionDraftField
-        id={`${item.id}-url`}
-        key={`${item.id}-url:${item.data.url ?? ""}`}
-        label="Link URL"
-        type="url"
-        value={item.data.url}
-        description="Use a full HTTPS address."
-        onCommit={commitUrl}
-      />
-      <BentoOptionSelect
-        id={`${item.id}-text-align`}
-        label="Text alignment"
-        value={item.style.textAlign ?? "left"}
-        options={BENTO_TEXT_ALIGNMENTS.map((value) => ({
-          value,
-          label: `${value.charAt(0).toUpperCase()}${value.slice(1)}`,
-        }))}
-        onValueChange={(textAlign) => {
-          const alignment = BENTO_TEXT_ALIGNMENTS.find(
-            (value) => value === textAlign,
-          );
-          if (alignment === undefined) return;
-          commitStyle({ ...item.style, textAlign: alignment });
-        }}
-      />
-      <BentoOptionSelect
-        id={`${item.id}-vertical-align`}
-        label="Vertical alignment"
-        value={item.style.verticalAlign ?? "center"}
-        options={BENTO_VERTICAL_ALIGNMENTS.map((value) => ({
-          value,
-          label: `${value.charAt(0).toUpperCase()}${value.slice(1)}`,
-        }))}
-        onValueChange={(verticalAlign) => {
-          const alignment = BENTO_VERTICAL_ALIGNMENTS.find(
-            (value) => value === verticalAlign,
-          );
-          if (alignment === undefined) return;
-          commitStyle({
-            ...item.style,
-            verticalAlign: alignment,
-          });
-        }}
-      />
-      <BentoOptionDraftField
-        id={`${item.id}-background-color`}
-        key={`${item.id}-background:${item.style.backgroundColor ?? ""}`}
-        label="Background color"
-        value={item.style.backgroundColor}
-        placeholder="#f2f2f2 or bg-secondary"
-        onCommit={(backgroundColor) =>
-          commitStyle({ ...item.style, backgroundColor })
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+    >
+      <PopoverTrigger
+        render={
+          <Button
+            aria-expanded={open}
+            aria-label="Open text style options"
+            className="size-8 cursor-pointer! rounded-md text-primary-foreground hover:bg-white/20 hover:text-primary-foreground aria-expanded:bg-primary-foreground"
+            size="icon"
+            type="button"
+            variant="ghost"
+          />
         }
-      />
-    </div>
+      >
+        <Ellipsis
+          className="size-4 stroke-[2.5px]"
+          aria-hidden="true"
+        />
+      </PopoverTrigger>
+      <PopoverContent
+        align="center"
+        side="bottom"
+        sideOffset={8}
+        finalFocus={false}
+        positionerClassName="z-[100003]"
+        className="grid-action flex w-auto flex-col gap-2 overflow-hidden rounded-lg border-0 bg-foreground p-1 shadow-lg"
+      >
+        <div className="flex items-center gap-1">
+          <TextAlignmentOptions
+            item={item}
+            onUpdateStyle={updateStyle}
+          />
+          <TextBackgroundTrigger
+            backgroundColor={backgroundColor}
+            onColorSelect={(color) => {
+              updateStyle({ ...item.style, backgroundColor: color });
+            }}
+          />
+          <BentoLinkControl
+            label="Text"
+            value={item.data.url ?? ""}
+            onFinalFocus={() => {
+              setOpen(false);
+            }}
+            onCommit={commitLink}
+          />
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }

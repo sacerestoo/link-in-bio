@@ -99,7 +99,7 @@ export function BentoItemEditorFrame({
         whenAllowed={
           <div
             data-bento-item-controls="true"
-            className="pointer-events-none absolute top-full left-1/2 z-30 mt-2 flex h-10 w-max -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-1 rounded-lg bg-foreground/95 p-1 opacity-0 shadow-large backdrop-blur-sm transition-opacity duration-150 group-hover/image:pointer-events-auto group-hover/image:opacity-100 motion-reduce:transition-none"
+            className="pointer-events-none absolute top-full left-1/2 z-30 mt-2 flex h-10 w-max -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-1 rounded-lg bg-foreground/95 p-1 opacity-0 shadow-large backdrop-blur-sm transition-opacity duration-150 group-hover/image:pointer-events-auto group-hover/image:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 motion-reduce:transition-none"
           >
             <BentoItemPresetControls
               item={item}

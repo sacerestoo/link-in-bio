@@ -71,6 +71,7 @@ export function BentoItemContent({
         <TextContent
           item={item}
           isEditing={isEditing}
+          onCommand={onCommand}
         />
       );
     default: {

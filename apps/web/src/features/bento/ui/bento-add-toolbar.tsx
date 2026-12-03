@@ -67,21 +67,63 @@ export function BentoAddToolbar({
     };
     onAddItem(mapItem);
   };
+  const onTextAdd = () => {
+    const textItem: BentoItem = {
+      id: crypto.randomUUID(),
+      type: "text",
+      layouts: {
+        wide: { x: 0, y: 0, preset: "squareSmall" },
+        compact: { x: 0, y: 0, preset: "squareSmall" },
+      },
+      data: { text: "" },
+      style: {},
+    };
+    onAddItem(textItem);
+  };
+  const onMediaAdd = () => {
+    inputRef.current?.click();
+  };
 
   return (
     <div className="flex flex-row items-center gap-2 rounded-2xl p-2 shadow-default">
+      <BentoAddToolbarActions
+        onTextAdd={onTextAdd}
+        onMapAdd={onMapAdd}
+        onMediaAdd={onMediaAdd}
+      />
+      <input
+        ref={inputRef}
+        type="file"
+        accept={BENTO_MEDIA_CONTENT_TYPES.join(",")}
+        aria-hidden="true"
+        tabIndex={-1}
+        className="sr-only"
+        onChange={onMediaFileChange}
+      />
+    </div>
+  );
+}
+
+function BentoAddToolbarActions({
+  onTextAdd,
+  onMapAdd,
+  onMediaAdd,
+}: Readonly<{
+  onTextAdd: () => void;
+  onMapAdd: () => void;
+  onMediaAdd: () => void;
+}>): ReactElement {
+  return (
+    <>
       <Button variant="ghost">link</Button>
-      <Button variant="ghost">text</Button>
-      {/*
       <Button
         type="button"
         variant="ghost"
-        aria-label="Add section"
-        onClick={onSectionAdd}
+        aria-label="Add text item"
+        onClick={onTextAdd}
       >
-        section
+        text
       </Button>
-      */}
       <Button
         type="button"
         variant="ghost"
@@ -94,19 +136,10 @@ export function BentoAddToolbar({
         type="button"
         variant="ghost"
         aria-label="Add media"
-        onClick={() => inputRef.current?.click()}
+        onClick={onMediaAdd}
       >
         media
       </Button>
-      <input
-        ref={inputRef}
-        type="file"
-        accept={BENTO_MEDIA_CONTENT_TYPES.join(",")}
-        aria-hidden="true"
-        tabIndex={-1}
-        className="sr-only"
-        onChange={onMediaFileChange}
-      />
-    </div>
+    </>
   );
 }
