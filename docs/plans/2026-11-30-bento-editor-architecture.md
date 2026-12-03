@@ -2,6 +2,10 @@
 
 상태: 1–3단계 완료, 이후 구현 진행 중
 
+링크 preview image의 `image_url` 계약은 반영됐고, 업로드 UI와 link key 자산
+추적은 아직 구현 전이다. 현재 책임 경계와 상태 전이는 `2026-12-03` 결정으로
+아래에 적는다.
+
 참고 기준: `grabbin_old` 체크아웃의 `main` (`f9e08f5b`). 기존 UI와 상호작용은
 참고하되, 현재 Grabbin의 feature/domain 경계에 맞춰 새로 구성한다.
 
@@ -21,30 +25,64 @@ URL 생성과 Scrapper 요청/응답 형식 및 provider별 `provider_data` 필�
 `packages/contracts/src/provider-data.ts`, provider별 필드는
 `packages/contracts/src/provider-data/`에 둔다. TypeScript 타입과 런타임 검사는
 직접 유도한다. Python TypedDict와 JSON Schema는
-`bun run sync:provider-data-contract`로 생성한다. 현재 generic renderer는 공통
-metadata만 표시하고 `provider_data`는 변경 없이 보존한다. provider 전용 React
-UI가 필요해지면 Bento link feature에 둔다. renderer key나 capability map은 따로
-만들지 않는다.
+`bun run sync:provider-data-contract`로 생성한다. Scrapper response는 item
+`data.metadata`의 초기값이며, 사용자의 아이템 변경은 같은 `data` 컬럼을 일반
+autosave 경로로 갱신한다. 링크 이미지는 `metadata.image_url` 하나로 표현한다.
+스크랩 URL, 업로드한 R2 object key, 제거 상태 `null`을 쓰며 별도 이미지 키
+필드는 두지 않는다. 현재는 모든 링크를 generic UI로 표시한다. Premium UI가
+추가되더라도 Bento link feature의 표시만 확장하고, 저장 계약이나 Scrapper 응답에
+presentation을 넣지 않는다. 현재 범위에는 이벤트 분석, 전용 provider widget, URL
+편집 popover가 포함되지 않는다.
 
 **→ 아이템 표현:** 아홉 가지 `type`은 exhaustive switch로 콘텐츠와 옵션 UI를
 연결한다. 별도 provider 선택 지점은 링크 타입 안에 두고, 미지원 provider에는
 일반 링크 렌더러를 제공한다.
 
-**→ 저장 소유자:** `usePageAutosave`가 page 필드, Bento 드래프트, 저장 기준선과
-미디어 업로드 완료를 계속 소유한다. Bento UI는 명령을 보내고 저장 API를 직접
-호출하지 않는다.
+**→ 저장 소유자:** `usePageAutosave`는 page/Bento 드래프트, 저장 기준선과
+debounce를 소유한다. 파일 선택·임시 미리보기·R2 업로드 완료 대기는 미디어 입력
+hook이 소유하며, 업로드가 확인된 뒤 안정된 object key를 Bento 명령으로 전달한다.
+Bento UI는 저장 API를 직접 호출하지 않는다.
 
 **→ 방문자 번들:** owner 편집기와 RGL은 owner 전용 lazy chunk에 둔다. 방문자는
 공개 grid와 콘텐츠 렌더러만 받으며, 편집 코드/CSS는 다운로드하지 않는다.
 
 ## 책임과 모듈 경계
 
-| 위치                                              | 소유 책임                                                                                      |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `packages/contracts`                              | provider URL 규칙/resolver, icon URL, Scrapper 계약과 provider별 `provider_data` schema        |
-| `packages/domain`                                 | Bento/page schema, layout 규칙과 저장 검증                                                     |
-| `apps/web/src/features/bento`                     | 공개 renderer, owner 편집기, RGL 어댑터, provider React renderer, 명령/리듀서                  |
-| `apps/web/src/lib` + `apps/web/src/features/page` | lib는 owner composition, page feature는 `usePageAutosave`와 page/Bento 저장 기준선·업로드 대기 |
+| 위치                           | 소유 책임                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------- |
+| `packages/contracts`           | provider URL 규칙/resolver, icon URL, nullable Scrapper 계약과 `provider_data` schema |
+| `packages/domain`              | Bento/page schema, `image_url` 계약, layout 규칙, 저장 검증과 object-key 추출         |
+| `apps/web/src/features/bento`  | generic renderer, link 이미지 편집·업로드 hook, 임시 preview와 Bento 명령/리듀서      |
+| `apps/web/src/features/page`   | `usePageAutosave`, page/Bento draft, 저장 기준선과 debounce                           |
+| `apps/server/src/http`         | page 권한, 업로드 예약·확인, link key/object 검증과 page 저장 경계                    |
+| `packages/db/src/repositories` | Bento data와 R2 자산 참조 상태의 transaction                                          |
+| `apps/cron`                    | pending 업로드 만료와 `pending_delete` object의 물리 삭제                             |
+| `apps/scrapper`                | 찾지 못한 공통/provider scalar metadata를 `null`로 정규화                             |
+
+**→ 링크 이미지 협력:** Scrapper가 찾은 원격 URL은 R2 asset이 아니므로
+`bento_media_assets` 행을 만들지 않는다. 파일 선택 후 Web 업로드 hook은 예약·R2
+PUT· 서버 확인을 수행하고, 성공한 뒤에만 `data.metadata.image_url`에 object
+key를 전달한다. Server는 사용자 page, key 소유권과 실제 업로드 object를
+확인한다. Bento domain은 이전·이후 아이템에서 R2 key 참조를 계산하고 DB
+repository는 item data와 자산 상태를 같은 transaction으로 갱신한다. Cron만 R2
+object를 물리 삭제한다.
+
+**→ 이미지 상태 전이:** 원격 URL과 `null`은 자산 상태를 바꾸지 않는다. 새 R2
+key는 `pending → attached`, 교체·삭제로 더는 참조되지 않는 key는
+`attached → pending_delete` 로 바꾼다. 삭제 동작은 `image_url: null`을 저장하고
+화면에서 바로 숨기지만, 실제 R2 삭제는 주간 Cron에 맡긴다.
+
+**→ 실패 책임:** 예약·R2 PUT·HEAD 확인 실패는 Web 업로드 hook이 알리고 기존
+`image_url`을 유지한다. 업로드 후 page 저장 실패 시 item data와 자산 상태는 같은
+DB transaction에서 rollback되며 새 `pending` object는 만료 정리된다. Cron의 R2
+DELETE 실패는 자산 행을 남겨 재시도한다. 저장 응답 유실처럼 commit 여부가
+불분명하면 Web은 R2를 보상 삭제하지 않고 page를 다시 읽어 draft와 맞춘다.
+
+**→ 현재 구현 간격:** `getBentoMediaObjectKey`와 Server 업로드 확인은 현재
+`media` 아이템만 다룬다. 링크의 `image_url`에 R2 key를 저장하기 전에 link
+metadata에서 key 추출과 page 범위 object 확인을 연결해야 한다. Generic
+renderer도 `image_url`을 그대로 `<img>`에 전달하므로 R2 key를 public URL로
+해석하고 Cloudflare Images 최적화와 원본 fallback을 적용하는 구현이 남아 있다.
 
 **→ 앱 조립:** 현재 `ProfileNameBioEditor`가 `usePageAutosave`를 직접 호출한다.
 Bento와 이름/소개 편집이 같은 드래프트를 쓰도록 autosave 호출을
@@ -100,8 +138,9 @@ provider URL 계약이 맡고, 파생된 provider ID나 Scrapper 데이터는 �
 `mimeType`, 선택적 `caption`/`url`, `map`은 위경도와 선택적 `zoom`/`caption`,
 `section`은 `title`을 저장한다. `calendly`는 `eventTypeUri`와 `schedulingUrl`을
 저장한다. `link`, `rss`, `spotify`, `tweet`은 HTTPS `url`과 선택적 Scrapper
-`metadata` 객체를 저장한다. 이 객체는 provider_data를 포함한 전체 응답을
-보존하며, Server가 `packages/contracts`의 Scrapper response 계약으로 다시
+`metadata` 객체를 저장한다. `metadata`는 별도 immutable snapshot이 아니라 Bento
+item data의 일부다. 이미지 편집은 그 안의 `image_url`을 원격 URL, R2 key 또는
+`null`로 갱신한다. Server는 nullable Scrapper response 계약으로 저장 요청을
 검증한다.
 
 **→ 코드 모듈 기준:** `bento.ts`는 아이템 집합과 저장 정책을 맡고,
@@ -209,8 +248,8 @@ flowchart LR
 
 **→ 외부 I/O:** RGL, item renderer, item option controls는 page 저장 API를
 호출하지 않는다. 미디어 업로드와 링크 미리보기는 Bento feature의 API 경계를
-사용한다. 미디어 업로드 완료 promise는 기존 page autosave owner에 등록해 저장
-순서를 맞춘다.
+사용한다. 업로드 hook은 확인된 key만 Bento draft에 전달하고, `usePageAutosave`가
+변경된 item data를 기존 debounce로 저장한다.
 
 ## RGL 어댑터 규칙
 
