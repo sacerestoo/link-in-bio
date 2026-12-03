@@ -11,7 +11,6 @@
     "./bento-map-style": "./src/bento-map-style.ts",
     "./bento-media": "./src/bento-media.ts",
     "./bento-text": "./src/bento-text.ts",
-    "./bento-text-background": "./src/bento-text-background.ts",
     "./health": "./src/health.ts",
     "./image-crop": "./src/image-crop.ts",
     "./page": "./src/page.ts"

@@ -10,9 +10,10 @@
 @import "./auth-success.css";
 @import "./loading.css";
 
-/* Tailwind scans the shared components and every app that consumes them. */
+/* Tailwind scans shared components, domain helpers, and consuming apps. */
 @source "../components";
 @source "../../../../apps/web/src";
+@source "../../../../packages/domain/src";
 
 @custom-variant dark (&:is(.dark *));
 
