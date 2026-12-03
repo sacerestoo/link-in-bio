@@ -16,6 +16,7 @@ export type BentoMediaContentType = (typeof BENTO_MEDIA_CONTENT_TYPES)[number];
 export const BENTO_MEDIA_FIT_MODES = ["cover", "contain"] as const;
 
 export const BENTO_MEDIA_MAX_SIZE = 5 * 1024 * 1024;
+export const BENTO_MEDIA_OBJECT_KEY_PREFIX = "bento-media/";
 
 export const isBentoMediaContentType = (
   contentType: string | null,
@@ -28,13 +29,14 @@ const BENTO_MEDIA_UPLOAD_ID_PATTERN =
 export const createBentoMediaObjectKey = (
   pageId: string,
   uploadId: string,
-): string => `bento-media/${encodeURIComponent(pageId)}/${uploadId}`;
+): string =>
+  `${BENTO_MEDIA_OBJECT_KEY_PREFIX}${encodeURIComponent(pageId)}/${uploadId}`;
 
 export const isBentoMediaObjectKeyForPage = (
   objectKey: string,
   pageId: string,
 ): boolean => {
-  const prefix = `bento-media/${encodeURIComponent(pageId)}/`;
+  const prefix = `${BENTO_MEDIA_OBJECT_KEY_PREFIX}${encodeURIComponent(pageId)}/`;
   return (
     objectKey.startsWith(prefix) &&
     BENTO_MEDIA_UPLOAD_ID_PATTERN.test(objectKey.slice(prefix.length))

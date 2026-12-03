@@ -78,11 +78,12 @@ DB transaction에서 rollback되며 새 `pending` object는 만료 정리된다.
 DELETE 실패는 자산 행을 남겨 재시도한다. 저장 응답 유실처럼 commit 여부가
 불분명하면 Web은 R2를 보상 삭제하지 않고 page를 다시 읽어 draft와 맞춘다.
 
-**→ 현재 구현 간격:** `getBentoMediaObjectKey`와 Server 업로드 확인은 현재
-`media` 아이템만 다룬다. 링크의 `image_url`에 R2 key를 저장하기 전에 link
-metadata에서 key 추출과 page 범위 object 확인을 연결해야 한다. Generic
-renderer도 `image_url`을 그대로 `<img>`에 전달하므로 R2 key를 public URL로
-해석하고 Cloudflare Images 최적화와 원본 fallback을 적용하는 구현이 남아 있다.
+**→ 현재 구현 간격:** domain은 link metadata의 `image_url`에서 R2 key를
+추출하고, DB repository는 media와 같은 `bento_media_assets` 참조 상태를
+transaction 안에서 갱신한다. Server는 저장 전에 page 소유 key와 실제 업로드
+object를 확인한다. Generic renderer는 아직 `image_url`을 그대로 `<img>`에
+전달하므로 R2 key를 public URL로 해석하고 Cloudflare Images 최적화와 원본
+fallback을 적용하는 구현이 남아 있다. 링크 이미지 편집·업로드 UI도 아직 없다.
 
 **→ 앱 조립:** 현재 `ProfileNameBioEditor`가 `usePageAutosave`를 직접 호출한다.
 Bento와 이름/소개 편집이 같은 드래프트를 쓰도록 autosave 호출을

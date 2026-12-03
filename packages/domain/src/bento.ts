@@ -2,6 +2,7 @@ import * as v from "valibot";
 import { bentoItemSchema } from "./bento-item";
 import { bentoItemIdSchema } from "./bento-item-base";
 import { bentoLayoutSchema } from "./bento-layout";
+import { BENTO_MEDIA_OBJECT_KEY_PREFIX } from "./bento-media";
 
 export const parseBentoItem = (value: unknown): BentoItem =>
   v.parse(bentoItemSchema, value);
@@ -42,8 +43,16 @@ export const hasBentoItemContent = (item: BentoItem): boolean => {
   }
 };
 
-export const getBentoMediaObjectKey = (item: BentoItem): string | undefined =>
-  item.type === "media" ? item.data.objectKey : undefined;
+export const getBentoMediaObjectKey = (item: BentoItem): string | undefined => {
+  if (item.type === "media") return item.data.objectKey;
+  if (!("metadata" in item.data)) return undefined;
+
+  const imageUrl = item.data.metadata?.image_url;
+  return typeof imageUrl === "string" &&
+    imageUrl.startsWith(BENTO_MEDIA_OBJECT_KEY_PREFIX)
+    ? imageUrl
+    : undefined;
+};
 
 export type BentoBatchPolicyError =
   | "duplicate-upsert-id"

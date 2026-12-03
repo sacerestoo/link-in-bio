@@ -1,4 +1,3 @@
-import type { BentoItem } from "@grabbin/domain/bento";
 import { isScrapperMetadataResponse } from "@grabbin/contracts/metadata";
 import { createDatabase } from "@grabbin/db";
 import {
@@ -11,11 +10,7 @@ import {
   PageError,
   savePageForUser,
 } from "@grabbin/db/repositories/page";
-import {
-  BentoMediaError,
-  isBentoMediaObjectKeyForPage,
-  type BentoMediaContentType,
-} from "@grabbin/domain/bento-media";
+import { getBentoMediaObjectKey, type BentoItem } from "@grabbin/domain/bento";
 import {
   handleSchema,
   pageProfileResponseSchema,
@@ -29,7 +24,7 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import * as v from "valibot";
 import type { ServerBindings } from "../env";
-import { inspectBentoMediaObject } from "../bento-media";
+import { assertBentoMediaBatchIsReady } from "../bento-media";
 import { withDomainErrors } from "../domain-error";
 import { optionalSession, requireSession } from "../middleware";
 import {
@@ -38,49 +33,6 @@ import {
   ensureProfileImageIsValid,
   isProfileImageKeyOwnedByUser,
 } from "../profile-images";
-
-const assertBentoMediaBatchIsReady = async (
-  database: ReturnType<typeof createDatabase>,
-  env: ServerBindings,
-  requestUrl: string,
-  userId: string,
-  handle: string,
-  items: readonly BentoItem[],
-): Promise<void> => {
-  if (!items.some((item) => item.type === "media")) return;
-  const pageId = await findOwnedPageId(database, userId, handle);
-  if (pageId === undefined) throw new PageError("not-found", "Page not found");
-
-  const mediaContentTypeByKey = new Map<string, BentoMediaContentType>();
-  for (const item of items) {
-    if (item.type !== "media") continue;
-    const objectKey = item.data.objectKey;
-    if (!isBentoMediaObjectKeyForPage(objectKey, pageId))
-      throw new BentoMediaError(
-        "media-upload-required",
-        "Upload an image before saving this Bento item.",
-      );
-    mediaContentTypeByKey.set(objectKey, item.data.mimeType);
-  }
-
-  for (const [objectKey, expectedContentType] of mediaContentTypeByKey) {
-    const inspection = await inspectBentoMediaObject(
-      env,
-      requestUrl,
-      objectKey,
-    );
-    if (inspection.status === "missing")
-      throw new BentoMediaError(
-        "media-upload-required",
-        "Upload the image before saving this Bento item.",
-      );
-    if (inspection.contentType !== expectedContentType)
-      throw new BentoMediaError(
-        "invalid-media-file",
-        "Choose a GIF, JPG, PNG, MP4, WebM, or MOV file up to 5 MB.",
-      );
-  }
-};
 
 const assertBentoMetadataIsValid = (items: readonly BentoItem[]): void => {
   for (const item of items) {
@@ -256,14 +208,25 @@ export const pagesRoute = new Hono<{
 
         if (request.bento !== undefined) {
           assertBentoMetadataIsValid(request.bento.upserts);
-          await assertBentoMediaBatchIsReady(
-            database,
-            c.env,
-            c.req.url,
-            userId,
-            currentHandle,
-            request.bento.upserts,
-          );
+          if (
+            request.bento.upserts.some(
+              (item) => getBentoMediaObjectKey(item) !== undefined,
+            )
+          ) {
+            const pageId = await findOwnedPageId(
+              database,
+              userId,
+              currentHandle,
+            );
+            if (pageId === undefined)
+              throw new PageError("not-found", "Page not found");
+            await assertBentoMediaBatchIsReady(
+              c.env,
+              c.req.url,
+              pageId,
+              request.bento.upserts,
+            );
+          }
         }
 
         const savedPage = await savePageForUser(
