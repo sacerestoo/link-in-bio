@@ -25,7 +25,7 @@ export default function SavingIndicator(): ReactElement | null {
   const errorMessage =
     latestSave?.status === "error"
       ? latestSave.error instanceof Error && latestSave.error.message.length > 0
-        ? latestSave.error.message
+        ? "Save failed"
         : "Please try again."
       : null;
   const isPageSaving = useIsMutating({ mutationKey, exact: true }) > 0;
@@ -39,7 +39,7 @@ export default function SavingIndicator(): ReactElement | null {
     return (
       <p
         role="alert"
-        className="px-2 text-sm font-medium text-destructive"
+        className="px-2 text-sm font-normal text-destructive"
       >
         {errorMessage}
       </p>
