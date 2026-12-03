@@ -23,6 +23,7 @@ import {
 } from "react-grid-layout";
 import type { BentoCommand } from "../commands";
 import { useBentoDragPointer } from "../hooks/use-bento-drag-pointer";
+import { BentoMapEditorFrame } from "../items/map/editor-frame";
 import {
   mapBentoItemsToGridLayout,
   compactGridLayout,
@@ -88,15 +89,27 @@ function BentoEditorItem({
 
   return (
     <div className="h-full min-w-0">
-      <BentoItemEditorFrame
-        item={item}
-        currentPreset={currentPreset}
-        onCommand={onCommand}
-        onApplyPreset={onApplyPreset}
-        options={options}
-      >
-        {children}
-      </BentoItemEditorFrame>
+      {item.type === "map" ? (
+        <BentoMapEditorFrame
+          item={item}
+          currentPreset={currentPreset}
+          onCommand={onCommand}
+          onApplyPreset={onApplyPreset}
+          options={options}
+        >
+          {children}
+        </BentoMapEditorFrame>
+      ) : (
+        <BentoItemEditorFrame
+          item={item}
+          currentPreset={currentPreset}
+          onCommand={onCommand}
+          onApplyPreset={onApplyPreset}
+          options={options}
+        >
+          {children}
+        </BentoItemEditorFrame>
+      )}
     </div>
   );
 }

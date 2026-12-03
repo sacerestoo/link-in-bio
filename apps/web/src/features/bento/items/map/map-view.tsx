@@ -1,4 +1,12 @@
 import type { BentoItem } from "@grabbin/domain/bento";
+import type { ReactElement } from "react";
+import {
+  BENTO_GRID_CONFIG_BY_MODE,
+  getAllowedSizePresets,
+  getBentoGridWidth,
+  getSizePresetDimensions,
+  type BentoLayoutMode,
+} from "@grabbin/domain/bento-layout";
 import {
   BENTO_MAP_DEFAULT_ZOOM,
   BENTO_MAP_ZOOM_MAX,
@@ -9,105 +17,154 @@ import {
   BENTO_MAPBOX_STYLE_URL,
 } from "@grabbin/domain/bento-map-style";
 import { Button } from "@grabbin/ui/components/button";
-import Minus from "lucide-react/icons/minus";
-import Plus from "lucide-react/icons/plus";
-import { useRef, useState, type ReactElement } from "react";
-import { Map, type MapRef } from "react-map-gl/mapbox";
+import { PermissionGate } from "@grabbin/ui/components/permission-gate";
+import MousePointer2Off from "lucide-react/icons/mouse-pointer-2-off";
+import { GeolocateControl, Map } from "react-map-gl/mapbox";
 import type { BentoCommand } from "../../commands";
+import { useBentoMapController } from "./controller";
 
 type MapItem = Extract<BentoItem, { type: "map" }>;
+type BentoMapViewMode = BentoLayoutMode | "responsive";
+type BentoMapRenderSize = Readonly<{ width: number; height: number }>;
 type BentoMapViewProps = Readonly<{
   item: MapItem;
+  mode: BentoMapViewMode;
   accessToken: string;
+  isEditing: boolean;
   isInteractive: boolean;
+  isUnavailable: boolean;
+  onUnavailableChange: (isUnavailable: boolean) => void;
   onCommand: ((command: BentoCommand) => void) | undefined;
 }>;
+type BentoMapCanvasProps = Pick<
+  BentoMapViewProps,
+  "item" | "accessToken" | "isEditing" | "isInteractive"
+> &
+  Pick<
+    ReturnType<typeof useBentoMapController>,
+    "mapRef" | "geolocateRef" | "onMoveStart" | "onError" | "onGeolocate"
+  > & { renderSize: BentoMapRenderSize };
+
+function getBentoMapRenderSize(mode: BentoMapViewMode): BentoMapRenderSize {
+  const modes: readonly BentoLayoutMode[] =
+    mode === "responsive" ? ["compact", "wide"] : [mode];
+
+  return modes.reduce<BentoMapRenderSize>(
+    (maxSize, layoutMode) => {
+      const grid = BENTO_GRID_CONFIG_BY_MODE[layoutMode];
+      const columnWidth =
+        (getBentoGridWidth(layoutMode) - grid.margin[0] * (grid.cols - 1)) /
+        grid.cols;
+
+      return getAllowedSizePresets("map").reduce((size, preset) => {
+        const dimensions = getSizePresetDimensions(preset, layoutMode);
+        return {
+          width: Math.max(
+            size.width,
+            columnWidth * dimensions.width +
+              grid.margin[0] * (dimensions.width - 1),
+          ),
+          height: Math.max(
+            size.height,
+            grid.rowHeight * dimensions.height +
+              grid.margin[1] * (dimensions.height - 1),
+          ),
+        };
+      }, maxSize);
+    },
+    { width: 0, height: 0 },
+  );
+}
 
 function MapUnavailable({
   onRetry,
 }: Readonly<{ onRetry: () => void }>): ReactElement {
   return (
-    <div className="flex size-full flex-col items-center justify-center gap-3 bg-secondary p-4 text-center">
-      <p className="text-sm text-muted-foreground">Couldn’t load the map.</p>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={onRetry}
-      >
-        Retry
-      </Button>
-    </div>
-  );
-}
-
-function MapControls({
-  onZoom,
-}: Readonly<{ onZoom: (direction: "in" | "out") => void }>): ReactElement {
-  return (
-    <div className="absolute top-3 right-3 z-10 flex flex-col gap-1 rounded-lg bg-background/90 p-1 shadow-default">
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label="Zoom in"
-        onClick={() => {
-          onZoom("in");
-        }}
-      >
-        <Plus
+    <div className="image-outline surface-line relative flex h-full min-h-20 items-center justify-center overflow-hidden bg-neutral-50 px-4 text-center text-xs text-muted-foreground/50">
+      <span className="flex flex-col items-center gap-2">
+        <MousePointer2Off
           aria-hidden="true"
-          className="size-4"
+          className="size-6 stroke-3"
         />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label="Zoom out"
-        onClick={() => {
-          onZoom("out");
-        }}
-      >
-        <Minus
-          aria-hidden="true"
-          className="size-4"
-        />
-      </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={onRetry}
+          className={"rounded-full"}
+        >
+          Retry
+        </Button>
+      </span>
     </div>
   );
 }
 
 export default function BentoMapView({
   item,
+  mode,
   accessToken,
+  isEditing,
   isInteractive,
+  isUnavailable,
+  onUnavailableChange,
   onCommand,
 }: BentoMapViewProps): ReactElement {
-  const mapRef = useRef<MapRef>(null);
-  const hasUserMovement = useRef(false);
-  const [hasMapError, setHasMapError] = useState(false);
-  const [mapRevision, setMapRevision] = useState(0);
+  const controller = useBentoMapController({
+    item,
+    isInteractive,
+    onCommand,
+    onUnavailableChange,
+  });
 
-  const onZoom = (direction: "in" | "out") => {
-    const map = mapRef.current?.getMap();
-    if (map === undefined) return;
-    hasUserMovement.current = true;
-    if (direction === "in") map.zoomIn();
-    else map.zoomOut();
-  };
-  const onRetry = () => {
-    hasUserMovement.current = false;
-    setHasMapError(false);
-    setMapRevision((revision) => revision + 1);
-  };
-
-  if (hasMapError) return <MapUnavailable onRetry={onRetry} />;
+  if (isUnavailable) return <MapUnavailable onRetry={controller.onRetry} />;
+  const renderSize = getBentoMapRenderSize(mode);
 
   return (
-    <div className="absolute inset-0">
+    <div
+      data-bento-map-view="true"
+      className="image-outline surface-line absolute inset-0 overflow-hidden"
+    >
+      <BentoMapCanvas
+        item={item}
+        accessToken={accessToken}
+        isEditing={isEditing}
+        isInteractive={isInteractive}
+        renderSize={renderSize}
+        mapRef={controller.mapRef}
+        geolocateRef={controller.geolocateRef}
+        onMoveStart={controller.onMoveStart}
+        onError={controller.onError}
+        onGeolocate={controller.onGeolocate}
+      />
+      <MapCenterPin />
+    </div>
+  );
+}
+
+function BentoMapCanvas({
+  item,
+  accessToken,
+  isEditing,
+  isInteractive,
+  renderSize,
+  mapRef,
+  geolocateRef,
+  onMoveStart,
+  onError,
+  onGeolocate,
+}: BentoMapCanvasProps): ReactElement {
+  return (
+    <div
+      className="absolute top-1/2 left-1/2"
+      style={{
+        width: renderSize.width,
+        height: renderSize.height,
+        transform: "translate(-50%, -50%)",
+      }}
+    >
       <Map
-        key={`${item.id}:${item.data.latitude}:${item.data.longitude}:${item.data.zoom ?? ""}:${mapRevision}`}
+        key={item.id}
         ref={mapRef}
         {...({ config: BENTO_MAPBOX_STYLE_CONFIG } as const)}
         mapboxAccessToken={accessToken}
@@ -132,29 +189,38 @@ export default function BentoMapView({
         maxZoom={BENTO_MAP_ZOOM_MAX}
         projection="mercator"
         style={{ width: "100%", height: "100%" }}
-        onMoveStart={(event) => {
-          if (event.originalEvent !== undefined) hasUserMovement.current = true;
-        }}
-        onMoveEnd={(event) => {
-          if (!isInteractive || !hasUserMovement.current) return;
-          hasUserMovement.current = false;
-          onCommand?.({
-            type: "update-data",
-            id: item.id,
-            itemType: "map",
-            data: {
-              ...item.data,
-              latitude: event.viewState.latitude,
-              longitude: event.viewState.longitude,
-              zoom: event.viewState.zoom,
-            },
-          });
-        }}
-        onError={() => {
-          setHasMapError(true);
-        }}
-      />
-      {isInteractive ? <MapControls onZoom={onZoom} /> : null}
+        onMoveStart={onMoveStart}
+        onError={onError}
+      >
+        <PermissionGate
+          allowed={isEditing}
+          whenAllowed={
+            <GeolocateControl
+              ref={geolocateRef}
+              position="top-right"
+              showButton={false}
+              showUserLocation={false}
+              showAccuracyCircle={false}
+              trackUserLocation={false}
+              onGeolocate={onGeolocate}
+            />
+          }
+        />
+      </Map>
+    </div>
+  );
+}
+
+function MapCenterPin(): ReactElement {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
+    >
+      <span className="bento-map-center-pin-pulse absolute size-12 rounded-full bg-brand/35 motion-safe:animate-ping" />
+      <span className="relative size-7 rounded-full bg-white p-1 shadow-large">
+        <span className="block size-full rounded-full bg-brand" />
+      </span>
     </div>
   );
 }

@@ -10,6 +10,11 @@ type BentoMapLocation = Readonly<{
   longitude: number;
 }>;
 
+export const BENTO_MAP_DEFAULT_LOCATION: BentoMapLocation = {
+  latitude: 37.5665,
+  longitude: 126.978,
+};
+
 export const getBentoMapExternalUrl = ({
   latitude,
   longitude,

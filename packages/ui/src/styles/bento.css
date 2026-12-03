@@ -146,12 +146,78 @@
   box-shadow: var(--shadow-value-bento-item-dragging);
 }
 
+.bento-layout [data-bento-item-type="map"] .bento-item-card {
+  transition:
+    translate 140ms ease-out,
+    scale 140ms ease-out,
+    box-shadow 140ms ease-out,
+    outline-color 140ms ease-out;
+}
+
+.bento-layout.is-edit-mode
+  [data-bento-item-type="map"]:has(
+    [data-bento-item-controls] [aria-expanded="true"]
+  )
+  .bento-item-card {
+  outline: 3px solid #000;
+  outline-offset: 0;
+  box-shadow: var(--shadow-value-extra-large);
+  translate: 0 -8px;
+  scale: 1.02;
+}
+
+.bento-layout
+  .react-grid-item.react-draggable-dragging:has([data-bento-item-type="map"])
+  .bento-item-card {
+  translate: 0 -8px;
+}
+
+[data-bento-map-location-editing="true"]
+  :is(.mapboxgl-canvas-container, .mapboxgl-canvas) {
+  cursor: move !important;
+}
+
+[data-bento-map-grab-enabled="true"]
+  :is(.mapboxgl-canvas-container, .mapboxgl-canvas) {
+  cursor: grab;
+}
+
+[data-bento-map-grab-enabled="true"]
+  :is(.mapboxgl-canvas-container, .mapboxgl-canvas):active {
+  cursor: grabbing;
+}
+
+.mapboxgl-map .mapboxgl-ctrl,
+.mapboxgl-map .mapboxgl-ctrl-icon,
+.mapboxgl-map .mapboxgl-ctrl-logo {
+  display: none !important;
+}
+
+.bento-map-center-pin-pulse {
+  animation-duration: 1800ms !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bento-layout .react-grid-item,
   .bento-layout .react-grid-placeholder,
   .bento-layout .react-grid-item.react-draggable-dragging,
   .bento-layout .react-grid-item.react-draggable-dragging .bento-item-card {
     transition: none !important;
+  }
+
+  .bento-layout
+    .react-grid-item.react-draggable-dragging:has([data-bento-item-type="map"])
+    .bento-item-card {
+    translate: none;
+  }
+
+  .bento-layout.is-edit-mode
+    [data-bento-item-type="map"]:has(
+      [data-bento-item-controls] [aria-expanded="true"]
+    )
+    .bento-item-card {
+    translate: none;
+    scale: none;
   }
 }
 

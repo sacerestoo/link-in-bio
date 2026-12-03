@@ -89,6 +89,7 @@ export function BentoItemEditorFrame({
       role="group"
       aria-label={`${item.type} item`}
       data-bento-item-type={item.type}
+      data-bento-item-id={item.id}
       className="group/image relative h-full min-h-0 min-w-0 rounded-xl"
     >
       {children}

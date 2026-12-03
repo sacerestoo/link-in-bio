@@ -1,8 +1,13 @@
 import type { BentoItem } from "@grabbin/domain/bento";
+import type { BentoLayoutMode } from "@grabbin/domain/bento-layout";
 import { getBentoMapExternalUrl } from "@grabbin/domain/bento-map";
+import { Button } from "@grabbin/ui/components/button";
 import { Input } from "@grabbin/ui/components/input";
+import { PermissionGate } from "@grabbin/ui/components/permission-gate";
+import { cn } from "@grabbin/ui/lib/utils";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
 import {
+  Fragment,
   lazy,
   Suspense,
   useEffect,
@@ -11,48 +16,45 @@ import {
   type ReactElement,
 } from "react";
 import type { BentoCommand } from "../../commands";
+import { useBentoMapInteraction } from "./interaction";
 
 type MapItem = Extract<BentoItem, { type: "map" }>;
 type MapContentProps = Readonly<{
   item: MapItem;
+  mode: BentoLayoutMode | "responsive";
   isEditing: boolean;
   onCommand: ((command: BentoCommand) => void) | undefined;
 }>;
 
 const BentoMapView = lazy(() => import("./map-view"));
 
-function MapFallback({ item }: Readonly<{ item: MapItem }>): ReactElement {
+function MapFallback(): ReactElement {
   return (
-    <div className="flex size-full min-h-24 items-center justify-center bg-secondary p-4 text-center">
-      <div className="max-w-xs space-y-1">
-        <p className="text-sm font-semibold">Map unavailable</p>
-        <p className="text-sm text-muted-foreground tabular-nums">
-          {item.data.latitude.toFixed(5)}, {item.data.longitude.toFixed(5)}
-        </p>
-      </div>
-    </div>
+    <div className="image-outline surface-line relative flex h-full min-h-20 items-center justify-center overflow-hidden bg-neutral-50 px-4 text-center text-xs text-muted-foreground/50" />
   );
 }
 
 function MapCaption({
   item,
-  isInteractive,
+  isEditing,
   onCommand,
 }: Readonly<{
   item: MapItem;
-  isInteractive: boolean;
+  isEditing: boolean;
   onCommand: ((command: BentoCommand) => void) | undefined;
 }>): ReactElement | null {
   const [caption, setCaption] = useState(item.data.caption ?? "");
   const trimmedCaption = caption.trim();
 
-  if (isInteractive) {
+  if (isEditing) {
     return (
       <Input
         value={caption}
         placeholder="Caption"
         aria-label="Map caption"
-        className="pointer-events-auto h-8 w-fit max-w-[calc(100%-2.5rem)] min-w-24 rounded-md border-0 bg-background px-2 text-sm font-medium text-foreground shadow-none outline-1 outline-black/10 outline-solid"
+        autoComplete="off"
+        data-bento-item-drag-cancel="true"
+        className="pointer-events-auto h-8 w-fit max-w-[calc(100%-2.5rem)] min-w-24 rounded-md border-0 bg-background px-2 text-sm font-medium text-foreground shadow-none outline-1 outline-black/10 outline-solid not-focus-visible:hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:hover:bg-background"
         onChange={(event) => {
           setCaption(event.currentTarget.value);
         }}
@@ -72,7 +74,7 @@ function MapCaption({
   }
 
   return trimmedCaption === "" ? null : (
-    <p className="min-w-0 truncate rounded-md bg-background/90 px-2 py-1 text-sm font-medium text-foreground">
+    <p className="flex h-8 w-full max-w-[calc(100%-2.5rem)] min-w-24 items-center truncate rounded-md bg-background/90 px-2 py-1 text-sm font-medium text-foreground">
       {trimmedCaption}
     </p>
   );
@@ -80,14 +82,17 @@ function MapCaption({
 
 export function MapContent({
   item,
+  mode,
   isEditing,
   onCommand,
 }: MapContentProps): ReactElement {
   const mapboxAccessToken = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN ?? "";
   const frameRef = useRef<HTMLDivElement>(null);
   const [isNearViewport, setIsNearViewport] = useState(false);
+  const [isMapUnavailable, setIsMapUnavailable] = useState(false);
+  const { isOpen } = useBentoMapInteraction();
   const hasMapToken = mapboxAccessToken !== "";
-  const isInteractive = isEditing && isNearViewport;
+  const isInteractive = isEditing && isNearViewport && isOpen;
   const shouldRenderMap = hasMapToken && isNearViewport;
 
   useEffect(() => {
@@ -113,51 +118,51 @@ export function MapContent({
   return (
     <div
       ref={frameRef}
-      className="relative h-full min-h-24 overflow-hidden bg-secondary"
+      className={cn(
+        "relative h-full min-h-24 overflow-hidden rounded-[inherit] bg-secondary",
+        isEditing && !isOpen
+          ? "bento-item-drag-handle cursor-grab active:cursor-grabbing"
+          : "",
+      )}
+      data-bento-map-grab-enabled={isEditing && !isOpen ? "true" : undefined}
       data-bento-map-location-editing={isInteractive ? "true" : undefined}
     >
-      {isEditing ? (
-        <div
-          aria-hidden="true"
-          className="bento-item-drag-handle absolute inset-x-0 top-0 z-30 h-2 cursor-grab active:cursor-grabbing"
-        />
-      ) : null}
-      {shouldRenderMap ? (
-        <Suspense fallback={<MapFallback item={item} />}>
-          <BentoMapView
-            item={item}
-            accessToken={mapboxAccessToken}
-            isInteractive={isInteractive}
-            onCommand={onCommand}
-          />
-        </Suspense>
-      ) : (
-        <MapFallback item={item} />
-      )}
-      {shouldRenderMap ? <MapCenterPin /> : null}
-      {isEditing ? null : <MapExternalAction item={item} />}
-      <div className="pointer-events-none absolute right-3 bottom-4 left-4 z-20 flex min-w-0 items-center gap-3 text-white">
-        <MapCaption
-          key={`${item.id}:${item.data.caption ?? ""}`}
-          item={item}
-          isInteractive={isInteractive}
-          onCommand={onCommand}
-        />
-      </div>
-    </div>
-  );
-}
-
-function MapCenterPin(): ReactElement {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
-    >
-      <span className="absolute size-12 rounded-full bg-brand/35 motion-safe:animate-ping" />
-      <span className="relative size-7 rounded-full bg-white p-1 shadow-large">
-        <span className="block size-full rounded-full bg-brand" />
-      </span>
+      <PermissionGate
+        allowed={shouldRenderMap}
+        whenAllowed={
+          <Fragment>
+            <Suspense fallback={<MapFallback />}>
+              <BentoMapView
+                item={item}
+                mode={mode}
+                accessToken={mapboxAccessToken}
+                isEditing={isEditing}
+                isInteractive={isInteractive}
+                isUnavailable={isMapUnavailable}
+                onUnavailableChange={setIsMapUnavailable}
+                onCommand={onCommand}
+              />
+            </Suspense>
+            <div
+              hidden={isMapUnavailable}
+              className="pointer-events-none absolute right-3 bottom-4 left-4 z-20 flex min-w-0 items-center justify-between gap-3 text-white"
+            >
+              <div
+                className={cn("min-w-0", isEditing ? "" : "w-44 max-w-full")}
+              >
+                <MapCaption
+                  key={`${item.id}:${item.data.caption ?? ""}`}
+                  item={item}
+                  isEditing={isEditing}
+                  onCommand={onCommand}
+                />
+              </div>
+              <MapExternalAction item={item} />
+            </div>
+          </Fragment>
+        }
+        whenDenied={<MapFallback />}
+      />
     </div>
   );
 }
@@ -166,17 +171,26 @@ function MapExternalAction({
   item,
 }: Readonly<{ item: MapItem }>): ReactElement {
   return (
-    <a
-      href={getBentoMapExternalUrl(item.data)}
-      target="_blank"
-      rel="noreferrer"
-      aria-label="Open location in Google Maps"
-      className="absolute top-3 left-3 z-20 inline-flex size-7 items-center justify-center rounded-full bg-white/80 text-foreground transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-ring"
+    <Button
+      nativeButton={false}
+      size={"icon"}
+      className={
+        "pointer-events-auto absolute right-0 bottom-0 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-item-action text-background transition-colors hover:bg-item-action/90 focus-visible:outline-2 focus-visible:outline-ring"
+      }
+      render={
+        <a
+          href={getBentoMapExternalUrl(item.data)}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Open location in Google Maps"
+          data-bento-item-drag-cancel="true"
+        />
+      }
     >
       <ArrowUpRight
         aria-hidden="true"
         className="size-4"
       />
-    </a>
+    </Button>
   );
 }

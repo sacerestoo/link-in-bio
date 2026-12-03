@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import type { BentoCommand } from "../commands";
 import { CalendlyOptions } from "../items/calendly/options";
 import { LinkOptions } from "../items/link/options";
+import { MapOptions } from "../items/map/options";
 import { MediaOptions } from "../items/media/options";
 import { TextOptions } from "../items/text/options";
 
@@ -24,6 +25,7 @@ export function getBentoItemOptions({
         />
       );
     case "map":
+      return <MapOptions item={item} />;
     case "section":
       return null;
     case "link":

@@ -44,6 +44,7 @@ export function BentoItemContent({
       return (
         <MapContent
           item={item}
+          mode={mode}
           isEditing={isEditing}
           onCommand={onCommand}
         />

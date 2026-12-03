@@ -31,13 +31,16 @@ function PopoverContent({
   anchor,
   side = "bottom",
   sideOffset = 4,
+  positionerClassName,
   ...props
 }: Readonly<
   PopoverPrimitive.Popup.Props &
     Pick<
       PopoverPrimitive.Positioner.Props,
       "align" | "alignOffset" | "anchor" | "side" | "sideOffset"
-    >
+    > & {
+      positionerClassName?: string;
+    }
 >): React.ReactElement {
   return (
     <PopoverPrimitive.Portal>
@@ -47,7 +50,7 @@ function PopoverContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
-        className="isolate z-50"
+        className={cn("isolate z-50", positionerClassName)}
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
