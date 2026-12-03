@@ -3,6 +3,7 @@ import type { BentoLayoutMode } from "@grabbin/domain/bento-layout";
 import { Button } from "@grabbin/ui/components/button";
 import { Input } from "@grabbin/ui/components/input";
 import { LinkBroken } from "@grabbin/ui/components/link-broken";
+import { cn } from "@grabbin/ui/lib/utils";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
 import { useState, type ReactElement } from "react";
 import type { BentoCommand } from "../../commands";
@@ -34,10 +35,12 @@ function MediaUnavailable(): ReactElement {
 function MediaCaption({
   item,
   isInteractive,
+  hasLinkAction,
   onCommand,
 }: Readonly<{
   item: MediaItem;
   isInteractive: boolean;
+  hasLinkAction: boolean;
   onCommand: ((command: BentoCommand) => void) | undefined;
 }>): ReactElement | null {
   const [caption, setCaption] = useState(item.data.caption ?? "");
@@ -72,7 +75,10 @@ function MediaCaption({
   return trimmedCaption === "" ? null : (
     <p
       data-bento-item-drag-cancel="true"
-      className="pointer-events-auto ml-auto max-w-[calc(100%-2.75rem)] shrink-0 truncate rounded-md bg-background/90 px-2 py-1 text-sm font-medium text-foreground"
+      className={cn(
+        "pointer-events-auto ml-auto flex h-8 w-fit max-w-[calc(100%-2.75rem)] min-w-20 shrink-0 items-center truncate rounded-md bg-background/90 px-2 text-sm font-medium text-foreground",
+        hasLinkAction ? "mr-11" : "",
+      )}
     >
       {item.data.caption}
     </p>
@@ -89,7 +95,7 @@ function MediaLinkButton({
       nativeButton={false}
       size={"icon"}
       className={
-        "pointer-events-auto inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-item-action text-background transition-colors hover:bg-item-action/90 focus-visible:outline-2 focus-visible:outline-ring"
+        "pointer-events-auto absolute right-0 bottom-0 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-item-action text-background transition-colors hover:bg-item-action/90 focus-visible:outline-2 focus-visible:outline-ring"
       }
       render={
         <a
@@ -132,6 +138,7 @@ export function MediaContent({
           key={`${item.id}:${item.data.caption ?? ""}`}
           item={item}
           isInteractive={isEditing}
+          hasLinkAction={item.data.url !== undefined}
           onCommand={onCommand}
         />
         <MediaLinkButton url={item.data.url} />
