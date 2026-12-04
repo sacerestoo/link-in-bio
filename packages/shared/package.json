@@ -6,17 +6,12 @@
   "exports": {
     "./api-version": "./src/api-version.ts",
     "./event": "./src/event.ts",
-    "./lib/*": "./src/lib/*.ts",
     "./observability": "./src/observability.ts",
-    "./types/*": "./src/types/*.ts",
-    "./schemas/*": "./src/schemas/*.ts"
+    "./types/*": "./src/types/*.ts"
   },
   "scripts": {
     "lint": "vp lint",
     "test": "vp test run",
     "typecheck": "tsc -p tsconfig.json"
-  },
-  "dependencies": {
-    "valibot": "catalog:"
   }
 }
