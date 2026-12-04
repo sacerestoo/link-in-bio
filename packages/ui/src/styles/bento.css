@@ -96,6 +96,20 @@
   opacity: 0 !important;
 }
 
+.bento-layout.is-edit-mode:has(> .react-grid-item.react-draggable-dragging)
+  > .react-grid-item,
+.bento-layout.is-edit-mode:has(> .react-grid-item.react-draggable-dragging)
+  > .react-grid-item
+  * {
+  pointer-events: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+.bento-layout.is-edit-mode:has(> .react-grid-item.react-draggable-dragging) {
+  cursor: grabbing !important;
+}
+
 .bento-layout .react-grid-item.react-grid-placeholder {
   z-index: 0;
   background: color-mix(
