@@ -12,7 +12,7 @@ import { TextContent } from "../items/text/content";
 type BentoItemContentProps = Readonly<{
   item: BentoItem;
   handle?: Handle;
-  mode?: BentoLayoutMode | "responsive";
+  mode: BentoLayoutMode;
   isEditing?: boolean;
   onCommand?: (command: BentoCommand) => void;
 }>;
@@ -20,7 +20,7 @@ type BentoItemContentProps = Readonly<{
 export function BentoItemContent({
   item,
   handle,
-  mode = "responsive",
+  mode,
   isEditing = false,
   onCommand,
 }: BentoItemContentProps): ReactElement {
@@ -65,6 +65,7 @@ export function BentoItemContent({
       return (
         <TextContent
           item={item}
+          mode={mode}
           isEditing={isEditing}
           onCommand={onCommand}
         />

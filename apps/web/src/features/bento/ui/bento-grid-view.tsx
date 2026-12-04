@@ -1,5 +1,10 @@
 import type { BentoItem } from "@grabbin/domain/bento";
 import type { ReactElement } from "react";
+import {
+  BENTO_GRID_CONFIG_BY_MODE,
+  getBentoGridWidth,
+  type BentoLayoutMode,
+} from "@grabbin/domain/bento-layout";
 import { getBentoGridItemStyle } from "../bento-grid-item-style";
 import { BentoGrid } from "./bento-grid";
 import { BentoItemContent } from "./bento-item-content";
@@ -7,24 +12,38 @@ import { BentoItemViewFrame } from "./bento-item-view-frame";
 
 type BentoGridViewProps = Readonly<{
   items: readonly BentoItem[];
+  mode: BentoLayoutMode;
 }>;
 
 export function BentoGridView({
   items,
+  mode,
 }: BentoGridViewProps): ReactElement | null {
+  const grid = BENTO_GRID_CONFIG_BY_MODE[mode];
   return (
     <BentoGrid className="flex-1">
-      <div className="grid w-(--bento-compact-grid-width) min-w-0 auto-rows-(--bento-compact-row-height) grid-cols-(--bento-compact-grid-columns) gap-x-(--bento-compact-column-gap) gap-y-(--bento-compact-row-gap) page-wide:w-(--bento-wide-grid-width) page-wide:auto-rows-(--bento-wide-row-height) page-wide:grid-cols-(--bento-wide-grid-columns) page-wide:gap-x-(--bento-wide-column-gap) page-wide:gap-y-(--bento-wide-row-gap)">
+      <div
+        className="grid min-w-0"
+        style={{
+          width: getBentoGridWidth(mode),
+          gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
+          gridAutoRows: `${grid.rowHeight}px`,
+          columnGap: grid.margin[0],
+          rowGap: grid.margin[1],
+        }}
+      >
         {items.map((item) => (
           <div
             key={item.id}
-            className="col-(--bento-compact-column) row-(--bento-compact-row) page-wide:col-(--bento-wide-column) page-wide:row-(--bento-wide-row)"
-            style={getBentoGridItemStyle(item)}
+            style={getBentoGridItemStyle(item, mode)}
           >
-            <BentoItemViewFrame item={item}>
+            <BentoItemViewFrame
+              item={item}
+              mode={mode}
+            >
               <BentoItemContent
                 item={item}
-                mode="responsive"
+                mode={mode}
               />
             </BentoItemViewFrame>
           </div>

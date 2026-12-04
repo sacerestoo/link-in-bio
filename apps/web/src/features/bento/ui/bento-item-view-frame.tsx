@@ -1,18 +1,17 @@
 import type { BentoItem } from "@grabbin/domain/bento";
-import type { BentoSizePreset } from "@grabbin/domain/bento-layout";
-import type { CSSProperties, ReactElement, ReactNode } from "react";
+import type {
+  BentoLayoutMode,
+  BentoSizePreset,
+} from "@grabbin/domain/bento-layout";
+import type { ReactElement, ReactNode } from "react";
 import { cn } from "@grabbin/ui/lib/utils";
 
 type BentoItemViewFrameProps = Readonly<{
   item: BentoItem;
+  mode: BentoLayoutMode;
   children: ReactNode;
   isEditing?: boolean;
 }>;
-
-type BentoItemViewStyle = CSSProperties & {
-  "--bento-compact-radius": string;
-  "--bento-wide-radius": string;
-};
 
 export const getBentoItemRadius = (
   item: BentoItem,
@@ -26,26 +25,24 @@ export const getBentoItemRadius = (
 
 export function BentoItemViewFrame({
   item,
+  mode,
   children,
   isEditing = false,
 }: BentoItemViewFrameProps): ReactElement {
   const isPublicLink = item.type === "link" && !isEditing;
   const isMediaDragHandle = isEditing && item.type === "media";
-  const style: BentoItemViewStyle = {
-    "--bento-compact-radius": `${getBentoItemRadius(item, item.layouts.compact.preset)}px`,
-    "--bento-wide-radius": `${getBentoItemRadius(item, item.layouts.wide.preset)}px`,
-  };
+  const borderRadius = getBentoItemRadius(item, item.layouts[mode].preset);
 
   return (
     <article
       className={cn(
-        "bento-item-card h-full min-h-0 min-w-0 overflow-hidden rounded-(--bento-compact-radius) shadow-bento-item page-wide:rounded-(--bento-wide-radius)",
+        "bento-item-card h-full min-h-0 min-w-0 overflow-hidden shadow-bento-item",
         isPublicLink ? "bento-link-view-frame surface-line" : undefined,
         isMediaDragHandle
           ? "bento-item-drag-handle cursor-grab active:cursor-grabbing"
           : undefined,
       )}
-      style={style}
+      style={{ borderRadius }}
     >
       {children}
     </article>

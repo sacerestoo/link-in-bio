@@ -19,10 +19,9 @@ import {
 import type { BentoCommand } from "../../commands";
 
 type MediaItem = Extract<BentoItem, { type: "media" }>;
-type MediaMode = BentoLayoutMode | "responsive";
 type MediaFrameProps = Readonly<{
   item: MediaItem;
-  mode: MediaMode;
+  mode: BentoLayoutMode;
   src: string;
   isEditing: boolean;
   children: ReactNode;
@@ -30,31 +29,8 @@ type MediaFrameProps = Readonly<{
   onError: () => void;
 }>;
 
-function getMediaStyle(item: MediaItem, mode: MediaMode): CSSProperties {
+function getMediaStyle(item: MediaItem, mode: BentoLayoutMode): CSSProperties {
   const fit = item.style.fit ?? "cover";
-
-  if (mode === "responsive") {
-    const compactCrop = item.style.crop?.compact;
-    const wideCrop = item.style.crop?.wide;
-    const compactStyle =
-      compactCrop === undefined ? undefined : getCropStyle(compactCrop);
-    const wideStyle =
-      wideCrop === undefined ? undefined : getCropStyle(wideCrop);
-
-    return {
-      objectFit: fit,
-      maxWidth: "none",
-      "--media-compact-width": compactStyle?.width ?? "100%",
-      "--media-compact-height": compactStyle?.height ?? "100%",
-      "--media-compact-left": compactStyle?.left ?? "0%",
-      "--media-compact-top": compactStyle?.top ?? "0%",
-      "--media-wide-width": wideStyle?.width ?? "100%",
-      "--media-wide-height": wideStyle?.height ?? "100%",
-      "--media-wide-left": wideStyle?.left ?? "0%",
-      "--media-wide-top": wideStyle?.top ?? "0%",
-    } as CSSProperties;
-  }
-
   const crop = item.style.crop?.[mode];
   return crop === undefined
     ? { objectFit: fit }
@@ -70,7 +46,7 @@ function MediaSource({
   onError,
 }: Readonly<{
   item: MediaItem;
-  mode: MediaMode;
+  mode: BentoLayoutMode;
   src: string;
   isCropOpen: boolean;
   onLoad: (dimensions: ImageDimensions) => void;
@@ -79,9 +55,7 @@ function MediaSource({
   const classNames = cn(
     "pointer-events-none absolute rounded-[inherit] object-cover",
     isCropOpen ? "invisible" : undefined,
-    mode === "responsive"
-      ? "top-(--media-compact-top) left-(--media-compact-left) h-(--media-compact-height) w-(--media-compact-width) page-wide:top-(--media-wide-top) page-wide:left-(--media-wide-left) page-wide:h-(--media-wide-height) page-wide:w-(--media-wide-width)"
-      : "inset-0 size-full",
+    "inset-0 size-full",
   );
   const style = getMediaStyle(item, mode);
 
@@ -171,11 +145,9 @@ export function MediaFrame({
     width: 0,
     height: 0,
   });
-  const canEditCrop =
-    isEditing && onCommand !== undefined && mode !== "responsive";
+  const canEditCrop = isEditing && onCommand !== undefined;
   const onApplyCrop = (crop: ImageCrop): Promise<void> => {
-    if (mode === "responsive" || onCommand === undefined)
-      return Promise.resolve();
+    if (onCommand === undefined) return Promise.resolve();
 
     onCommand({
       type: "update-style",
@@ -229,7 +201,9 @@ export function MediaFrame({
               className={cn(
                 "pointer-events-none absolute z-30",
                 button.isOpen
-                  ? "top-0 right-0 page-wide:top-2 page-wide:right-2"
+                  ? mode === "wide"
+                    ? "top-2 right-2"
+                    : "top-0 right-0"
                   : "top-4 right-4",
               )}
             >

@@ -21,7 +21,7 @@ import { useBentoMapInteraction } from "./interaction";
 type MapItem = Extract<BentoItem, { type: "map" }>;
 type MapContentProps = Readonly<{
   item: MapItem;
-  mode: BentoLayoutMode | "responsive";
+  mode: BentoLayoutMode;
   isEditing: boolean;
   onCommand: ((command: BentoCommand) => void) | undefined;
 }>;

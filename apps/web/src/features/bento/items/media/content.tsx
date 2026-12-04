@@ -11,10 +11,9 @@ import { useDisplayedMediaUrl } from "../../hooks/use-displayed-media-url";
 import { MediaFrame } from "./media-frame";
 
 type MediaItem = Extract<BentoItem, { type: "media" }>;
-type MediaMode = BentoLayoutMode | "responsive";
 type MediaContentProps = Readonly<{
   item: MediaItem;
-  mode: MediaMode;
+  mode: BentoLayoutMode;
   isEditing: boolean;
   onCommand: ((command: BentoCommand) => void) | undefined;
 }>;

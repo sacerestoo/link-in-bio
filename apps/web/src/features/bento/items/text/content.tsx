@@ -1,4 +1,5 @@
 import type { BentoItem } from "@grabbin/domain/bento";
+import type { BentoLayoutMode } from "@grabbin/domain/bento-layout";
 import {
   getDefaultVerticalAlignment,
   getTextAreaVerticalAlignmentClassName,
@@ -17,40 +18,37 @@ import type { BentoCommand } from "../../commands";
 type TextItem = Extract<BentoItem, { type: "text" }>;
 type TextContentProps = Readonly<{
   item: TextItem;
+  mode: BentoLayoutMode;
   isEditing: boolean;
   onCommand?: (command: BentoCommand) => void;
 }>;
 type TextContentStyle = CSSProperties & {
-  "--bento-compact-line-height": string;
-  "--bento-wide-line-height": string;
+  "--bento-line-height": string;
 };
 type TextDraftState = Readonly<{ source: string; value: string }>;
 
 export function TextContent({
   item,
+  mode,
   isEditing,
   onCommand,
 }: TextContentProps): ReactElement {
   const textAlign = item.style.textAlign ?? "left";
-  const compactVerticalAlign =
+  const verticalAlign =
     item.style.verticalAlign ??
-    getDefaultVerticalAlignment(item.layouts.compact.preset);
-  const wideVerticalAlign =
-    item.style.verticalAlign ??
-    getDefaultVerticalAlignment(item.layouts.wide.preset);
+    getDefaultVerticalAlignment(item.layouts[mode].preset);
   const style: TextContentStyle = {
     ...getTextBackgroundStyle(item.style.backgroundColor),
     textAlign,
-    "--bento-compact-line-height": `${TEXT_LINE_HEIGHT_BY_PRESET[item.layouts.compact.preset]}px`,
-    "--bento-wide-line-height": `${TEXT_LINE_HEIGHT_BY_PRESET[item.layouts.wide.preset]}px`,
+    "--bento-line-height": `${TEXT_LINE_HEIGHT_BY_PRESET[item.layouts[mode].preset]}px`,
     color: getTextForegroundColor(item.style.backgroundColor),
   };
 
   return (
     <div
       className={cn(
-        "image-outline surface-line relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[inherit] p-4 text-xl leading-(--bento-compact-line-height) font-normal page-wide:leading-(--bento-wide-line-height)",
-        getVerticalAlignmentClassName(compactVerticalAlign, wideVerticalAlign),
+        "image-outline surface-line relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[inherit] p-4 text-xl leading-(--bento-line-height) font-normal",
+        getVerticalAlignmentClassName(verticalAlign),
         isEditing
           ? "bento-item-drag-handle cursor-grab active:cursor-grabbing"
           : "",
@@ -61,8 +59,7 @@ export function TextContent({
         item={item}
         isEditing={isEditing && onCommand !== undefined}
         textAlign={textAlign}
-        compactVerticalAlign={compactVerticalAlign}
-        wideVerticalAlign={wideVerticalAlign}
+        verticalAlign={verticalAlign}
         onCommand={onCommand}
       />
       <TextLink item={item} />
@@ -74,15 +71,13 @@ function TextContentBody({
   item,
   isEditing,
   textAlign,
-  compactVerticalAlign,
-  wideVerticalAlign,
+  verticalAlign,
   onCommand,
 }: Readonly<{
   item: TextItem;
   isEditing: boolean;
   textAlign: TextItem["style"]["textAlign"];
-  compactVerticalAlign: ReturnType<typeof getDefaultVerticalAlignment>;
-  wideVerticalAlign: ReturnType<typeof getDefaultVerticalAlignment>;
+  verticalAlign: ReturnType<typeof getDefaultVerticalAlignment>;
   onCommand?: TextContentProps["onCommand"];
 }>): ReactElement {
   const [draft, setDraft] = useState<TextDraftState>(() => ({
@@ -104,10 +99,7 @@ function TextContentBody({
           data-bento-item-drag-cancel="true"
           className={cn(
             "h-full min-h-0 w-full flex-1 resize-none overflow-y-auto overscroll-contain border-0 bg-transparent p-0 wrap-break-word whitespace-pre-wrap text-current outline-none placeholder:text-current/45 focus-visible:ring-0",
-            getTextAreaVerticalAlignmentClassName(
-              compactVerticalAlign,
-              wideVerticalAlign,
-            ),
+            getTextAreaVerticalAlignmentClassName(verticalAlign),
           )}
           placeholder="Add note..."
           rows={1}

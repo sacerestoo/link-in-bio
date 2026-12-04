@@ -24,11 +24,10 @@ import type { BentoCommand } from "../../commands";
 import { useBentoMapController } from "./controller";
 
 type MapItem = Extract<BentoItem, { type: "map" }>;
-type BentoMapViewMode = BentoLayoutMode | "responsive";
 type BentoMapRenderSize = Readonly<{ width: number; height: number }>;
 type BentoMapViewProps = Readonly<{
   item: MapItem;
-  mode: BentoMapViewMode;
+  mode: BentoLayoutMode;
   accessToken: string;
   isEditing: boolean;
   isInteractive: boolean;
@@ -45,32 +44,27 @@ type BentoMapCanvasProps = Pick<
     "mapRef" | "geolocateRef" | "onMoveStart" | "onError" | "onGeolocate"
   > & { renderSize: BentoMapRenderSize };
 
-function getBentoMapRenderSize(mode: BentoMapViewMode): BentoMapRenderSize {
-  const modes: readonly BentoLayoutMode[] =
-    mode === "responsive" ? ["compact", "wide"] : [mode];
+function getBentoMapRenderSize(mode: BentoLayoutMode): BentoMapRenderSize {
+  const grid = BENTO_GRID_CONFIG_BY_MODE[mode];
+  const columnWidth =
+    (getBentoGridWidth(mode) - grid.margin[0] * (grid.cols - 1)) / grid.cols;
 
-  return modes.reduce<BentoMapRenderSize>(
-    (maxSize, layoutMode) => {
-      const grid = BENTO_GRID_CONFIG_BY_MODE[layoutMode];
-      const columnWidth =
-        (getBentoGridWidth(layoutMode) - grid.margin[0] * (grid.cols - 1)) /
-        grid.cols;
-
-      return getAllowedSizePresets("map").reduce((size, preset) => {
-        const dimensions = getSizePresetDimensions(preset, layoutMode);
-        return {
-          width: Math.max(
-            size.width,
-            columnWidth * dimensions.width +
-              grid.margin[0] * (dimensions.width - 1),
-          ),
-          height: Math.max(
-            size.height,
-            grid.rowHeight * dimensions.height +
-              grid.margin[1] * (dimensions.height - 1),
-          ),
-        };
-      }, maxSize);
+  // Keep the backing map canvas stable while the visible preset changes.
+  return getAllowedSizePresets("map").reduce<BentoMapRenderSize>(
+    (maxSize, preset) => {
+      const dimensions = getSizePresetDimensions(preset, mode);
+      return {
+        width: Math.max(
+          maxSize.width,
+          columnWidth * dimensions.width +
+            grid.margin[0] * (dimensions.width - 1),
+        ),
+        height: Math.max(
+          maxSize.height,
+          grid.rowHeight * dimensions.height +
+            grid.margin[1] * (dimensions.height - 1),
+        ),
+      };
     },
     { width: 0, height: 0 },
   );

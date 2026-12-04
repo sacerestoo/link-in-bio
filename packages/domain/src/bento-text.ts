@@ -69,34 +69,22 @@ export const getDefaultVerticalAlignment = (
 ): BentoVerticalAlignment => (preset === "halfBanner" ? "center" : "top");
 
 export const getVerticalAlignmentClassName = (
-  compact: BentoVerticalAlignment,
-  wide: BentoVerticalAlignment,
+  alignment: BentoVerticalAlignment,
 ): string =>
-  [
-    compact === "top" && "justify-start",
-    compact === "center" && "justify-center",
-    compact === "bottom" && "justify-end",
-    wide === "top" && "page-wide:justify-start",
-    wide === "center" && "page-wide:justify-center",
-    wide === "bottom" && "page-wide:justify-end",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  ({
+    top: "justify-start",
+    center: "justify-center",
+    bottom: "justify-end",
+  })[alignment];
 
 export const getTextAreaVerticalAlignmentClassName = (
-  compact: BentoVerticalAlignment,
-  wide: BentoVerticalAlignment,
+  alignment: BentoVerticalAlignment,
 ): string =>
-  [
-    compact === "top" && "content-start",
-    compact === "center" && "content-center",
-    compact === "bottom" && "content-end",
-    wide === "top" && "page-wide:content-start",
-    wide === "center" && "page-wide:content-center",
-    wide === "bottom" && "page-wide:content-end",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  ({
+    top: "content-start",
+    center: "content-center",
+    bottom: "content-end",
+  })[alignment];
 
 export const normalizeHexColor = (value: string): string | undefined => {
   const match = value

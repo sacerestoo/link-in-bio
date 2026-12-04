@@ -52,32 +52,6 @@ export const getBentoGridWidth = (mode: BentoLayoutMode): number => {
   return squareSize * cols + margin[0] * (cols - 1) + containerPadding[0] * 2;
 };
 
-export type BentoGridStyle = Readonly<{
-  "--bento-compact-grid-width": string;
-  "--bento-wide-grid-width": string;
-  "--bento-compact-grid-columns": string;
-  "--bento-wide-grid-columns": string;
-  "--bento-compact-row-height": string;
-  "--bento-wide-row-height": string;
-  "--bento-compact-column-gap": string;
-  "--bento-wide-column-gap": string;
-  "--bento-compact-row-gap": string;
-  "--bento-wide-row-gap": string;
-}>;
-
-export const bentoGridStyle: BentoGridStyle = {
-  "--bento-compact-grid-width": `${getBentoGridWidth("compact")}px`,
-  "--bento-wide-grid-width": `${getBentoGridWidth("wide")}px`,
-  "--bento-compact-grid-columns": `repeat(${BENTO_GRID_CONFIG_BY_MODE.compact.cols}, minmax(0, 1fr))`,
-  "--bento-wide-grid-columns": `repeat(${BENTO_GRID_CONFIG_BY_MODE.wide.cols}, minmax(0, 1fr))`,
-  "--bento-compact-row-height": `${BENTO_GRID_CONFIG_BY_MODE.compact.rowHeight}px`,
-  "--bento-wide-row-height": `${BENTO_GRID_CONFIG_BY_MODE.wide.rowHeight}px`,
-  "--bento-compact-column-gap": `${BENTO_GRID_CONFIG_BY_MODE.compact.margin[0]}px`,
-  "--bento-wide-column-gap": `${BENTO_GRID_CONFIG_BY_MODE.wide.margin[0]}px`,
-  "--bento-compact-row-gap": `${BENTO_GRID_CONFIG_BY_MODE.compact.margin[1]}px`,
-  "--bento-wide-row-gap": `${BENTO_GRID_CONFIG_BY_MODE.wide.margin[1]}px`,
-};
-
 export const WIDE_LAYOUT_BASE_WIDTH_REM = 78.75;
 
 export const BENTO_SIZE_PRESETS = [

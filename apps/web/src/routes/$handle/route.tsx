@@ -9,14 +9,18 @@ import { PageCreatedConfetti } from "@/features/page/ui/page-created-confetti";
 import { PageEditorSession } from "@/features/page/ui/page-editor-context";
 import { Profile } from "@/features/page/ui/profile";
 import ProfileFooter from "@/features/page/ui/profile-footer";
-import { WIDE_LAYOUT_BASE_WIDTH_REM } from "@grabbin/domain/bento-layout";
+import {
+  WIDE_LAYOUT_BASE_WIDTH_REM,
+  type BentoLayoutMode,
+} from "@grabbin/domain/bento-layout";
 import { PermissionGate } from "@grabbin/ui/components/permission-gate";
+import { cn } from "@grabbin/ui/lib/utils";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Fragment, useSyncExternalStore } from "react";
 
 const wideQuery = `(min-width: ${WIDE_LAYOUT_BASE_WIDTH_REM}rem)`;
 
-function subscribeToWideLayout(onChange: () => void): () => void {
+function subscribeToLayoutMode(onChange: () => void): () => void {
   const query = window.matchMedia(wideQuery);
   query.addEventListener("change", onChange);
   return () => {
@@ -24,12 +28,12 @@ function subscribeToWideLayout(onChange: () => void): () => void {
   };
 }
 
-function isWideLayout(): boolean {
-  return window.matchMedia(wideQuery).matches;
+function getLayoutMode(): BentoLayoutMode {
+  return window.matchMedia(wideQuery).matches ? "wide" : "compact";
 }
 
-function serverWideLayout(): boolean {
-  return false;
+function getServerLayoutMode(): null {
+  return null;
 }
 
 export const Route = createFileRoute("/$handle")({
@@ -61,11 +65,13 @@ function ProfileRoute() {
   const { handle } = Route.useParams();
   const { hasPageCreatedEvent, hasSessionCookie } = Route.useLoaderData();
   const { data: page } = usePage(handle);
-  const isWide = useSyncExternalStore(
-    subscribeToWideLayout,
-    isWideLayout,
-    serverWideLayout,
+  const mode = useSyncExternalStore(
+    subscribeToLayoutMode,
+    getLayoutMode,
+    getServerLayoutMode,
   );
+  const activeMode = mode ?? "compact";
+  const isModeResolved = mode !== null;
 
   return (
     <div className="isolate flex min-h-svh w-full flex-col items-center page-wide:pb-17.5">
@@ -78,11 +84,17 @@ function ProfileRoute() {
               onRender={(draft) => (
                 <Fragment>
                   <Profile handle={page.handle} />
-                  <div className="flex w-full flex-1 flex-col page-wide:min-w-0">
+                  <div
+                    aria-hidden={!isModeResolved}
+                    className={cn(
+                      "flex w-full flex-1 flex-col page-wide:min-w-0",
+                      isModeResolved ? undefined : "invisible",
+                    )}
+                  >
                     <BentoEditor
                       handle={page.handle}
                       items={draft.bento}
-                      mode={isWide ? "wide" : "compact"}
+                      mode={activeMode}
                       onItemsChange={draft.setBento}
                     />
                   </div>
@@ -100,8 +112,17 @@ function ProfileRoute() {
           whenDenied={
             <Fragment>
               <Profile handle={handle} />
-              <div className="flex w-full flex-1 flex-col page-wide:min-w-0">
-                <BentoGridView items={page.bento} />
+              <div
+                aria-hidden={!isModeResolved}
+                className={cn(
+                  "flex w-full flex-1 flex-col page-wide:min-w-0",
+                  isModeResolved ? undefined : "invisible",
+                )}
+              >
+                <BentoGridView
+                  items={page.bento}
+                  mode={activeMode}
+                />
               </div>
               <aside className="fixed bottom-18 left-1/2 z-40 w-max -translate-x-1/2 page-wide:bottom-8 page-wide:hidden">
                 <CreateYoursLink />

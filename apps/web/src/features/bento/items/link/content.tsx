@@ -17,7 +17,7 @@ import { SquareSmallLinkContent } from "./square-small";
 
 type LinkContentProps = Readonly<{
   item: LinkItem;
-  mode: BentoLayoutMode | "responsive";
+  mode: BentoLayoutMode;
   isEditing: boolean;
   handle?: Handle;
   onCommand?: (command: BentoCommand) => void;
@@ -62,15 +62,9 @@ export function LinkContent({
   onCommand,
 }: LinkContentProps): ReactElement {
   const metadata = getScrapperMetadata(item.data.metadata);
-  const preset =
-    mode === "responsive"
-      ? getLinkCardPreset(item.layouts.compact.preset)
-      : getLinkCardPreset(item.layouts[mode].preset);
+  const preset = getLinkCardPreset(item.layouts[mode].preset);
   const isEditable =
-    isEditing &&
-    mode !== "responsive" &&
-    handle !== undefined &&
-    onCommand !== undefined;
+    isEditing && handle !== undefined && onCommand !== undefined;
 
   return (
     <PermissionGate
@@ -95,26 +89,11 @@ export function LinkContent({
           target="_blank"
         >
           <div className="size-full">
-            <div className="size-full page-wide:hidden">
-              {renderLinkPresetContent(
-                getLinkCardPreset(item.layouts.compact.preset),
-                {
-                  item,
-                  metadata,
-                  isEditing: false,
-                },
-              )}
-            </div>
-            <div className="hidden size-full page-wide:block">
-              {renderLinkPresetContent(
-                getLinkCardPreset(item.layouts.wide.preset),
-                {
-                  item,
-                  metadata,
-                  isEditing: false,
-                },
-              )}
-            </div>
+            {renderLinkPresetContent(preset, {
+              item,
+              metadata,
+              isEditing: false,
+            })}
           </div>
         </a>
       }

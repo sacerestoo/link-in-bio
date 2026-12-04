@@ -17,11 +17,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import {
-  ReactGridLayout,
-  noCompactor,
-  useContainerWidth,
-} from "react-grid-layout";
+import { ReactGridLayout, noCompactor } from "react-grid-layout";
 import type { BentoCommand } from "../commands";
 import { useBentoDragPointer } from "../hooks/use-bento-drag-pointer";
 import { BentoMapEditorFrame } from "../items/map/editor-frame";
@@ -139,83 +135,79 @@ function BentoEditorGrid({
   onCommand,
 }: BentoEditorGridProps): ReactElement {
   const [draggingItemId, setDraggingItemId] = useState<string>();
-  const { width, containerRef, mounted } = useContainerWidth({
-    measureBeforeMount: true,
-  });
+  const width = getBentoGridWidth(mode);
   const layout = mapBentoItemsToGridLayout(items, mode);
   const placeholderRadius = getPlaceholderRadius(items, draggingItemId, mode);
   const { onDragStart, onDrag, onDragStop } = useBentoDragPointer();
   return (
     <BentoGrid className="flex-1">
       <div
-        ref={containerRef}
         className="min-w-0"
         style={
           {
-            width: getBentoGridWidth(mode),
+            width,
             "--bento-placeholder-radius": `${placeholderRadius}px`,
           } as CSSProperties
         }
       >
-        {mounted ? (
-          <ReactGridLayout
-            key={mode}
-            className="bento-layout is-edit-mode"
-            width={width}
-            layout={layout}
-            gridConfig={BENTO_GRID_CONFIG_BY_MODE[mode]}
-            dragConfig={{
-              enabled: true,
-              handle: ".bento-item-drag-handle",
-              cancel: "[data-bento-item-drag-cancel='true']",
-              threshold: 0,
-              allowMobileScroll: true,
-            }}
-            resizeConfig={{ enabled: false, handles: [] }}
-            compactor={noCompactor}
-            onDragStart={(...args) => {
-              onDragStart(...args);
-              setDraggingItemId(args[1]?.i);
-            }}
-            onDrag={onDrag}
-            onDragStop={(...args) => {
-              onDragStop(...args);
-              setDraggingItemId(undefined);
-              applyBentoGridDrop(items, mode, args[0], onCommand);
-            }}
-          >
-            {items.map((item) => (
-              <div key={item.id}>
-                <BentoEditorItem
+        <ReactGridLayout
+          key={mode}
+          className="bento-layout is-edit-mode"
+          width={width}
+          layout={layout}
+          gridConfig={BENTO_GRID_CONFIG_BY_MODE[mode]}
+          dragConfig={{
+            enabled: true,
+            handle: ".bento-item-drag-handle",
+            cancel: "[data-bento-item-drag-cancel='true']",
+            threshold: 0,
+            allowMobileScroll: true,
+          }}
+          resizeConfig={{ enabled: false, handles: [] }}
+          compactor={noCompactor}
+          onDragStart={(...args) => {
+            onDragStart(...args);
+            setDraggingItemId(args[1]?.i);
+          }}
+          onDrag={onDrag}
+          onDragStop={(...args) => {
+            onDragStop(...args);
+            setDraggingItemId(undefined);
+            applyBentoGridDrop(items, mode, args[0], onCommand);
+          }}
+        >
+          {items.map((item) => (
+            <div key={item.id}>
+              <BentoEditorItem
+                item={item}
+                currentPreset={item.layouts[mode].preset}
+                onCommand={onCommand}
+                onApplyPreset={(preset) => {
+                  onCommand({
+                    type: "apply-preset",
+                    id: item.id,
+                    mode,
+                    preset,
+                  });
+                }}
+              >
+                <BentoItemViewFrame
                   item={item}
-                  currentPreset={item.layouts[mode].preset}
-                  onCommand={onCommand}
-                  onApplyPreset={(preset) => {
-                    onCommand({
-                      type: "apply-preset",
-                      id: item.id,
-                      mode,
-                      preset,
-                    });
-                  }}
+                  mode={mode}
+                  isEditing
                 >
-                  <BentoItemViewFrame
+                  <BentoItemContent
                     item={item}
+                    handle={handle}
+                    mode={mode}
                     isEditing
-                  >
-                    <BentoItemContent
-                      item={item}
-                      handle={handle}
-                      mode={mode}
-                      isEditing
-                      onCommand={onCommand}
-                    />
-                  </BentoItemViewFrame>
-                </BentoEditorItem>
-              </div>
-            ))}
-          </ReactGridLayout>
-        ) : null}
+                    onCommand={onCommand}
+                  />
+                </BentoItemViewFrame>
+              </BentoEditorItem>
+            </div>
+          ))}
+        </ReactGridLayout>
       </div>
     </BentoGrid>
   );
