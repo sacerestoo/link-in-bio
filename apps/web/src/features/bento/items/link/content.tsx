@@ -88,7 +88,8 @@ export function LinkContent({
       }
       whenDenied={
         <a
-          className="image-outline surface-line block size-full rounded-[inherit]"
+          className="bento-link-view-trigger image-outline block size-full touch-manipulation rounded-[inherit]"
+          draggable={false}
           href={item.data.url}
           rel="noreferrer"
           target="_blank"

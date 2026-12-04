@@ -29,6 +29,7 @@ export function BentoItemViewFrame({
   children,
   isEditing = false,
 }: BentoItemViewFrameProps): ReactElement {
+  const isPublicLink = item.type === "link" && !isEditing;
   const isMediaDragHandle = isEditing && item.type === "media";
   const style: BentoItemViewStyle = {
     "--bento-compact-radius": `${getBentoItemRadius(item, item.layouts.compact.preset)}px`,
@@ -39,7 +40,7 @@ export function BentoItemViewFrame({
     <article
       className={cn(
         "bento-item-card h-full min-h-0 min-w-0 overflow-hidden rounded-(--bento-compact-radius) shadow-bento-item page-wide:rounded-(--bento-wide-radius)",
-        item.type === "section" ? "bento-section-item" : undefined,
+        isPublicLink ? "bento-link-view-frame surface-line" : undefined,
         isMediaDragHandle
           ? "bento-item-drag-handle cursor-grab active:cursor-grabbing"
           : undefined,

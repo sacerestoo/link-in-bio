@@ -34,14 +34,14 @@ export function LinkImage({
   return (
     <div
       className={cn(
-        "group/link-image image-outline relative min-h-0 min-w-0 overflow-hidden rounded-lg bg-secondary",
+        "group/link-image image-outline relative min-h-0 min-w-0 overflow-hidden rounded-lg bg-black/2.5",
         imageClassName,
       )}
     >
       {src === undefined ? (
         <div
           aria-hidden="true"
-          className="size-full bg-secondary"
+          className="size-full bg-inherit"
         />
       ) : (
         <img
