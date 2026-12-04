@@ -125,76 +125,26 @@ function getPlaceholderRadius(
   return item ? getBentoItemRadius(item, item.layouts[mode].preset) : 24;
 }
 
-type RenderBentoEditorItemsOptions = Readonly<{
+type BentoEditorGridProps = Readonly<{
   items: readonly BentoItem[];
   handle: Handle;
   mode: BentoLayoutMode;
   onCommand: (command: BentoCommand) => void;
 }>;
 
-function BentoEditorItems({
+function BentoEditorGrid({
   items,
   handle,
   mode,
   onCommand,
-}: RenderBentoEditorItemsOptions): ReactElement[] {
-  return items.map((item) => (
-    <div key={item.id}>
-      <BentoEditorItem
-        item={item}
-        currentPreset={item.layouts[mode].preset}
-        onCommand={onCommand}
-        onApplyPreset={(preset) => {
-          onCommand({
-            type: "apply-preset",
-            id: item.id,
-            mode,
-            preset,
-          });
-        }}
-      >
-        <BentoItemViewFrame
-          item={item}
-          isEditing
-        >
-          <BentoItemContent
-            item={item}
-            handle={handle}
-            mode={mode}
-            isEditing
-            onCommand={onCommand}
-          />
-        </BentoItemViewFrame>
-      </BentoEditorItem>
-    </div>
-  ));
-}
-
-export function BentoEditor({
-  handle,
-  items,
-  mode,
-  onItemsChange,
-}: BentoEditorProps): ReactElement | null {
+}: BentoEditorGridProps): ReactElement {
   const [draggingItemId, setDraggingItemId] = useState<string>();
-  const commandContextRef = useRef({ items, onItemsChange });
-  useEffect(() => {
-    commandContextRef.current = { items, onItemsChange };
-  }, [items, onItemsChange]);
   const { width, containerRef, mounted } = useContainerWidth({
     measureBeforeMount: true,
   });
   const layout = mapBentoItemsToGridLayout(items, mode);
   const placeholderRadius = getPlaceholderRadius(items, draggingItemId, mode);
   const { onDragStart, onDrag, onDragStop } = useBentoDragPointer();
-  const onCommand = useCallback((command: BentoCommand) => {
-    const currentContext = commandContextRef.current;
-    handleBentoCommand(
-      currentContext.items,
-      command,
-      currentContext.onItemsChange,
-    );
-  }, []);
   return (
     <BentoGrid className="flex-1">
       <div
@@ -234,15 +184,68 @@ export function BentoEditor({
               applyBentoGridDrop(items, mode, args[0], onCommand);
             }}
           >
-            <BentoEditorItems
-              items={items}
-              handle={handle}
-              mode={mode}
-              onCommand={onCommand}
-            />
+            {items.map((item) => (
+              <div key={item.id}>
+                <BentoEditorItem
+                  item={item}
+                  currentPreset={item.layouts[mode].preset}
+                  onCommand={onCommand}
+                  onApplyPreset={(preset) => {
+                    onCommand({
+                      type: "apply-preset",
+                      id: item.id,
+                      mode,
+                      preset,
+                    });
+                  }}
+                >
+                  <BentoItemViewFrame
+                    item={item}
+                    isEditing
+                  >
+                    <BentoItemContent
+                      item={item}
+                      handle={handle}
+                      mode={mode}
+                      isEditing
+                      onCommand={onCommand}
+                    />
+                  </BentoItemViewFrame>
+                </BentoEditorItem>
+              </div>
+            ))}
           </ReactGridLayout>
         ) : null}
       </div>
     </BentoGrid>
+  );
+}
+
+export function BentoEditor({
+  handle,
+  items,
+  mode,
+  onItemsChange,
+}: BentoEditorProps): ReactElement {
+  const commandContextRef = useRef({ items, onItemsChange });
+  useEffect(() => {
+    commandContextRef.current = { items, onItemsChange };
+  }, [items, onItemsChange]);
+  const onCommand = useCallback((command: BentoCommand) => {
+    const currentContext = commandContextRef.current;
+    handleBentoCommand(
+      currentContext.items,
+      command,
+      currentContext.onItemsChange,
+    );
+  }, []);
+
+  return (
+    <BentoEditorGrid
+      handle={handle}
+      items={items}
+      mode={mode}
+      onCommand={onCommand}
+    />
   );
 }
