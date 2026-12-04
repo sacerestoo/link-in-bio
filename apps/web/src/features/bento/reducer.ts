@@ -12,6 +12,7 @@ import {
   applyBentoLayout,
   compactBentoLayout,
   compactBentoPresetChange,
+  placeBentoItem,
 } from "./layout";
 
 type BentoItemDataCommand = Extract<BentoCommand, { type: "update-data" }>;
@@ -125,11 +126,12 @@ export const reduceBentoItems = (
   command: BentoCommand,
 ): readonly BentoItem[] => {
   switch (command.type) {
-    case "add":
+    case "add": {
       if (items.some((item) => item.id === command.item.id)) return items;
-      return (
-        compactItems([...items, command.item], BENTO_LAYOUT_MODES) ?? items
-      );
+      const placedItem = placeBentoItem(items, command.item);
+      if (placedItem === undefined) return items;
+      return compactItems([...items, placedItem], BENTO_LAYOUT_MODES) ?? items;
+    }
     case "update-data":
       return updateItem(items, command.id, (item) =>
         updateItemData(item, command),

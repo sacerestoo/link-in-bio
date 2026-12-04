@@ -2,10 +2,11 @@ import type { BentoItem } from "@grabbin/domain/bento";
 import type { Layout } from "react-grid-layout";
 import {
   BENTO_COLUMNS_BY_MODE,
+  BENTO_LAYOUT_MODES,
   getSizePresetDimensions,
   type BentoLayoutMode,
 } from "@grabbin/domain/bento-layout";
-import { moveElement } from "react-grid-layout/core";
+import { bottom, collides, moveElement } from "react-grid-layout/core";
 import { fastVerticalCompactor } from "react-grid-layout/extras";
 import type { BentoLayoutPosition } from "./commands";
 
@@ -25,6 +26,49 @@ export const mapBentoItemsToGridLayout = (
       h: height,
     };
   });
+
+const findFirstAvailablePosition = (
+  layout: Layout,
+  item: Pick<Layout[number], "i" | "w" | "h">,
+  columns: number,
+): Pick<Layout[number], "x" | "y"> | undefined => {
+  const lastAvailableRow = bottom(layout);
+  for (let y = 0; y <= lastAvailableRow; y++) {
+    for (let x = 0; x <= columns - item.w; x++) {
+      const candidate = { ...item, x, y };
+      if (layout.every((entry) => !collides(candidate, entry))) return { x, y };
+    }
+  }
+  return undefined;
+};
+
+export const placeBentoItem = (
+  items: readonly BentoItem[],
+  item: BentoItem,
+): BentoItem | undefined => {
+  let placedItem = item;
+  for (const mode of BENTO_LAYOUT_MODES) {
+    const { width, height } = getSizePresetDimensions(
+      item.layouts[mode].preset,
+      mode,
+    );
+    const position = findFirstAvailablePosition(
+      mapBentoItemsToGridLayout(items, mode),
+      { i: item.id, w: width, h: height },
+      BENTO_COLUMNS_BY_MODE[mode],
+    );
+    if (position === undefined) return undefined;
+
+    placedItem = {
+      ...placedItem,
+      layouts: {
+        ...placedItem.layouts,
+        [mode]: { ...placedItem.layouts[mode], ...position },
+      },
+    };
+  }
+  return placedItem;
+};
 
 export const compactGridLayout = (
   layout: Layout,
