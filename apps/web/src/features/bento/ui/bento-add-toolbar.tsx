@@ -91,7 +91,7 @@ export function BentoAddToolbar({
   };
 
   return (
-    <div className="flex flex-row items-center gap-2 rounded-2xl p-2 shadow-default">
+    <div className="flex flex-row items-center gap-2 rounded-2xl bg-background p-2 shadow-default">
       <BentoAddToolbarActions
         onLinkAdd={onLinkAdd}
         onTextAdd={onTextAdd}

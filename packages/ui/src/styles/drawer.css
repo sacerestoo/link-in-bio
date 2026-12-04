@@ -21,8 +21,6 @@
   position: relative;
   min-height: 100dvh;
   transform-origin: center;
-  transform: scale(1);
-  will-change: transform;
   background-color: var(--background);
   transition:
     transform 400ms cubic-bezier(0.32, 0.72, 0, 1),
@@ -33,6 +31,7 @@
 }
 
 .drawer-indent[data-active] {
+  will-change: transform;
   transform: scaleX(calc(1 - (var(--indent-gap) / 50vw)))
     scaleY(calc(1 - (var(--indent-gap) / 50dvh)));
   border-top-left-radius: var(--indent-radius);

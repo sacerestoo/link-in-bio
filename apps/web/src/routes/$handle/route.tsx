@@ -86,7 +86,7 @@ function ProfileRoute() {
                       onItemsChange={draft.setBento}
                     />
                   </div>
-                  <aside className="fixed bottom-18 left-1/2 z-40 w-max -translate-x-1/2 page-wide:bottom-8 page-wide:z-50">
+                  <aside className="fixed bottom-18 left-1/2 z-100006 w-max -translate-x-1/2 page-wide:bottom-8">
                     <BentoAddToolbar
                       handle={page.handle}
                       items={draft.bento}
