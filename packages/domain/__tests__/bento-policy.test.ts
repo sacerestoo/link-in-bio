@@ -12,6 +12,7 @@ const createItem = (
   type: TestBentoItemType,
   wideX = 0,
   compactY = 0,
+  textContent = "",
 ): BentoItem => {
   const layouts = {
     wide: {
@@ -27,7 +28,7 @@ const createItem = (
   } as const;
 
   if (type === "text")
-    return { id, type, data: { text: "" }, style: {}, layouts };
+    return { id, type, data: { text: textContent }, style: {}, layouts };
 
   return {
     id,
@@ -89,7 +90,7 @@ describe("applyBentoBatchPolicy", (): void => {
     expect(
       applyBentoBatchPolicy(
         [createItem("existing", "text")],
-        createBatch([createItem("added", "text", 1, 2)]),
+        createBatch([createItem("added", "text", 1, 2, "content")]),
       ),
     ).toEqual({ status: "invalid", reason: "invalid-final-layout" });
   });
