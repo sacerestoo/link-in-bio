@@ -3,7 +3,7 @@ import * as v from "valibot";
 import { cronEnvSchema } from "../apps/cron/src/env.ts";
 import { serverEnvSchema } from "../apps/server/src/env-schema.ts";
 import { tokenManagerEnvSchema } from "../apps/token-manager/src/env.ts";
-import { webEnvSchema } from "../apps/web/src/lib/env-schema.ts";
+import { webEnvSchema } from "../apps/web/src/lib/env.ts";
 import { readDotenvEntries } from "./dotenv.ts";
 
 const root = new URL("../", import.meta.url);
@@ -39,7 +39,6 @@ const workerSettings = [
 
 export const productionSecretKeys = {
   web: new Set([
-    "SENTRY_DSN",
     "SENTRY_AUTH_TOKEN",
     "RESEND_API_KEY",
     "GOOGLE_CLIENT_SECRET",
@@ -54,7 +53,7 @@ export const productionSecretKeys = {
     "CLOUDFLARE_SAAS_API_TOKEN",
     "GA_MEASUREMENT_PROTOCOL_API_SECRET",
   ]),
-  cron: new Set(["SENTRY_DSN", "CLOUDFLARE_SAAS_API_TOKEN", "CREEM_API_KEY"]),
+  cron: new Set(["SENTRY_DSN"]),
   server: new Set([
     "BETTER_AUTH_SECRET",
     "SCRAPPER_API_TOKEN",

@@ -3,7 +3,7 @@ import * as v from "valibot";
 import { cronEnvSchema } from "../apps/cron/src/env.ts";
 import { serverEnvSchema } from "../apps/server/src/env-schema.ts";
 import { tokenManagerEnvSchema } from "../apps/token-manager/src/env.ts";
-import { webEnvSchema } from "../apps/web/src/lib/env-schema.ts";
+import { webEnvSchema } from "../apps/web/src/lib/env.ts";
 import { readDotenvEntries } from "./dotenv.ts";
 
 const root = new URL("../", import.meta.url);

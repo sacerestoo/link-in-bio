@@ -95,17 +95,6 @@ function runBuild(
   delete buildEnv.SERVER_ENV_PRODUCTION;
   delete buildEnv.CRON_ENV_PRODUCTION;
   Object.assign(buildEnv, Object.fromEntries(vars));
-  if (worker === "web") {
-    buildEnv.VITE_DOMAIN = settings.DOMAIN ?? "";
-    buildEnv.VITE_R2_PUBLIC_URL = settings.R2_PUBLIC_URL ?? "";
-    buildEnv.VITE_MAPBOX_ACCESS_TOKEN = settings.MAPBOX_ACCESS_TOKEN ?? "";
-    buildEnv.VITE_GA_MEASUREMENT_ID = settings.GA_MEASUREMENT_ID ?? "";
-    buildEnv.VITE_SENTRY_DSN = settings.SENTRY_DSN ?? "";
-    buildEnv.VITE_CREEM_PRO_MONTHLY_PRODUCT_ID =
-      settings.CREEM_PRO_MONTHLY_PRODUCT_ID ?? "";
-    buildEnv.VITE_CREEM_PRO_YEARLY_PRODUCT_ID =
-      settings.CREEM_PRO_YEARLY_PRODUCT_ID ?? "";
-  }
   if (worker === "web" && settings.SENTRY_AUTH_TOKEN) {
     buildEnv.SENTRY_AUTH_TOKEN = settings.SENTRY_AUTH_TOKEN;
   }

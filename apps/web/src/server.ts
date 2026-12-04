@@ -4,7 +4,7 @@ import * as Sentry from "@sentry/cloudflare";
 import handler from "@tanstack/react-start/server-entry";
 import { LIVE_VISITORS_WS_PATH } from "./features/live-visitors/ws-path";
 
-type WorkerEnv = Env & { SENTRY_DSN?: string };
+type WorkerEnv = Env & { VITE_SENTRY_DSN?: string };
 
 const appWorker = {
   async fetch(request: Request, env: WorkerEnv) {
@@ -31,7 +31,7 @@ const appWorker = {
 
 export default Sentry.withSentry(
   (env: WorkerEnv) => ({
-    dsn: env.SENTRY_DSN,
+    dsn: env.VITE_SENTRY_DSN,
     tracesSampleRate: 0.1,
     ...sentryPrivacyOptions,
   }),
