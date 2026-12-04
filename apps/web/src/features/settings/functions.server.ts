@@ -1,5 +1,5 @@
 import { createServerApiClient } from "@/lib/api-client";
-import { getServerBinding, getWebEnv } from "@/lib/env";
+import { getServerBinding, getWebEnv } from "@/lib/env.server";
 import { getSessionCookie } from "better-auth/cookies";
 import { DetailedError } from "hono/client";
 

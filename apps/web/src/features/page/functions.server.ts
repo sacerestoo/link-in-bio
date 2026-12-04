@@ -1,6 +1,6 @@
 import type { Handle } from "@grabbin/domain/page";
 import { createServerApiClient } from "@/lib/api-client";
-import { getServerBinding } from "@/lib/env";
+import { getServerBinding } from "@/lib/env.server";
 import {
   PAGE_CREATED_COOKIE_NAME,
   PAGE_CREATED_COOKIE_VALUE,
