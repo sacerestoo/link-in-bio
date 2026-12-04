@@ -75,7 +75,7 @@ function ProfileRoute() {
 
   return (
     <div className="isolate flex min-h-svh w-full flex-col items-center page-wide:pb-17.5">
-      <div className="flex w-full flex-1 flex-col items-center page-wide:flex-row page-wide:items-stretch page-wide:overflow-visible">
+      <div className="flex w-full flex-1 flex-col items-center justify-around page-wide:flex-row page-wide:items-stretch page-wide:overflow-visible">
         <PermissionGate
           allowed={page.isOwner}
           whenAllowed={
@@ -87,7 +87,7 @@ function ProfileRoute() {
                   <div
                     aria-hidden={!isModeResolved}
                     className={cn(
-                      "flex w-full flex-1 flex-col page-wide:w-max page-wide:flex-none",
+                      "flex w-full flex-1 flex-col page-wide:w-max page-wide:min-w-4xl page-wide:flex-none",
                       isModeResolved ? undefined : "invisible",
                     )}
                   >
@@ -115,7 +115,7 @@ function ProfileRoute() {
               <div
                 aria-hidden={!isModeResolved}
                 className={cn(
-                  "flex w-full flex-1 flex-col page-wide:w-max page-wide:flex-none",
+                  "flex w-full flex-1 flex-col page-wide:w-max page-wide:min-w-4xl page-wide:flex-none",
                   isModeResolved ? undefined : "invisible",
                 )}
               >
