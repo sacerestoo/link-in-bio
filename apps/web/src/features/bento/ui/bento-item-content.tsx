@@ -1,8 +1,8 @@
 import type { BentoItem } from "@grabbin/domain/bento";
 import type { BentoLayoutMode } from "@grabbin/domain/bento-layout";
+import type { Handle } from "@grabbin/domain/page";
 import type { ReactElement } from "react";
 import type { BentoCommand } from "../commands";
-import { CalendlyContent } from "../items/calendly/content";
 import { LinkContent } from "../items/link/content";
 import { MapContent } from "../items/map/content";
 import { MediaContent } from "../items/media/content";
@@ -11,6 +11,7 @@ import { TextContent } from "../items/text/content";
 
 type BentoItemContentProps = Readonly<{
   item: BentoItem;
+  handle?: Handle;
   mode?: BentoLayoutMode | "responsive";
   isEditing?: boolean;
   onCommand?: (command: BentoCommand) => void;
@@ -18,6 +19,7 @@ type BentoItemContentProps = Readonly<{
 
 export function BentoItemContent({
   item,
+  handle,
   mode = "responsive",
   isEditing = false,
   onCommand,
@@ -50,20 +52,13 @@ export function BentoItemContent({
         />
       );
     case "link":
-    case "rss":
-    case "spotify":
-    case "tweet":
       return (
         <LinkContent
           item={item}
+          mode={mode}
           isEditing={isEditing}
-        />
-      );
-    case "calendly":
-      return (
-        <CalendlyContent
-          item={item}
-          isEditing={isEditing}
+          handle={handle}
+          onCommand={onCommand}
         />
       );
     case "text":

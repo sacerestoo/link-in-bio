@@ -28,13 +28,9 @@ export const hasBentoItemContent = (item: BentoItem): boolean => {
       return item.data.text.trim().length > 0;
     case "section":
       return item.data.title.trim().length > 0;
-    case "calendly":
     case "link":
     case "map":
     case "media":
-    case "rss":
-    case "spotify":
-    case "tweet":
       return true;
     default: {
       const exhaustiveItem: never = item;

@@ -1,96 +1,122 @@
-import type { BentoItem } from "@grabbin/domain/bento";
+import type { Handle } from "@grabbin/domain/page";
 import type { ReactElement } from "react";
-import { isScrapperMetadataResponse } from "@grabbin/contracts/metadata";
-import { cn } from "@grabbin/ui/lib/utils";
-import ArrowUpRight from "lucide-react/icons/arrow-up-right";
-import Link2 from "lucide-react/icons/link-2";
-import { GenericProviderRenderer } from "./generic";
-
-type LinkItem = Extract<
-  BentoItem,
-  { type: "link" | "rss" | "spotify" | "tweet" }
->;
+import {
+  BENTO_BLOCK_SIZE_PRESETS,
+  type BentoLayoutMode,
+  type BentoSizePreset,
+} from "@grabbin/domain/bento-layout";
+import { PermissionGate } from "@grabbin/ui/components/permission-gate";
+import type { BentoCommand } from "../../commands";
+import type { LinkCardPreset, LinkItem, LinkPresetProps } from "./types";
+import { getScrapperMetadata } from "../../scrapper-metadata";
+import { HalfBannerLinkContent } from "./half-banner";
+import { LandscapeLinkContent } from "./landscape";
+import { PortraitLinkContent } from "./portrait";
+import { SquareLargeLinkContent } from "./square-large";
+import { SquareSmallLinkContent } from "./square-small";
 
 type LinkContentProps = Readonly<{
   item: LinkItem;
+  mode: BentoLayoutMode | "responsive";
   isEditing: boolean;
+  handle?: Handle;
+  onCommand?: (command: BentoCommand) => void;
 }>;
 
-function LinkFallback({
-  item,
-  isEditing,
-}: Readonly<{ item: LinkItem; isEditing: boolean }>): ReactElement {
-  const hostname = new URL(item.data.url).hostname;
-  return (
-    <div
-      className={cn(
-        "flex h-full min-h-24 min-w-0 items-center gap-3 bg-secondary p-4",
-        isEditing
-          ? "bento-item-drag-handle cursor-grab active:cursor-grabbing"
-          : undefined,
-      )}
-    >
-      <Link2
-        aria-hidden="true"
-        className="size-5 shrink-0 text-muted-foreground"
-      />
-      <div className="min-w-0 flex-1">
-        <p className="font-medium wrap-break-word">
-          {item.data.metadata !== undefined &&
-          typeof item.data.metadata.title === "string"
-            ? item.data.metadata.title
-            : hostname}
-        </p>
-        <p className="mt-1 text-sm leading-relaxed break-all text-muted-foreground">
-          {hostname}
-        </p>
-      </div>
-    </div>
+function renderLinkPresetContent(
+  preset: LinkCardPreset,
+  props: LinkPresetProps,
+): ReactElement {
+  switch (preset) {
+    case "halfBanner":
+      return <HalfBannerLinkContent {...props} />;
+    case "landscape":
+      return <LandscapeLinkContent {...props} />;
+    case "portrait":
+      return <PortraitLinkContent {...props} />;
+    case "squareLarge":
+      return <SquareLargeLinkContent {...props} />;
+    case "squareSmall":
+      return <SquareSmallLinkContent {...props} />;
+    default: {
+      const exhaustivePreset: never = preset;
+      return exhaustivePreset;
+    }
+  }
+}
+
+function getLinkCardPreset(preset: BentoSizePreset): LinkCardPreset {
+  const linkPreset = BENTO_BLOCK_SIZE_PRESETS.link.find(
+    (candidatePreset) => candidatePreset === preset,
   );
+  if (linkPreset === undefined)
+    throw new TypeError("Unsupported link layout preset.");
+  return linkPreset;
 }
 
 export function LinkContent({
   item,
+  mode,
   isEditing,
+  handle,
+  onCommand,
 }: LinkContentProps): ReactElement {
-  const metadata = isScrapperMetadataResponse(item.data.metadata)
-    ? item.data.metadata
-    : undefined;
-  const content =
-    metadata === undefined ? (
-      <LinkFallback
-        item={item}
-        isEditing={isEditing}
-      />
-    ) : (
-      <div
-        className={cn(
-          "flex h-full min-h-24 min-w-0 flex-col justify-between gap-3 bg-secondary p-4",
-          isEditing
-            ? "bento-item-drag-handle cursor-grab active:cursor-grabbing"
-            : undefined,
-        )}
-      >
-        <GenericProviderRenderer metadata={metadata} />
-        {isEditing ? null : (
-          <ArrowUpRight
-            aria-hidden="true"
-            className="ms-auto size-4 shrink-0 text-muted-foreground"
-          />
-        )}
-      </div>
-    );
+  const metadata = getScrapperMetadata(item.data.metadata);
+  const preset =
+    mode === "responsive"
+      ? getLinkCardPreset(item.layouts.compact.preset)
+      : getLinkCardPreset(item.layouts[mode].preset);
+  const isEditable =
+    isEditing &&
+    mode !== "responsive" &&
+    handle !== undefined &&
+    onCommand !== undefined;
 
-  return isEditing ? (
-    content
-  ) : (
-    <a
-      className="block h-full rounded-[inherit] focus-visible:outline-2 focus-visible:outline-ring"
-      href={item.data.url}
-      rel="noreferrer"
-      target="_blank"
-    >
-      {content}
-    </a>
+  return (
+    <PermissionGate
+      allowed={isEditable}
+      whenAllowed={
+        <div className="bento-item-drag-handle image-outline size-full cursor-grab overflow-hidden rounded-[inherit] active:cursor-grabbing">
+          {renderLinkPresetContent(preset, {
+            item,
+            metadata,
+            isEditing: true,
+            handle,
+            onCommand,
+          })}
+        </div>
+      }
+      whenDenied={
+        <a
+          className="image-outline surface-line block size-full rounded-[inherit]"
+          href={item.data.url}
+          rel="noreferrer"
+          target="_blank"
+        >
+          <div className="size-full">
+            <div className="size-full page-wide:hidden">
+              {renderLinkPresetContent(
+                getLinkCardPreset(item.layouts.compact.preset),
+                {
+                  item,
+                  metadata,
+                  isEditing: false,
+                },
+              )}
+            </div>
+            <div className="hidden size-full page-wide:block">
+              {renderLinkPresetContent(
+                getLinkCardPreset(item.layouts.wide.preset),
+                {
+                  item,
+                  metadata,
+                  isEditing: false,
+                },
+              )}
+            </div>
+          </div>
+        </a>
+      }
+    />
   );
 }

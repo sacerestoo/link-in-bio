@@ -122,11 +122,7 @@ export const BENTO_BLOCK_TYPES = [
   "media",
   "map",
   "link",
-  "calendly",
   "text",
-  "rss",
-  "spotify",
-  "tweet",
 ] as const;
 
 export type BentoBlockType = (typeof BENTO_BLOCK_TYPES)[number];
@@ -136,24 +132,7 @@ export const BENTO_BLOCK_SIZE_PRESETS = {
   media: ["squareSmall", "landscape", "portrait", "squareLarge"],
   map: ["squareSmall", "landscape", "portrait", "squareLarge"],
   link: ["squareSmall", "halfBanner", "landscape", "portrait", "squareLarge"],
-  calendly: [
-    "squareSmall",
-    "halfBanner",
-    "landscape",
-    "portrait",
-    "squareLarge",
-  ],
   text: ["squareSmall", "halfBanner", "landscape", "portrait", "squareLarge"],
-  rss: ["squareSmall", "halfBanner", "landscape", "portrait", "squareLarge"],
-  spotify: [
-    "squareSmall",
-    "halfBanner",
-    "landscape",
-    "portrait",
-    "squareLarge",
-  ],
-  // Tweets need the tall sizes to show the post body.
-  tweet: ["portrait", "squareLarge"],
 } as const satisfies Record<BentoBlockType, readonly BentoSizePreset[]>;
 
 export const getAllowedSizePresets = (

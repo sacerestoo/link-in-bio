@@ -76,22 +76,6 @@ const updateItemData = (
       if (command.itemType !== item.type || isEqual(item.data, command.data))
         return item;
       return { ...item, data: command.data };
-    case "calendly":
-      if (command.itemType !== item.type || isEqual(item.data, command.data))
-        return item;
-      return { ...item, data: command.data };
-    case "rss":
-      if (command.itemType !== item.type || isEqual(item.data, command.data))
-        return item;
-      return { ...item, data: command.data };
-    case "spotify":
-      if (command.itemType !== item.type || isEqual(item.data, command.data))
-        return item;
-      return { ...item, data: command.data };
-    case "tweet":
-      if (command.itemType !== item.type || isEqual(item.data, command.data))
-        return item;
-      return { ...item, data: command.data };
     default: {
       const exhaustiveItem: never = item;
       return exhaustiveItem;
@@ -122,22 +106,6 @@ const updateItemStyle = (
         return item;
       return { ...item, style: command.style };
     case "link":
-      if (command.itemType !== item.type || isEqual(item.style, command.style))
-        return item;
-      return { ...item, style: command.style };
-    case "calendly":
-      if (command.itemType !== item.type || isEqual(item.style, command.style))
-        return item;
-      return { ...item, style: command.style };
-    case "rss":
-      if (command.itemType !== item.type || isEqual(item.style, command.style))
-        return item;
-      return { ...item, style: command.style };
-    case "spotify":
-      if (command.itemType !== item.type || isEqual(item.style, command.style))
-        return item;
-      return { ...item, style: command.style };
-    case "tweet":
       if (command.itemType !== item.type || isEqual(item.style, command.style))
         return item;
       return { ...item, style: command.style };

@@ -1,11 +1,5 @@
 import * as v from "valibot";
-import { bentoCalendlyItemSchema } from "./bento-calendly";
-import {
-  bentoLinkItemSchema,
-  bentoRssItemSchema,
-  bentoSpotifyItemSchema,
-  bentoTweetItemSchema,
-} from "./bento-link";
+import { bentoLinkItemSchema } from "./bento-link";
 import { bentoMapItemSchema } from "./bento-map";
 import { bentoMediaItemSchema } from "./bento-media";
 import { bentoSectionItemSchema } from "./bento-section";
@@ -17,10 +11,6 @@ export const bentoItemSchema = v.variant("type", [
   bentoMapItemSchema,
   bentoSectionItemSchema,
   bentoLinkItemSchema,
-  bentoCalendlyItemSchema,
-  bentoRssItemSchema,
-  bentoSpotifyItemSchema,
-  bentoTweetItemSchema,
 ]);
 
 export const bentoItemResponseSchema = bentoItemSchema;

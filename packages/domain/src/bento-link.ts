@@ -41,24 +41,3 @@ export const bentoLinkItemSchema = v.strictObject({
   data: bentoLinkDataSchema,
   style: bentoLinkStyleSchema,
 });
-
-export const bentoRssItemSchema = v.strictObject({
-  ...bentoItemBaseFields,
-  type: v.literal("rss"),
-  data: bentoLinkDataSchema,
-  style: bentoLinkStyleSchema,
-});
-
-export const bentoSpotifyItemSchema = v.strictObject({
-  ...bentoItemBaseFields,
-  type: v.literal("spotify"),
-  data: bentoLinkDataSchema,
-  style: bentoLinkStyleSchema,
-});
-
-export const bentoTweetItemSchema = v.strictObject({
-  ...bentoItemBaseFields,
-  type: v.literal("tweet"),
-  data: bentoLinkDataSchema,
-  style: bentoLinkStyleSchema,
-});

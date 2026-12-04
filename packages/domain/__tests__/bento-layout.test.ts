@@ -49,11 +49,7 @@ describe("bento layout configuration", (): void => {
       media: ["squareSmall", "landscape", "portrait", "squareLarge"],
       map: ["squareSmall", "landscape", "portrait", "squareLarge"],
       link: cardPresets,
-      calendly: cardPresets,
       text: cardPresets,
-      rss: cardPresets,
-      spotify: cardPresets,
-      tweet: ["portrait", "squareLarge"],
     });
     for (const blockType of BENTO_BLOCK_TYPES) {
       expect(getAllowedSizePresets(blockType).length).toBeGreaterThan(0);

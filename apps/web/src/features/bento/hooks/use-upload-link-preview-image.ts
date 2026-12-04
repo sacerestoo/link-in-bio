@@ -1,5 +1,4 @@
 import type { Handle } from "@grabbin/domain/page";
-import { isScrapperMetadataResponse } from "@grabbin/contracts/metadata";
 import { isBentoMediaContentType } from "@grabbin/domain/bento-media";
 import { toast } from "@grabbin/ui/components/toast";
 import { useEffect, useRef, useState } from "react";
@@ -9,14 +8,34 @@ import {
   createLinkDataCommand,
   type BentoLinkItem,
 } from "../items/link/commands";
+import { getScrapperMetadata } from "../scrapper-metadata";
 
 type UseBentoLinkPreviewImageOptions = Readonly<{
-  handle: Handle;
+  handle: Handle | undefined;
   item: BentoLinkItem;
-  onCommand: (command: BentoCommand) => void;
+  onCommand: ((command: BentoCommand) => void) | undefined;
 }>;
 
-export const useBentoLinkPreviewImage = ({
+const isValidImageFile = (file: File): boolean =>
+  isBentoMediaContentType(file.type) && file.type.startsWith("image/");
+
+const notifyInvalidImageFile = (): void => {
+  toast.add({
+    title: "Choose a valid image file",
+    description: "Use a GIF, JPG, or PNG file.",
+    type: "error",
+  });
+};
+
+const notifyImageUploadFailure = (cause: unknown): void => {
+  toast.add({
+    title: "Preview image upload failed",
+    description: cause instanceof Error ? cause.message : "Please try again.",
+    type: "error",
+  });
+};
+
+export const useUploadLinkPreviewImage = ({
   handle,
   item,
   onCommand,
@@ -24,6 +43,8 @@ export const useBentoLinkPreviewImage = ({
   const itemRef = useRef(item);
   const operationIdRef = useRef<string | undefined>(undefined);
   const [isUploading, setIsUploading] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string>();
+  const previewUrlsRef = useRef(new Set<string>());
 
   useEffect(() => {
     itemRef.current = item;
@@ -32,6 +53,9 @@ export const useBentoLinkPreviewImage = ({
   useEffect(
     () => () => {
       operationIdRef.current = undefined;
+      for (const localPreviewUrl of previewUrlsRef.current)
+        URL.revokeObjectURL(localPreviewUrl);
+      previewUrlsRef.current.clear();
     },
     [],
   );
@@ -39,27 +63,19 @@ export const useBentoLinkPreviewImage = ({
   const onCancelUpload = () => {
     operationIdRef.current = undefined;
     setIsUploading(false);
+    setPreviewUrl(undefined);
   };
 
   const onSelectFile = async (file: File): Promise<void> => {
-    if (
-      !isBentoMediaContentType(file.type) ||
-      !file.type.startsWith("image/")
-    ) {
-      toast.add({
-        title: "Choose a valid image file",
-        description: "Use a GIF, JPG, or PNG file.",
-        type: "error",
-      });
+    if (handle === undefined || onCommand === undefined) return;
+
+    if (!isValidImageFile(file)) {
+      notifyInvalidImageFile();
       return;
     }
 
     const selectedItem = itemRef.current;
-    const selectedMetadata = isScrapperMetadataResponse(
-      selectedItem.data.metadata,
-    )
-      ? selectedItem.data.metadata
-      : undefined;
+    const selectedMetadata = getScrapperMetadata(selectedItem.data.metadata);
     if (selectedMetadata === undefined) return;
 
     const operationId = crypto.randomUUID();
@@ -67,8 +83,13 @@ export const useBentoLinkPreviewImage = ({
     const originalImageUrl = selectedMetadata.image_url;
     operationIdRef.current = operationId;
     setIsUploading(true);
+    let localPreviewUrl: string | undefined;
 
     try {
+      localPreviewUrl = URL.createObjectURL(file);
+      previewUrlsRef.current.add(localPreviewUrl);
+      setPreviewUrl(localPreviewUrl);
+
       const upload = await startBentoMediaUpload(
         handle,
         file,
@@ -78,17 +99,15 @@ export const useBentoLinkPreviewImage = ({
 
       if (operationIdRef.current !== operationId) return;
       const currentItem = itemRef.current;
-      const currentMetadata = isScrapperMetadataResponse(
-        currentItem.data.metadata,
-      )
-        ? currentItem.data.metadata
-        : undefined;
+      const currentMetadata = getScrapperMetadata(currentItem.data.metadata);
       if (
         currentMetadata === undefined ||
         currentItem.data.url !== originalUrl ||
         currentMetadata.image_url !== originalImageUrl
-      )
+      ) {
+        setPreviewUrl(undefined);
         return;
+      }
 
       onCommand(
         createLinkDataCommand(currentItem, {
@@ -96,14 +115,11 @@ export const useBentoLinkPreviewImage = ({
           metadata: { ...currentMetadata, image_url: upload.objectKey },
         }),
       );
+      setPreviewUrl(undefined);
     } catch (cause: unknown) {
       if (operationIdRef.current !== operationId) return;
-      toast.add({
-        title: "Preview image upload failed",
-        description:
-          cause instanceof Error ? cause.message : "Please try again.",
-        type: "error",
-      });
+      setPreviewUrl(undefined);
+      notifyImageUploadFailure(cause);
     } finally {
       if (operationIdRef.current === operationId) {
         operationIdRef.current = undefined;
@@ -112,5 +128,5 @@ export const useBentoLinkPreviewImage = ({
     }
   };
 
-  return { isUploading, onCancelUpload, onSelectFile };
+  return { isUploading, onCancelUpload, onSelectFile, previewUrl };
 };

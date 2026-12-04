@@ -48,7 +48,6 @@ type BentoEditorProps = Readonly<{
 }>;
 
 type BentoEditorItemProps = Readonly<{
-  handle: Handle;
   item: BentoItem;
   currentPreset: BentoSizePreset;
   children: ReactNode;
@@ -82,14 +81,13 @@ function applyBentoGridDrop(
 }
 
 function BentoEditorItem({
-  handle,
   item,
   currentPreset,
   children,
   onCommand,
   onApplyPreset,
 }: BentoEditorItemProps): ReactElement {
-  const options = getBentoItemOptions({ handle, item, onCommand });
+  const options = getBentoItemOptions({ item, onCommand });
 
   return (
     <div className="h-full min-w-0">
@@ -125,6 +123,51 @@ function getPlaceholderRadius(
 ): number {
   const item = items.find((entry) => entry.id === draggingItemId);
   return item ? getBentoItemRadius(item, item.layouts[mode].preset) : 24;
+}
+
+type RenderBentoEditorItemsOptions = Readonly<{
+  items: readonly BentoItem[];
+  handle: Handle;
+  mode: BentoLayoutMode;
+  onCommand: (command: BentoCommand) => void;
+}>;
+
+function BentoEditorItems({
+  items,
+  handle,
+  mode,
+  onCommand,
+}: RenderBentoEditorItemsOptions): ReactElement[] {
+  return items.map((item) => (
+    <div key={item.id}>
+      <BentoEditorItem
+        item={item}
+        currentPreset={item.layouts[mode].preset}
+        onCommand={onCommand}
+        onApplyPreset={(preset) => {
+          onCommand({
+            type: "apply-preset",
+            id: item.id,
+            mode,
+            preset,
+          });
+        }}
+      >
+        <BentoItemViewFrame
+          item={item}
+          isEditing
+        >
+          <BentoItemContent
+            item={item}
+            handle={handle}
+            mode={mode}
+            isEditing
+            onCommand={onCommand}
+          />
+        </BentoItemViewFrame>
+      </BentoEditorItem>
+    </div>
+  ));
 }
 
 export function BentoEditor({
@@ -191,36 +234,12 @@ export function BentoEditor({
               applyBentoGridDrop(items, mode, args[0], onCommand);
             }}
           >
-            {items.map((item) => (
-              <div key={item.id}>
-                <BentoEditorItem
-                  handle={handle}
-                  item={item}
-                  currentPreset={item.layouts[mode].preset}
-                  onCommand={onCommand}
-                  onApplyPreset={(preset) => {
-                    onCommand({
-                      type: "apply-preset",
-                      id: item.id,
-                      mode,
-                      preset,
-                    });
-                  }}
-                >
-                  <BentoItemViewFrame
-                    item={item}
-                    isEditing
-                  >
-                    <BentoItemContent
-                      item={item}
-                      mode={mode}
-                      isEditing
-                      onCommand={onCommand}
-                    />
-                  </BentoItemViewFrame>
-                </BentoEditorItem>
-              </div>
-            ))}
+            <BentoEditorItems
+              items={items}
+              handle={handle}
+              mode={mode}
+              onCommand={onCommand}
+            />
           </ReactGridLayout>
         ) : null}
       </div>

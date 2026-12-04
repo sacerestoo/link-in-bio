@@ -1,29 +1,20 @@
-import type { BentoItem } from "@grabbin/domain/bento";
+import { parseBentoItem, type BentoItem } from "@grabbin/domain/bento";
 import type { BentoCommand } from "../../commands";
 
-export type BentoLinkItem = Extract<
-  BentoItem,
-  { type: "link" | "rss" | "spotify" | "tweet" }
->;
-
-export type BentoLinkData = BentoLinkItem["data"];
+export type BentoLinkItem = Extract<BentoItem, { type: "link" }>;
 
 export const createLinkDataCommand = (
   item: BentoLinkItem,
-  data: BentoLinkData,
+  data: unknown,
 ): BentoCommand => {
-  switch (item.type) {
-    case "link":
-      return { type: "update-data", id: item.id, itemType: "link", data };
-    case "rss":
-      return { type: "update-data", id: item.id, itemType: "rss", data };
-    case "spotify":
-      return { type: "update-data", id: item.id, itemType: "spotify", data };
-    case "tweet":
-      return { type: "update-data", id: item.id, itemType: "tweet", data };
-    default: {
-      const exhaustiveItem: never = item;
-      return exhaustiveItem;
-    }
-  }
+  const updatedItem = parseBentoItem({ ...item, data });
+  if (updatedItem.type !== "link")
+    throw new TypeError("Expected a Bento link item.");
+
+  return {
+    type: "update-data",
+    id: updatedItem.id,
+    itemType: "link",
+    data: updatedItem.data,
+  };
 };

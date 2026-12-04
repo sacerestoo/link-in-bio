@@ -3,7 +3,7 @@ import {
   getPublicMediaUrl,
 } from "@/lib/public-media-url";
 import { BENTO_MEDIA_OBJECT_KEY_PREFIX } from "@grabbin/domain/bento-media";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const getLinkImageSources = (
   imageUrl: string | null,
@@ -23,11 +23,28 @@ const getLinkImageSources = (
   };
 };
 
-export const useDisplayedLinkImageUrl = (imageUrl: string | null) => {
+const revokeObsoletePreviewUrls = (
+  previewUrls: Set<string>,
+  displayedSrc: string | undefined,
+  imageUrl: string | null,
+  failedFor: string | undefined,
+  isLoading: boolean,
+): void => {
+  if (isLoading) return;
+
+  for (const previewUrl of previewUrls) {
+    if (previewUrl === displayedSrc && failedFor !== imageUrl) continue;
+    URL.revokeObjectURL(previewUrl);
+    previewUrls.delete(previewUrl);
+  }
+};
+
+export const usePreviewLinkImage = (imageUrl: string | null) => {
   const { optimizedSrc, originalSrc } = getLinkImageSources(imageUrl);
   const [displayedSrc, setDisplayedSrc] = useState(optimizedSrc);
   const [fallbackFor, setFallbackFor] = useState<string>();
   const [failedFor, setFailedFor] = useState<string>();
+  const previewUrlsRef = useRef(new Set<string>());
   const resolvedSrc = fallbackFor === imageUrl ? originalSrc : optimizedSrc;
 
   const onSourceError = useCallback(
@@ -41,9 +58,15 @@ export const useDisplayedLinkImageUrl = (imageUrl: string | null) => {
         return;
       }
       setFailedFor(imageUrl ?? undefined);
+      setDisplayedSrc(undefined);
     },
     [imageUrl, optimizedSrc, originalSrc],
   );
+
+  useEffect(() => {
+    if (optimizedSrc?.startsWith("blob:") === true)
+      previewUrlsRef.current.add(optimizedSrc);
+  }, [optimizedSrc]);
 
   useEffect(() => {
     let isCancelled = false;
@@ -78,6 +101,20 @@ export const useDisplayedLinkImageUrl = (imageUrl: string | null) => {
       image?.removeAttribute("src");
     };
   }, [displayedSrc, failedFor, imageUrl, onSourceError, resolvedSrc]);
+
+  useEffect(() => {
+    const isLoading =
+      resolvedSrc !== undefined &&
+      resolvedSrc !== displayedSrc &&
+      failedFor !== imageUrl;
+    revokeObsoletePreviewUrls(
+      previewUrlsRef.current,
+      displayedSrc,
+      imageUrl,
+      failedFor,
+      isLoading,
+    );
+  }, [displayedSrc, failedFor, imageUrl, resolvedSrc]);
 
   return {
     src:
