@@ -1,7 +1,7 @@
 import type { BentoItem } from "@grabbin/domain/bento";
 import type { ReactElement } from "react";
+import { getBentoGridItemStyle } from "../bento-grid-item-style";
 import { BentoGrid } from "./bento-grid";
-import { getBentoGridItemStyle } from "./bento-grid-item-style";
 import { BentoItemContent } from "./bento-item-content";
 import { BentoItemViewFrame } from "./bento-item-view-frame";
 
