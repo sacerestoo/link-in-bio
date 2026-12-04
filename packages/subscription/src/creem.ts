@@ -1,4 +1,3 @@
-import "server-only";
 import { creem } from "@creem_io/better-auth";
 import {
   APIError,

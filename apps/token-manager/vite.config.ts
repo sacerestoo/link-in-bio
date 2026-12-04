@@ -1,10 +1,7 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { defineConfig, lazyPlugins } from "vite-plus";
-import { loadLocalEnv } from "./env.config";
 
-export default defineConfig(({ command, mode }) => {
-  if (command === "serve" && mode !== "test") loadLocalEnv();
-
+export default defineConfig(({ mode }) => {
   return {
     server: {
       host: "localhost",

@@ -1,4 +1,3 @@
-import "server-only";
 import { customSession } from "better-auth/plugins/custom-session";
 type CreemSubscription = Readonly<{
   productId: string;

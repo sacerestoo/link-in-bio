@@ -43,8 +43,6 @@ const files = {
     'import "valibot";\n\nexport const ready = true;\n',
   "apps/web/src/features/items/actions.ts":
     '"use server";\n\nimport { parseInput } from "@/lib/contract";\nimport { createItemInput } from "./contracts";\n\nexport const createItem = async (raw: unknown): Promise<string> => {\n  const input = parseInput(createItemInput, raw);\n  return input.name;\n};\n',
-  "packages/db/src/client.ts":
-    'import "server-only";\n\nexport const client = {};\n',
   "apps/server/src/http/auth.ts":
     'import { createDatabase } from "@grabbin/db";\nexport const authRoute = createDatabase;\n',
   "apps/server/src/auth.ts":
@@ -126,15 +124,6 @@ describe("lint config wiring", (): void => {
   it("runs boundary rules on Hono routes", (): void => {
     expect(codesFor("apps/server/src/http/items.ts")).toContain(
       "boundary(no-raw-body-read)",
-    );
-  });
-
-  it("allows only the server-only side-effect import", (): void => {
-    expect(codesFor("packages/ui/src/lib/polyfill.ts")).toContain(
-      "import(no-unassigned-import)",
-    );
-    expect(codesFor("packages/db/src/client.ts")).not.toContain(
-      "import(no-unassigned-import)",
     );
   });
 });

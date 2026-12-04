@@ -32,7 +32,6 @@
     "better-auth": "catalog:",
     "evlog": "catalog:",
     "hono": "^4.13.18",
-    "server-only": "catalog:",
     "valibot": "catalog:"
   },
   "devDependencies": {

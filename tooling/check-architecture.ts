@@ -7,18 +7,11 @@ import {
   runDependencyCruiser,
 } from "./architecture/dependency-cruiser.ts";
 import { architecture } from "./architecture/project.ts";
-import {
-  findClientServerOnlyPaths,
-  readModuleKind,
-  type CruiseModule,
-} from "./web-app/client-boundary.ts";
 import { checkDatabaseShape } from "./web-app/db-schema.ts";
 import {
   checkTanStackStartShape,
   databaseArchitecture,
-  serverOnlyModules,
 } from "./web-app/project.ts";
-import { checkServerOnlyMarkers } from "./web-app/server-only.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const webDependencyDirectoryKeys = ["src"] as const;
@@ -28,20 +21,6 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const asRecord = (value: unknown): Record<string, unknown> | undefined =>
   isRecord(value) ? value : undefined;
-
-const isCruiseModule = (value: unknown): value is CruiseModule =>
-  isRecord(value) &&
-  typeof value.source === "string" &&
-  Array.isArray(value.dependencies) &&
-  value.dependencies.every(
-    (dependency: unknown) =>
-      isRecord(dependency) &&
-      typeof dependency.resolved === "string" &&
-      Array.isArray(dependency.dependencyTypes) &&
-      dependency.dependencyTypes.every(
-        (type: unknown) => typeof type === "string",
-      ),
-  );
 
 const isUnknownArray = (value: unknown): value is readonly unknown[] =>
   Array.isArray(value);
@@ -53,7 +32,6 @@ const getString = (value: unknown, key: string, fallback: string): string => {
 const architectureErrors = [
   ...checkArchitectureShape(root, architecture),
   ...checkDatabaseShape(root, databaseArchitecture),
-  ...checkServerOnlyMarkers(root, serverOnlyModules),
   ...checkTanStackStartShape(root),
 ];
 
@@ -77,14 +55,6 @@ if (graph.error) throw graph.error;
 process.stderr.write(graph.stderr);
 const cruiseOutput: unknown = JSON.parse(graph.stdout);
 const cruiseRecord = asRecord(cruiseOutput);
-const modulesValue = cruiseRecord?.modules;
-const modules = isUnknownArray(modulesValue)
-  ? modulesValue.filter((module) => isCruiseModule(module))
-  : [];
-if (!isUnknownArray(modulesValue) || modules.length !== modulesValue.length)
-  throw new Error("Dependency-cruiser returned an invalid module graph.");
-if (modules.length === 0)
-  throw new Error("Dependency-cruiser found no modules.");
 const violations = asRecord(cruiseRecord?.summary)?.violations;
 const violationsList = isUnknownArray(violations) ? violations : [];
 
@@ -105,17 +75,6 @@ if (webGraph.error) throw webGraph.error;
 process.stderr.write(webGraph.stderr);
 const webCruiseOutput: unknown = JSON.parse(webGraph.stdout);
 const webCruiseRecord = asRecord(webCruiseOutput);
-const webModulesValue = webCruiseRecord?.modules;
-const webModules = isUnknownArray(webModulesValue)
-  ? webModulesValue.filter((module) => isCruiseModule(module))
-  : [];
-if (
-  !isUnknownArray(webModulesValue) ||
-  webModules.length !== webModulesValue.length
-)
-  throw new Error("Dependency-cruiser returned an invalid web module graph.");
-if (webModules.length === 0)
-  throw new Error("Dependency-cruiser found no web modules.");
 const webViolations = asRecord(webCruiseRecord?.summary)?.violations;
 if (!isUnknownArray(webViolations))
   throw new Error("Dependency-cruiser returned invalid web violations.");
@@ -148,9 +107,7 @@ for (const violation of allViolations) {
   const to = getString(violation, "to", "unknown target");
   console.error(`Dependency-cruiser ${ruleName}: ${from} -> ${to}`);
 }
-const boundaryErrors = findClientServerOnlyPaths(modules, readModuleKind(root));
-for (const error of boundaryErrors) console.error(error);
-const issueCount = allViolations.length + boundaryErrors.length;
+const issueCount = allViolations.length;
 const exitCode = dependencyCruiserExitCode(graph.status, issueCount);
 const webExitCode = dependencyCruiserExitCode(webGraph.status, issueCount);
 if (exitCode !== 0 || webExitCode !== 0) process.exit(exitCode || webExitCode);

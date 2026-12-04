@@ -14,7 +14,6 @@ export const envAccessAllowedFiles = [
   "apps/web/src/features/app-shell/ui/providers.tsx",
   "apps/server/src/index.ts",
   "apps/server/src/env.ts",
-  "apps/server/env.config.ts",
   "apps/cron/src/env.ts",
   "apps/token-manager/src/index.ts",
   "apps/token-manager/src/env.ts",

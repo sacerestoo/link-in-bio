@@ -1,7 +1,5 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 import { disabledCreemPaths, isAllowedCreemProductId } from "../creem.ts";
-
-vi.mock("server-only", () => ({}));
 
 describe("disabledCreemPaths", (): void => {
   it("disables body-trusting Creem endpoints", (): void => {

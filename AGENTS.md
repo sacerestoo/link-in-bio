@@ -34,7 +34,7 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 | `apps/live-visitors`    | Site-wide live visitor count, one Durable Object bound from the web Worker |
 | `apps/cron`             | Cloudflare Worker, weekly media cleanup Sundays at 07:00 UTC (16:00 KST)   |
 | `apps/scrapper`         | Python URL metadata API, deployed on Vercel                                |
-| `packages/db`           | Drizzle schema, repositories and client. Server-only                       |
+| `packages/db`           | Drizzle schema, repositories and client. Restricted to server and cron     |
 | `packages/domain`       | Business rules and schemas grouped by domain                               |
 | `packages/subscription` | Server-side Creem and subscription integrations                            |
 | `packages/contracts`    | API contracts, provider URL rules/resolver and icon URL construction       |
@@ -172,7 +172,6 @@ here only with its enforcer and a test that proves it catches a violation.
 | TanStack route modules are imported only by the generated router tree or route tests                | dependency-cruiser `route-only-from-routes`                                                              | `dependency-rules.test.ts`                              |
 | Web uses TanStack Start with Vite Plus and Cloudflare; no compatibility adapters or tests in `src/` | `tooling/web-app/tanstack-start.ts`                                                                      | `tanstack-start.test.ts`                                |
 | Client boundaries stay in UI folders; success effects use mutation callbacks                        | `web-app/client-directive-placement`, `web-app/no-success-flag-effect`                                   | `web-app-rules.test.ts`                                 |
-| Server-only modules import `server-only`; no client module reaches them                             | `checkServerOnlyMarkers`, `tooling/web-app/client-boundary.ts`                                           | `client-boundary.test.ts`                               |
 | Env reads only in approved env readers and public browser settings                                  | `env-access/no-direct-env`                                                                               | `env-access.test.ts`, `lint-config.test.ts`             |
 | Function-valued callback parameters and component props use the `on` prefix                         | `codebase/callback-on-prefix`                                                                            | `naming/__tests__/rules.test.ts`, `lint-config.test.ts` |
 | `fetch` only in `features/<domain>/api.ts`, server, token-manager and cron Worker code              | oxlint `no-restricted-globals`                                                                           | `lint-config.test.ts`                                   |

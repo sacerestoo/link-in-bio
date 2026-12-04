@@ -23,7 +23,7 @@ type RestrictedPattern = Readonly<{
 }>;
 
 const databaseBoundaryMessage =
-  "packages/db is server-only: import it only from apps/server/src/** or apps/cron/src/**. Web pages and feature UI reach data through the server API.";
+  "Import packages/db only from apps/server/src/** or apps/cron/src/**. Web pages and feature UI reach data through the server API.";
 
 export const databaseImports = ["@grabbin/db", "drizzle-orm", "pg"] as const;
 
@@ -77,7 +77,6 @@ export function restrictedImportsRule(
 }
 
 export const webAppRules = {
-  "import/no-unassigned-import": ["error", { allow: ["server-only"] }],
   "eslint/no-restricted-imports": restrictedImportsRule(),
   "eslint/no-restricted-globals": [
     "error",
