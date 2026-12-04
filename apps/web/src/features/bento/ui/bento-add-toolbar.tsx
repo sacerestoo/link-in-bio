@@ -32,7 +32,7 @@ export function BentoAddToolbar({
     items,
     onItemsChange,
   });
-  const { isPending: isLinkPending, onLinkAdd } = useBentoLinkAdder({
+  const { onLinkAdd } = useBentoLinkAdder({
     items,
     onItemsChange,
   });
@@ -93,7 +93,6 @@ export function BentoAddToolbar({
   return (
     <div className="flex flex-row items-center gap-2 rounded-2xl p-2 shadow-default">
       <BentoAddToolbarActions
-        isLinkPending={isLinkPending}
         onLinkAdd={onLinkAdd}
         onTextAdd={onTextAdd}
         onMapAdd={onMapAdd}
@@ -113,24 +112,19 @@ export function BentoAddToolbar({
 }
 
 function BentoAddToolbarActions({
-  isLinkPending,
   onLinkAdd,
   onTextAdd,
   onMapAdd,
   onMediaAdd,
 }: Readonly<{
-  isLinkPending: boolean;
-  onLinkAdd: (url: string) => Promise<void>;
+  onLinkAdd: (url: string) => void | Promise<void>;
   onTextAdd: () => void;
   onMapAdd: () => void;
   onMediaAdd: () => void;
 }>): ReactElement {
   return (
     <Fragment>
-      <BentoLinkAddPopover
-        isPending={isLinkPending}
-        onLinkAdd={onLinkAdd}
-      />
+      <BentoLinkAddPopover onLinkAdd={onLinkAdd} />
       <Button
         type="button"
         variant="ghost"

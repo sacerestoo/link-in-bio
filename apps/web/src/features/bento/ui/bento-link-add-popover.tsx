@@ -18,12 +18,10 @@ import { toast } from "@grabbin/ui/components/toast";
 import { useState, type ReactElement, type SubmitEvent } from "react";
 
 type BentoLinkAddPopoverProps = Readonly<{
-  isPending: boolean;
-  onLinkAdd: (url: string) => Promise<void>;
+  onLinkAdd: (url: string) => void | Promise<void>;
 }>;
 
 export function BentoLinkAddPopover({
-  isPending,
   onLinkAdd,
 }: BentoLinkAddPopoverProps): ReactElement {
   const [isOpen, setIsOpen] = useState(false);
@@ -75,8 +73,8 @@ export function BentoLinkAddPopover({
         </PopoverHeader>
         <form onSubmit={onSubmit}>
           <InputGroup
-            size={"xl"}
-            className="h-full! shadow-none has-[[data-slot=input-group-control]:focus-visible]:ring-0"
+            size={"2xl"}
+            className="shadow-none has-[[data-slot=input-group-control]:focus-visible]:ring-0"
           >
             <InputGroupInput
               autoCapitalize="none"
@@ -90,12 +88,15 @@ export function BentoLinkAddPopover({
               onChange={(event) => {
                 setUrl(event.currentTarget.value);
               }}
-              disabled={isPending}
             />
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 type="submit"
-                pending={isPending}
+                variant={"outline"}
+                size={"sm"}
+                className={
+                  "rounded-sm px-3 py-4 text-primary hover:text-primary!"
+                }
                 disabled={url.trim().length === 0}
               >
                 Add

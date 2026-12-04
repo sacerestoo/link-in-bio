@@ -1,8 +1,10 @@
 import type { ScrapperMetadataResponse } from "@grabbin/contracts/metadata";
 import { parseBentoItem, type BentoItem } from "@grabbin/domain/bento";
+import { toast } from "@grabbin/ui/components/toast";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import * as v from "valibot";
+import { createLinkDataCommand } from "../items/link/commands";
 import { bentoMutations } from "../mutations";
 import { reduceBentoItems } from "../reducer";
 
@@ -14,9 +16,15 @@ type UseBentoLinkAdderOptions = Readonly<{
 type AddBentoLinkItemOptions = Readonly<{
   url: string;
   itemsRef: { current: readonly BentoItem[] };
-  fetchMetadata: (url: string) => Promise<ScrapperMetadataResponse>;
   onItemsChange: UseBentoLinkAdderOptions["onItemsChange"];
 }>;
+
+type ApplyFetchedLinkMetadataOptions = AddBentoLinkItemOptions &
+  Readonly<{
+    itemId: BentoItem["id"];
+    isActiveRef: { current: boolean };
+    fetchMetadata: (url: string) => Promise<ScrapperMetadataResponse>;
+  }>;
 
 const httpsLinkUrlSchema = v.pipe(
   v.string(),
@@ -36,14 +44,12 @@ const normalizeLinkUrl = (value: string): string => {
   return url;
 };
 
-const addBentoLinkItem = async ({
+const addBentoLinkItem = ({
   url,
   itemsRef,
-  fetchMetadata,
   onItemsChange,
-}: AddBentoLinkItemOptions): Promise<void> => {
+}: AddBentoLinkItemOptions): Extract<BentoItem, { type: "link" }> => {
   const normalizedUrl = normalizeLinkUrl(url);
-  const metadata = await fetchMetadata(normalizedUrl);
   const linkItem = parseBentoItem({
     id: crypto.randomUUID(),
     type: "link",
@@ -51,9 +57,10 @@ const addBentoLinkItem = async ({
       wide: { x: 0, y: 0, preset: "squareSmall" },
       compact: { x: 0, y: 0, preset: "squareSmall" },
     },
-    data: { url: normalizedUrl, metadata },
+    data: { url: normalizedUrl },
     style: {},
   });
+  if (linkItem.type !== "link") throw new Error("Could not create link item.");
   const currentItems = itemsRef.current;
   const nextItems = reduceBentoItems(currentItems, {
     type: "add",
@@ -64,6 +71,43 @@ const addBentoLinkItem = async ({
 
   itemsRef.current = nextItems;
   onItemsChange(nextItems);
+  return linkItem;
+};
+
+const applyFetchedLinkMetadata = async ({
+  itemId,
+  url,
+  itemsRef,
+  isActiveRef,
+  fetchMetadata,
+  onItemsChange,
+}: ApplyFetchedLinkMetadataOptions) => {
+  try {
+    const metadata = await fetchMetadata(url);
+    if (!isActiveRef.current) return;
+    const currentItems = itemsRef.current;
+    const currentItem = currentItems.find((item) => item.id === itemId);
+    if (currentItem?.type !== "link" || currentItem.data.url !== url) return;
+
+    const nextItems = reduceBentoItems(
+      currentItems,
+      createLinkDataCommand(currentItem, {
+        ...currentItem.data,
+        metadata,
+      }),
+    );
+    itemsRef.current = nextItems;
+    onItemsChange(nextItems);
+  } catch (cause: unknown) {
+    if (!isActiveRef.current) return;
+    const currentItem = itemsRef.current.find((item) => item.id === itemId);
+    if (currentItem?.type !== "link" || currentItem.data.url !== url) return;
+    toast.add({
+      title: "Unable to refresh link metadata.",
+      description: cause instanceof Error ? cause.message : "Please try again.",
+      type: "error",
+    });
+  }
 };
 
 export const useBentoLinkAdder = ({
@@ -71,21 +115,35 @@ export const useBentoLinkAdder = ({
   onItemsChange,
 }: UseBentoLinkAdderOptions) => {
   const itemsRef = useRef(items);
-  const { mutateAsync, isPending } = useMutation(
-    bentoMutations.fetchLinkMetadata(),
-  );
+  const isActiveRef = useRef(true);
+  const { mutateAsync } = useMutation(bentoMutations.fetchLinkMetadata());
 
   useEffect(() => {
     itemsRef.current = items;
   }, [items]);
 
-  const onLinkAdd = (url: string) =>
-    addBentoLinkItem({
+  useEffect(() => {
+    isActiveRef.current = true;
+    return () => {
+      isActiveRef.current = false;
+    };
+  }, []);
+
+  const onLinkAdd = (url: string) => {
+    const linkItem = addBentoLinkItem({
       url,
       itemsRef,
+      onItemsChange,
+    });
+    void applyFetchedLinkMetadata({
+      url: linkItem.data.url,
+      itemId: linkItem.id,
+      itemsRef,
+      isActiveRef,
       fetchMetadata: mutateAsync,
       onItemsChange,
     });
+  };
 
-  return { isPending, onLinkAdd };
+  return { onLinkAdd };
 };
