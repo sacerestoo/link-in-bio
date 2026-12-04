@@ -2,11 +2,8 @@ import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 import { DetailedError } from "hono/client";
-import {
-  loadCurrentUserPage,
-  loadPublicPage,
-  loadPublicProfileRouteState,
-} from "./functions.server";
+import { loadCurrentUserPage, loadPublicPage } from "./page-loaders.server";
+import { loadPublicProfileRouteState } from "./profile-route-state.server";
 
 export const getPublicPageForQuery = createServerFn({ method: "GET" })
   .validator((handle: string) => handle)
