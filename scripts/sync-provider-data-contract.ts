@@ -49,7 +49,7 @@ const providerDataContractJson = (): string => {
 const runRuff = (args: string[], path: string, source: string): string => {
   const result = spawnSync(
     "uv",
-    ["run", "ruff", ...args, "--stdin-filename", path, "-"],
+    ["run", "--extra", "lint", "ruff", ...args, "--stdin-filename", path, "-"],
     {
       cwd: "apps/scrapper",
       encoding: "utf8",
