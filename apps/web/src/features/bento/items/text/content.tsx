@@ -47,7 +47,7 @@ export function TextContent({
   return (
     <div
       className={cn(
-        "image-outline surface-line relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[inherit] p-4 text-xl leading-(--bento-line-height) font-normal",
+        "image-outline surface-line relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[inherit] bg-background p-4 text-xl leading-(--bento-line-height) font-normal",
         getVerticalAlignmentClassName(verticalAlign),
         isEditing
           ? "bento-item-drag-handle cursor-grab active:cursor-grabbing"
