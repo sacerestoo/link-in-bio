@@ -17,7 +17,8 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { ReactGridLayout, noCompactor } from "react-grid-layout";
+import { ReactGridLayout } from "react-grid-layout";
+import { fastVerticalCompactor } from "react-grid-layout/extras";
 import type { BentoCommand } from "../commands";
 import { useBentoDragPointer } from "../hooks/use-bento-drag-pointer";
 import { BentoMapEditorFrame } from "../items/map/editor-frame";
@@ -164,7 +165,7 @@ function BentoEditorGrid({
             allowMobileScroll: true,
           }}
           resizeConfig={{ enabled: false, handles: [] }}
-          compactor={noCompactor}
+          compactor={fastVerticalCompactor}
           onDragStart={(...args) => {
             onDragStart(...args);
             setDraggingItemId(args[1]?.i);
