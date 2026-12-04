@@ -42,7 +42,7 @@
         ],
       },
       "vars": {
-        "R2_BUCKET_NAME": "grabbin-staging",
+        "R2_BUCKET_NAME": "grabbin",
         "BETTER_AUTH_URL": "https://grabbin-staging.zentechie7.workers.dev",
         "CREEM_TEST_MODE": "true",
       },
