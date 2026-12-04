@@ -87,7 +87,7 @@ function ProfileRoute() {
                   <div
                     aria-hidden={!isModeResolved}
                     className={cn(
-                      "flex w-full flex-1 flex-col page-wide:min-w-0",
+                      "flex w-full flex-1 flex-col page-wide:w-max page-wide:flex-none",
                       isModeResolved ? undefined : "invisible",
                     )}
                   >
@@ -115,7 +115,7 @@ function ProfileRoute() {
               <div
                 aria-hidden={!isModeResolved}
                 className={cn(
-                  "flex w-full flex-1 flex-col page-wide:min-w-0",
+                  "flex w-full flex-1 flex-col page-wide:w-max page-wide:flex-none",
                   isModeResolved ? undefined : "invisible",
                 )}
               >
