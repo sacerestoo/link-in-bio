@@ -2,7 +2,7 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import as_str, assert_common_response
 
 LIVE_URL = LIVE_TARGET_URLS["soundcloud"]["track"]
 
@@ -43,5 +43,5 @@ def test_soundcloud_track_live_response_contains_track_details(mode, expected_fe
     assert isinstance(embed, dict)
     assert "author_url" in embed
     assert "player_url" in embed
-    assert embed["author_url"].startswith("https://soundcloud.com/")
-    assert embed["player_url"].startswith("https://w.soundcloud.com/player/")
+    assert as_str(embed["author_url"]).startswith("https://soundcloud.com/")
+    assert as_str(embed["player_url"]).startswith("https://w.soundcloud.com/player/")

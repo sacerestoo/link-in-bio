@@ -2,7 +2,7 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import as_str, assert_common_response
 
 LIVE_URL = LIVE_TARGET_URLS["twitch"]["profile"]
 LOGIN = "twitch"
@@ -41,4 +41,4 @@ def test_twitch_profile_live_response_matches_contract(
     assert type(provider_data["follower_count"]) is int
     assert provider_data["follower_count"] >= 0
     assert provider_data["image_url"] == response["image_url"]
-    assert response["image_url"].startswith("https://")
+    assert as_str(response["image_url"]).startswith("https://")

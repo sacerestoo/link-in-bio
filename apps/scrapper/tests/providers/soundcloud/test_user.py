@@ -2,7 +2,7 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import as_str, assert_common_response
 
 LIVE_URL = LIVE_TARGET_URLS["soundcloud"]["user"]
 
@@ -44,4 +44,4 @@ def test_soundcloud_user_live_response_contains_profile_counts(mode, expected_fe
     assert "author_name" in embed
     assert "player_url" in embed
     assert embed["author_name"] == "Forss"
-    assert embed["player_url"].startswith("https://w.soundcloud.com/player/")
+    assert as_str(embed["player_url"]).startswith("https://w.soundcloud.com/player/")

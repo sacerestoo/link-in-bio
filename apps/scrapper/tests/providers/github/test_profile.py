@@ -60,7 +60,7 @@ def test_github_organization_profile_live_response_matches_contract(
     assert response["target_type"] == "profile"
     assert response["fetcher"] == expected_fetcher
     assert response["title"] == "Vercel"
-    assert response["image_url"].startswith("https://")
+    assert as_str(response["image_url"]).startswith("https://")
     assert provider_data["account_type"] == "Organization"
     assert provider_data["username"] == "vercel"
     assert type(provider_data["followers"]) is int
@@ -69,4 +69,3 @@ def test_github_organization_profile_live_response_matches_contract(
     assert provider_data["public_repos"] >= 0
     assert type(provider_data["public_members"]) is int
     assert provider_data["public_members"] >= 0
-    assert response["image_url"].startswith("https://")

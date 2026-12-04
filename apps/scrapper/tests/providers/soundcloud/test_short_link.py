@@ -2,7 +2,7 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import as_str, assert_common_response
 
 LIVE_URL = LIVE_TARGET_URLS["soundcloud"]["short_link"]
 
@@ -33,4 +33,4 @@ def test_soundcloud_short_link_resolves_to_its_resource(mode, expected_fetcher):
     embed = provider_data["embed"]
     assert isinstance(embed, dict)
     assert "player_url" in embed
-    assert embed["player_url"].startswith("https://w.soundcloud.com/player/")
+    assert as_str(embed["player_url"]).startswith("https://w.soundcloud.com/player/")
