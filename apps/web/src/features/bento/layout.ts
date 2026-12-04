@@ -5,6 +5,7 @@ import {
   getSizePresetDimensions,
   type BentoLayoutMode,
 } from "@grabbin/domain/bento-layout";
+import { moveElement } from "react-grid-layout/core";
 import { fastVerticalCompactor } from "react-grid-layout/extras";
 import type { BentoLayoutPosition } from "./commands";
 
@@ -29,6 +30,44 @@ export const compactGridLayout = (
   layout: Layout,
   mode: BentoLayoutMode,
 ): Layout => fastVerticalCompactor.compact(layout, BENTO_COLUMNS_BY_MODE[mode]);
+
+export const compactBentoPresetChange = (
+  currentItems: readonly BentoItem[],
+  nextItems: readonly BentoItem[],
+  mode: BentoLayoutMode,
+  id: BentoItem["id"],
+): readonly BentoItem[] | undefined => {
+  const columns = BENTO_COLUMNS_BY_MODE[mode];
+  const currentLayout = mapBentoItemsToGridLayout(currentItems, mode);
+  const nextLayout = mapBentoItemsToGridLayout(nextItems, mode);
+  const currentItem = currentLayout.find((item) => item.i === id);
+  const nextItem = nextLayout.find((item) => item.i === id);
+  if (currentItem === undefined || nextItem === undefined) return undefined;
+
+  const layout =
+    nextItem.w > currentItem.w && nextItem.x + nextItem.w > columns
+      ? moveElement(
+          nextLayout,
+          nextItem,
+          columns - nextItem.w,
+          nextItem.y,
+          true,
+          false,
+          fastVerticalCompactor.type,
+          columns,
+          fastVerticalCompactor.allowOverlap,
+        )
+      : nextLayout;
+
+  const positions = mapGridLayoutToBentoLayout(
+    nextItems,
+    mode,
+    compactGridLayout(layout, mode),
+  );
+  if (positions === undefined) return undefined;
+
+  return applyBentoLayout(nextItems, mode, positions);
+};
 
 export const mapGridLayoutToBentoLayout = (
   items: readonly BentoItem[],

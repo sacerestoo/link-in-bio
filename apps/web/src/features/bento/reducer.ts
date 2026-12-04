@@ -8,7 +8,11 @@ import {
 import isEqual from "es-toolkit/compat/isEqual";
 import * as v from "valibot";
 import type { BentoCommand } from "./commands";
-import { applyBentoLayout, compactBentoLayout } from "./layout";
+import {
+  applyBentoLayout,
+  compactBentoLayout,
+  compactBentoPresetChange,
+} from "./layout";
 
 type BentoItemDataCommand = Extract<BentoCommand, { type: "update-data" }>;
 type BentoItemStyleCommand = Extract<BentoCommand, { type: "update-style" }>;
@@ -171,7 +175,15 @@ export const reduceBentoItems = (
         };
       });
       if (updatedItems === items) return items;
-      return compactItems(updatedItems, [command.mode]) ?? items;
+      const presetItems = compactBentoPresetChange(
+        items,
+        updatedItems,
+        command.mode,
+        command.id,
+      );
+      return presetItems !== undefined && hasValidLayout(presetItems)
+        ? presetItems
+        : items;
     }
     case "replace-layout": {
       const updatedItems = applyBentoLayout(
