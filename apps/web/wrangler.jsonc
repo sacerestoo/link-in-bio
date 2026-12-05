@@ -3,9 +3,10 @@
   "name": "foundly",
   "compatibility_date": "2026-11-13",
   "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
   "placement": { "region": "aws:ap-southeast-1" },
   "main": "./src/server.ts",
-  "routes": [{ "pattern": "foundly.cc", "custom_domain": true }],
+  "routes": [{ "pattern": "foundly.cc/*", "zone_name": "foundly.cc" }],
   "assets": {
     "not_found_handling": "none",
     "binding": "ASSETS",
