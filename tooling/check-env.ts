@@ -16,7 +16,6 @@ const rootNames = new Set([
   "NEON_API_KEY",
   "NEON_PROJECT_ID",
   "NEON_DEV_BRANCH_ID",
-  "NEON_RUNTIME_ROLE_PASSWORD",
   "DATABASE_URL",
 ]);
 const errors: string[] = [];

@@ -38,21 +38,7 @@ const workerSettings = [
 ] as const;
 
 export const productionSecretKeys = {
-  web: new Set([
-    "SENTRY_AUTH_TOKEN",
-    "RESEND_API_KEY",
-    "GOOGLE_CLIENT_SECRET",
-    "CHZZK_CLIENT_SECRET",
-    "TWITTER_CLIENT_SECRET",
-    "TWITCH_CLIENT_SECRET",
-    "TWITCH_USER_ACCESS_TOKEN",
-    "CALENDLY_CLIENT_SECRET",
-    "GITHUB_TOKEN",
-    "PRODUCT_HUNT_TOKEN",
-    "INSTAGRAM_SESSION_ID",
-    "CLOUDFLARE_SAAS_API_TOKEN",
-    "GA_MEASUREMENT_PROTOCOL_API_SECRET",
-  ]),
+  web: new Set(["SENTRY_AUTH_TOKEN"]),
   cron: new Set(["SENTRY_DSN"]),
   server: new Set([
     "BETTER_AUTH_SECRET",

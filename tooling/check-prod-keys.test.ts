@@ -9,7 +9,7 @@ function settingsFromExample(path: string): Record<string, string> {
     [...entries.keys()].map((key) => [
       key,
       key === "BETTER_AUTH_URL"
-        ? "https://grabbin.me"
+        ? "https://foundly.cc"
         : key === "SCRAPPER_API_URL"
           ? "http://localhost:3002/api/metadata"
           : key === "BETTER_AUTH_SECRET"

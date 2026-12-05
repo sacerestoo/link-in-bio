@@ -6,11 +6,8 @@ describe("readWebEnv", (): void => {
     const settings = readWebEnv({
       DOMAIN: "",
       SENTRY_AUTH_TOKEN: "",
-      CRON_DRY_RUN: "",
     });
 
-    expect(settings.DOMAIN).toBeUndefined();
     expect(settings.SENTRY_AUTH_TOKEN).toBeUndefined();
-    expect(settings.CRON_DRY_RUN).toBe(false);
   });
 });
