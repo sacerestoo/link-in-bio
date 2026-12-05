@@ -13,16 +13,16 @@ import {
 } from "@tanstack/react-router";
 import stylesUrl from "../styles.css?url";
 
-const title = "Grabbin: Visual Link in Bio & Personal Website on Your Domain";
+const title = "Foundly: Visual Link in Bio & Personal Website on Your Domain";
 const description =
-  "Grabbin is a free link in bio that works like a personal website. Arrange links, photos, videos, and places in one bento-style page and use your own domain.";
+  "Foundly is a free link in bio that works like a personal website. Arrange links, photos, videos, and places in one bento-style page and use your own domain.";
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "Grabbin",
-  url: "https://grabbin.me",
-  logo: "https://grabbin.me/favicon.svg",
+  name: "Foundly",
+  url: "https://foundly.cc",
+  logo: "https://foundly.cc/favicon.svg",
 };
 
 const myPageQueryOptions = pageQueries.myPage();
@@ -37,7 +37,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
-        { property: "og:site_name", content: "Grabbin" },
+        { property: "og:site_name", content: "Foundly" },
         { property: "og:type", content: "website" },
       ],
       links: [

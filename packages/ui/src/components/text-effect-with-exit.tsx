@@ -1,7 +1,7 @@
 import type { Variants } from "motion/react";
 import type { ReactElement } from "react";
-import { FieldDescription } from "@grabbin/ui/components/field";
-import { TextEffect } from "@grabbin/ui/components/text-effect";
+import { FieldDescription } from "@foundly/ui/components/field";
+import { TextEffect } from "@foundly/ui/components/text-effect";
 import { cn } from "cn";
 
 type TextEffectWithExitProps = Readonly<{

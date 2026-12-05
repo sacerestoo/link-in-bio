@@ -1,5 +1,5 @@
-import { isScrapperMetadataResponse } from "@grabbin/contracts/metadata";
-import { createDatabase } from "@grabbin/db";
+import { isScrapperMetadataResponse } from "@foundly/contracts/metadata";
+import { createDatabase } from "@foundly/db";
 import {
   findOwnedPageId,
   findOwnedPageImageKey,
@@ -9,8 +9,8 @@ import {
   isPageHandleAvailable,
   PageError,
   savePageForUser,
-} from "@grabbin/db/repositories/page";
-import { getBentoMediaObjectKey, type BentoItem } from "@grabbin/domain/bento";
+} from "@foundly/db/repositories/page";
+import { getBentoMediaObjectKey, type BentoItem } from "@foundly/domain/bento";
 import {
   handleSchema,
   pageProfileResponseSchema,
@@ -18,7 +18,7 @@ import {
   pageSaveRequestSchema,
   profileImageUploadSchema,
   shouldResetImageCrop,
-} from "@grabbin/domain/page";
+} from "@foundly/domain/page";
 import { sValidator } from "@hono/standard-validator";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";

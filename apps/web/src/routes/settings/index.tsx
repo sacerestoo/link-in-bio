@@ -4,7 +4,7 @@ import { AccountManagement } from "@/features/settings/ui/account-management";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/settings/")({
-  head: () => ({ meta: [{ title: "Settings | Grabbin" }] }),
+  head: () => ({ meta: [{ title: "Settings | Foundly" }] }),
   component: AccountSettingsPage,
 });
 

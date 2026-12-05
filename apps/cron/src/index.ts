@@ -1,5 +1,5 @@
-import { createDatabase } from "@grabbin/db";
-import { sentryPrivacyOptions } from "@grabbin/shared/observability";
+import { createDatabase } from "@foundly/db";
+import { sentryPrivacyOptions } from "@foundly/shared/observability";
 import * as Sentry from "@sentry/cloudflare";
 import { createLogger } from "evlog";
 import { readCronEnv } from "./env";
@@ -25,7 +25,7 @@ export default Sentry.withSentry(
         ? undefined
         : createDatabase(env.HYPERDRIVE.connectionString);
       const log = createLogger({
-        service: "grabbin-cron",
+        service: "foundly-cron",
         cron: controller.cron,
         versionId: env.CF_VERSION_METADATA.id,
       });

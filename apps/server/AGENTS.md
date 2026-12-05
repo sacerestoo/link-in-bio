@@ -18,7 +18,7 @@
 - `packages/subscription` provides server-side Creem and subscription
   integrations. It accesses subscription records through Better Auth's adapter
   and does not import the database package.
-- Only `apps/server/src/**` and `apps/cron/src/**` may import `@grabbin/db`.
+- Only `apps/server/src/**` and `apps/cron/src/**` may import `@foundly/db`.
 - Keep route coordination in `src/http/`; call database operations through
   `packages/db/src/repositories/<domain>.ts`. Focused external-integration
   helpers belong directly in `src/`. Do not add a service layer.
@@ -41,7 +41,7 @@ authenticated session's user ID. Current routes:
 - `POST /v1/pages/handle`: no permission; public lookup returns only whether the
   handle is available.
 - `GET /v1/metadata`: signed-in session in production; development bypasses
-  session auth through middleware. Resolve the URL with `@grabbin/contracts` and
+  session auth through middleware. Resolve the URL with `@foundly/contracts` and
   forward the URL, provider and target to Scrapper.
 - `GET /v1/auth/session`: signed-in session; return only the current user's
   session and subscriptions (`referenceId` matches the user ID).

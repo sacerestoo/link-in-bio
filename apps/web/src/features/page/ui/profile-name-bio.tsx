@@ -1,6 +1,6 @@
 "use client";
 
-import { PermissionGate } from "@grabbin/ui/components/permission-gate";
+import { PermissionGate } from "@foundly/ui/components/permission-gate";
 import { lazy, Suspense, type ReactElement } from "react";
 import { usePage } from "../queries";
 import { ProfileFields } from "./profile-fields";

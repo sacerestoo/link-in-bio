@@ -1,4 +1,4 @@
-import { cn } from "@grabbin/ui/lib/utils";
+import { cn } from "@foundly/ui/lib/utils";
 import type { LinkPresetProps } from "./types";
 import { LinkImage } from "./image";
 import { ProviderIcon } from "./provider-icon";

@@ -1,5 +1,5 @@
-import { API_VERSION } from "@grabbin/shared/api-version";
-import { sentryPrivacyOptions } from "@grabbin/shared/observability";
+import { API_VERSION } from "@foundly/shared/api-version";
+import { sentryPrivacyOptions } from "@foundly/shared/observability";
 import * as Sentry from "@sentry/cloudflare";
 import handler from "@tanstack/react-start/server-entry";
 import { LIVE_VISITORS_WS_PATH } from "./features/live-visitors/ws-path";

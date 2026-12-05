@@ -1,4 +1,4 @@
-import { cn } from "@grabbin/ui/lib/utils";
+import { cn } from "@foundly/ui/lib/utils";
 import { createElement, type ComponentProps, type ReactElement } from "react";
 
 type TypographyWeight = "regular" | "semimedium" | "medium" | "semibold";

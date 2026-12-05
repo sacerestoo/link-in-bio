@@ -1,7 +1,7 @@
 import type {
   ProviderAccessToken,
   ProviderTokenManager,
-} from "@grabbin/shared/types/provider-token-manager";
+} from "@foundly/shared/types/provider-token-manager";
 import { DurableObject } from "cloudflare:workers";
 import * as v from "valibot";
 import { readTokenManagerEnv, type TokenManagerBindings } from "./env";

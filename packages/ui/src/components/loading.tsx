@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactElement } from "react";
-import { cn } from "@grabbin/ui/lib/utils";
+import { cn } from "@foundly/ui/lib/utils";
 
 type LoadingProps = Omit<ComponentProps<"span">, "children">;
 

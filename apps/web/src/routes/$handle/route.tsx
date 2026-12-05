@@ -12,9 +12,9 @@ import ProfileFooter from "@/features/page/ui/profile-footer";
 import {
   WIDE_LAYOUT_BASE_WIDTH_REM,
   type BentoLayoutMode,
-} from "@grabbin/domain/bento-layout";
-import { PermissionGate } from "@grabbin/ui/components/permission-gate";
-import { cn } from "@grabbin/ui/lib/utils";
+} from "@foundly/domain/bento-layout";
+import { PermissionGate } from "@foundly/ui/components/permission-gate";
+import { cn } from "@foundly/ui/lib/utils";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Fragment, useSyncExternalStore } from "react";
 

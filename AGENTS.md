@@ -1,11 +1,11 @@
-# grabbin
+# foundly
 
 Codex reads this file and the nested `AGENTS.md` files in `apps/*` and
 `packages/*`. Follow the nearest one as well as this one.
 
 ## The v1 branch
 
-- `v1` on origin is the previous grabbin (link-in-bio) implementation, frozen at
+- `v1` on origin is the previous foundly (link-in-bio) implementation, frozen at
   the commit `main` pointed to before this rebuild. It is read-only reference:
   do not merge, rebase onto, or cherry-pick from it, and never push to it.
 - From `v1`, copy only three things:
@@ -51,8 +51,8 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
   has no generated types. Shared lint and format settings live only in the root
   `vite.config.ts`; never add a `lint` or `fmt` block to a package config.
 - Declare every workspace import in that package's `package.json`
-  (`"@grabbin/x": "workspace:*"`). Bun's isolated linker leaves undeclared
-  imports unresolved, and dependency-cruiser fails on an unresolved `@grabbin/*`
+  (`"@foundly/x": "workspace:*"`). Bun's isolated linker leaves undeclared
+  imports unresolved, and dependency-cruiser fails on an unresolved `@foundly/*`
   import.
 
 ## Import boundaries
@@ -163,7 +163,7 @@ here only with its enforcer and a test that proves it catches a violation.
 | `packages/db`, `drizzle-orm`, `pg` only from server and cron                                        | oxlint `no-restricted-imports` (`tooling/lint/web-app.ts`) and dependency-cruiser                        | `lint-config.test.ts`, `dependency-rules.test.ts`       |
 | `packages/ui` never imports `packages/db`, `packages/subscription`, or app code                     | dependency-cruiser `ui-not-to-database`, `ui-only-to-shared` + oxlint                                    | `dependency-rules.test.ts`                              |
 | Packages never import apps; app runtime code stays separate; `shared` imports no workspace code     | dependency-cruiser                                                                                       | `dependency-rules.test.ts`                              |
-| Every `@grabbin/*` import resolves (declared dependency)                                            | dependency-cruiser `workspace-imports-must-resolve`                                                      | `dependency-rules.test.ts`                              |
+| Every `@foundly/*` import resolves (declared dependency)                                            | dependency-cruiser `workspace-imports-must-resolve`                                                      | `dependency-rules.test.ts`                              |
 | Approved workspace packages, root folders, one config file per expected path                        | `tooling/architecture/check.ts`                                                                          | `check.test.ts`                                         |
 | `pgTable`/`pgEnum` only in `packages/db/src/schema/<domain>.ts`; each registered in `client.ts`     | oxlint (`drizzle-orm/pg-core`) and `tooling/web-app/db-schema.ts`                                        | `lint-config.test.ts`, `db-schema.test.ts`              |
 | Contracts derive from tables only in `features/<domain>/contracts.ts`, with `pick`                  | oxlint (`drizzle-valibot`), `boundary/contract-explicit-pick`, `boundary/contract-from-contracts-module` | `boundary-rules.test.ts`                                |

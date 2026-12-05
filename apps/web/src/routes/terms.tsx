@@ -3,7 +3,7 @@ import { PublicHeader } from "@/features/app-shell/ui/public-header";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/terms")({
-  head: () => ({ meta: [{ title: "Terms | Grabbin" }] }),
+  head: () => ({ meta: [{ title: "Terms | Foundly" }] }),
   component: TermsPage,
 });
 

@@ -5,18 +5,18 @@ import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-} from "@grabbin/ui/components/avatar";
-import { Button } from "@grabbin/ui/components/button";
+} from "@foundly/ui/components/avatar";
+import { Button } from "@foundly/ui/components/button";
 import {
   Field,
   FieldDescription,
   FieldLabel,
-} from "@grabbin/ui/components/field";
+} from "@foundly/ui/components/field";
 import {
   InputGroup,
   InputGroupInput,
-} from "@grabbin/ui/components/input-group";
-import { Separator } from "@grabbin/ui/components/separator";
+} from "@foundly/ui/components/input-group";
+import { Separator } from "@foundly/ui/components/separator";
 import { DeleteAccountSection } from "./delete-account-section";
 import { NameField } from "./name-field";
 

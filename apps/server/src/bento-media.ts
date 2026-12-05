@@ -1,11 +1,11 @@
-import { getBentoMediaObjectKey, type BentoItem } from "@grabbin/domain/bento";
+import { getBentoMediaObjectKey, type BentoItem } from "@foundly/domain/bento";
 import {
   BentoMediaError,
   BENTO_MEDIA_MAX_SIZE,
   isBentoMediaObjectKeyForPage,
   isBentoMediaContentType,
   type BentoMediaContentType,
-} from "@grabbin/domain/bento-media";
+} from "@foundly/domain/bento-media";
 import type { ServerBindings } from "./env";
 import { signR2Request } from "./r2";
 

@@ -1,8 +1,8 @@
-import type { ScrapperMetadataResponse } from "@grabbin/contracts/metadata";
-import { getProviderIconUrl } from "@grabbin/contracts/provider-icon-url";
-import { Link } from "@grabbin/ui/components/link";
-import { PermissionGate } from "@grabbin/ui/components/permission-gate";
-import { cn } from "@grabbin/ui/lib/utils";
+import type { ScrapperMetadataResponse } from "@foundly/contracts/metadata";
+import { getProviderIconUrl } from "@foundly/contracts/provider-icon-url";
+import { Link } from "@foundly/ui/components/link";
+import { PermissionGate } from "@foundly/ui/components/permission-gate";
+import { cn } from "@foundly/ui/lib/utils";
 import { useState, type ReactElement } from "react";
 import type { LinkCardPreset } from "./types";
 

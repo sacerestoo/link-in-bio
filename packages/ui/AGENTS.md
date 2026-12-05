@@ -8,9 +8,9 @@
   to `components.json`. Then run `vp check --fix` from the repo root. shadcn
   output imports `lucide-react`; change it to `lucide-react/icons/<name>`, which
   lint requires.
-- Import across this package with `@grabbin/ui/...`, the same paths apps use.
-- Never import `@grabbin/db`, `@grabbin/subscription`, or anything under
-  `apps/`. General types come from `@grabbin/shared`; business schemas come from
-  `@grabbin/domain`.
+- Import across this package with `@foundly/ui/...`, the same paths apps use.
+- Never import `@foundly/db`, `@foundly/subscription`, or anything under
+  `apps/`. General types come from `@foundly/shared`; business schemas come from
+  `@foundly/domain`.
 - Keep CSS in `src/styles/`. New app folders that use Tailwind classes need an
   `@source` line in `globals.css`.

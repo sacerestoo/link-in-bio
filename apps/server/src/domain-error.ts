@@ -1,9 +1,9 @@
-import { PageError, type PageViolation } from "@grabbin/db/repositories/page";
-import { BentoError, type BentoViolation } from "@grabbin/domain/bento";
+import { PageError, type PageViolation } from "@foundly/db/repositories/page";
+import { BentoError, type BentoViolation } from "@foundly/domain/bento";
 import {
   BentoMediaError,
   type BentoMediaViolation,
-} from "@grabbin/domain/bento-media";
+} from "@foundly/domain/bento-media";
 import { HTTPException } from "hono/http-exception";
 
 const pageErrorStatus: Record<PageViolation, 400 | 404 | 409> = {

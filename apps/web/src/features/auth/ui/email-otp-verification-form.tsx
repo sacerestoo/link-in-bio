@@ -5,13 +5,13 @@ import {
   sendEmailOtp,
   verifyEmailOtp,
 } from "@/features/auth/auth";
-import { Button } from "@grabbin/ui/components/button";
-import { Field, FieldLabel } from "@grabbin/ui/components/field";
+import { Button } from "@foundly/ui/components/button";
+import { Field, FieldLabel } from "@foundly/ui/components/field";
 import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
-} from "@grabbin/ui/components/input-otp";
+} from "@foundly/ui/components/input-otp";
 import { useState, type ReactNode } from "react";
 
 type EmailOtpVerificationFormProps = Readonly<{

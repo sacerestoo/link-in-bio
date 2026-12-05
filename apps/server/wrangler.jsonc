@@ -1,6 +1,6 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "grabbin-server",
+  "name": "foundly-server",
   "compatibility_date": "2026-11-13",
   "compatibility_flags": ["nodejs_compat"],
   "placement": { "region": "aws:ap-southeast-1" },
@@ -26,7 +26,7 @@
   ],
   "env": {
     "staging": {
-      "name": "grabbin-server-staging",
+      "name": "foundly-server-staging",
       "workers_dev": false,
       "routes": [],
       "hyperdrive": [
@@ -42,8 +42,8 @@
         ],
       },
       "vars": {
-        "R2_BUCKET_NAME": "grabbin",
-        "BETTER_AUTH_URL": "https://grabbin-staging.zentechie7.workers.dev",
+        "R2_BUCKET_NAME": "foundly",
+        "BETTER_AUTH_URL": "https://foundly-staging.zentechie7.workers.dev",
         "CREEM_TEST_MODE": "true",
       },
       "observability": { "enabled": true },

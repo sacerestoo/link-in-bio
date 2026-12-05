@@ -4,7 +4,7 @@ import { handleSchema } from "../src/page.ts";
 
 describe("handleSchema", (): void => {
   it("accepts a lowercase handle", (): void => {
-    expect(v.parse(handleSchema, " grabbin_me ")).toBe("grabbin_me");
+    expect(v.parse(handleSchema, " foundly_me ")).toBe("foundly_me");
   });
 
   it("rejects a short handle", (): void => {

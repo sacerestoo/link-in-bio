@@ -8,8 +8,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@grabbin/ui/components/alert-dialog";
-import { Button } from "@grabbin/ui/components/button";
+} from "@foundly/ui/components/alert-dialog";
+import { Button } from "@foundly/ui/components/button";
 import {
   DrawerClose,
   DrawerContent,
@@ -17,8 +17,8 @@ import {
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
-} from "@grabbin/ui/components/drawer";
-import { FieldError } from "@grabbin/ui/components/field";
+} from "@foundly/ui/components/drawer";
+import { FieldError } from "@foundly/ui/components/field";
 import CircleCheck from "lucide-react/icons/circle-check";
 
 export function DeleteAccountContent({

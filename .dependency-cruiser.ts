@@ -42,10 +42,10 @@ export default {
     {
       name: "workspace-imports-must-resolve",
       comment:
-        "A @grabbin/* import must resolve: declare the workspace dependency in package.json. An unresolved import would hide it from every layer rule.",
+        "A @foundly/* import must resolve: declare the workspace dependency in package.json. An unresolved import would hide it from every layer rule.",
       severity: "error",
       from: {},
-      to: { couldNotResolve: true, path: "^@grabbin/" },
+      to: { couldNotResolve: true, path: "^@foundly/" },
     },
     {
       name: "ui-not-to-database",

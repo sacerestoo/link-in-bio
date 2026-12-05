@@ -1,6 +1,6 @@
 "use client";
 
-import { useIsMobile } from "@grabbin/ui/hooks/use-mobile";
+import { useIsMobile } from "@foundly/ui/hooks/use-mobile";
 import { cn } from "cn";
 import * as React from "react";
 import {

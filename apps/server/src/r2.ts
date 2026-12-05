@@ -1,8 +1,8 @@
 import { AwsClient } from "aws4fetch";
 import type { ServerBindings } from "./env";
 
-const LOCAL_R2_ACCESS_KEY_ID = "grabbin-local-r2";
-const LOCAL_R2_SECRET_ACCESS_KEY = "grabbin-local-r2-secret";
+const LOCAL_R2_ACCESS_KEY_ID = "foundly-local-r2";
+const LOCAL_R2_SECRET_ACCESS_KEY = "foundly-local-r2-secret";
 
 type R2Signer = Readonly<{
   client: AwsClient;

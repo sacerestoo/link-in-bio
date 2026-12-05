@@ -2,7 +2,7 @@ import { LIVE_VISITORS_WS_PATH } from "@/features/live-visitors/ws-path";
 import { useEffect, useState } from "react";
 
 const pingIntervalMs = 10_000;
-const sessionStorageKey = "grabbin.live-visitors.session";
+const sessionStorageKey = "foundly.live-visitors.session";
 
 export const parseLiveVisitorCount = (data: unknown): number | undefined => {
   if (typeof data !== "string") return undefined;

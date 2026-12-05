@@ -1,7 +1,7 @@
 "use client";
 
-import type { Handle } from "@grabbin/domain/page";
-import { Button } from "@grabbin/ui/components/button";
+import type { Handle } from "@foundly/domain/page";
+import { Button } from "@foundly/ui/components/button";
 import {
   Drawer,
   DrawerContent,
@@ -10,7 +10,7 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@grabbin/ui/components/drawer";
+} from "@foundly/ui/components/drawer";
 import { useLocation, useParams } from "@tanstack/react-router";
 import { Cuer } from "cuer";
 import ShareIcon from "lucide-react/icons/share";

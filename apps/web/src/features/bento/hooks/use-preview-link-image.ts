@@ -2,7 +2,7 @@ import {
   getOptimizedPublicImageUrl,
   getPublicMediaUrl,
 } from "@/lib/public-media-url";
-import { BENTO_MEDIA_OBJECT_KEY_PREFIX } from "@grabbin/domain/bento-media";
+import { BENTO_MEDIA_OBJECT_KEY_PREFIX } from "@foundly/domain/bento-media";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const getLinkImageSources = (

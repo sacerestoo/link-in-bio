@@ -7,15 +7,15 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@grabbin/ui/components/dialog";
+} from "@foundly/ui/components/dialog";
 import {
   Drawer,
   DrawerContent,
   DrawerDescription,
   DrawerHeader,
   DrawerTitle,
-} from "@grabbin/ui/components/drawer";
-import { useIsMobile } from "@grabbin/ui/hooks/use-mobile";
+} from "@foundly/ui/components/drawer";
+import { useIsMobile } from "@foundly/ui/hooks/use-mobile";
 import { ChangeHandleForm } from "./change-handle-form";
 
 type ChangeHandleDialogProps = Readonly<{

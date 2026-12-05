@@ -1,13 +1,13 @@
-import type { BentoItem } from "@grabbin/domain/bento";
+import type { BentoItem } from "@foundly/domain/bento";
 import {
   BENTO_SIZE_PRESET_ICON_RECTS,
   BENTO_SIZE_PRESET_LABELS,
   getAllowedSizePresets,
   type BentoSizePreset,
-} from "@grabbin/domain/bento-layout";
-import { Button } from "@grabbin/ui/components/button";
-import { PermissionGate } from "@grabbin/ui/components/permission-gate";
-import { Trash } from "@grabbin/ui/components/trash";
+} from "@foundly/domain/bento-layout";
+import { Button } from "@foundly/ui/components/button";
+import { PermissionGate } from "@foundly/ui/components/permission-gate";
+import { Trash } from "@foundly/ui/components/trash";
 import { Fragment, type ReactElement, type ReactNode } from "react";
 import type { BentoCommand } from "../commands";
 

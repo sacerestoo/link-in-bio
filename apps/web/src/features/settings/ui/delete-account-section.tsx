@@ -1,15 +1,15 @@
 "use client";
 
 import { requestAccountDeletion } from "@/features/settings/api";
-import { AlertDialog } from "@grabbin/ui/components/alert-dialog";
-import { Button } from "@grabbin/ui/components/button";
-import { Drawer } from "@grabbin/ui/components/drawer";
+import { AlertDialog } from "@foundly/ui/components/alert-dialog";
+import { Button } from "@foundly/ui/components/button";
+import { Drawer } from "@foundly/ui/components/drawer";
 import {
   Field,
   FieldDescription,
   FieldLabel,
-} from "@grabbin/ui/components/field";
-import { useIsMobile } from "@grabbin/ui/hooks/use-mobile";
+} from "@foundly/ui/components/field";
+import { useIsMobile } from "@foundly/ui/hooks/use-mobile";
 import { overlay } from "overlay-kit";
 import { useState, type SubmitEvent } from "react";
 import { DeleteAccountContent } from "./delete-account-content";

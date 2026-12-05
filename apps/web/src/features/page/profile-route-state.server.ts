@@ -1,7 +1,7 @@
 import {
   PAGE_CREATED_COOKIE_NAME,
   PAGE_CREATED_COOKIE_VALUE,
-} from "@grabbin/shared/event";
+} from "@foundly/shared/event";
 import { getSessionCookie } from "better-auth/cookies";
 
 export type PublicProfileRouteState = Readonly<{

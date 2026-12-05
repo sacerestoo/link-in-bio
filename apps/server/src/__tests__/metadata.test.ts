@@ -1,4 +1,4 @@
-import { parseScrapperMetadataResponse } from "@grabbin/contracts/metadata";
+import { parseScrapperMetadataResponse } from "@foundly/contracts/metadata";
 import * as v from "valibot";
 import {
   afterEach,
@@ -93,7 +93,7 @@ async function requestMetadata(): Promise<{ status: number; body: unknown }> {
     `/?url=${encodeURIComponent(twitchUrl)}`,
     {},
     {
-      BETTER_AUTH_URL: "https://grabbin.example.com",
+      BETTER_AUTH_URL: "https://foundly.example.com",
       BETTER_AUTH_SECRET: "test-secret-that-is-at-least-32-characters",
       SCRAPPER_API_URL: scrapperUrl,
       SCRAPPER_API_TOKEN: "scrapper-token",

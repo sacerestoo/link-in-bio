@@ -6,7 +6,7 @@ import EmailOtpForm from "@/features/auth/ui/email-otp-form";
 import EmailOtpVerificationForm from "@/features/auth/ui/email-otp-verification-form";
 import HandleForm from "@/features/auth/ui/handle-form";
 import ImageAccordion from "@/features/auth/ui/image-accordion";
-import { Button } from "@grabbin/ui/components/button";
+import { Button } from "@foundly/ui/components/button";
 import { Link } from "@tanstack/react-router";
 import { Activity, type ReactNode } from "react";
 
@@ -169,7 +169,7 @@ function AuthStartStage({
     ? "Choose your handle"
     : mode === "sign-up"
       ? "Create your account"
-      : "Sign in to Grabbin";
+      : "Sign in to Foundly";
   const description =
     mode === "sign-up"
       ? "Customize your page. Everything you need is here."

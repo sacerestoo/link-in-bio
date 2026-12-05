@@ -8,7 +8,7 @@ import {
   type PageSaveRequest,
   type PageUpdate,
   type ProfileImageContentType,
-} from "@grabbin/domain/page";
+} from "@foundly/domain/page";
 import { mutationOptions } from "@tanstack/react-query";
 import * as v from "valibot";
 import { putProfileImage } from "./api";

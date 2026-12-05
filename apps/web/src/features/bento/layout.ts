@@ -1,11 +1,11 @@
-import type { BentoItem } from "@grabbin/domain/bento";
+import type { BentoItem } from "@foundly/domain/bento";
 import type { Layout } from "react-grid-layout";
 import {
   BENTO_COLUMNS_BY_MODE,
   BENTO_LAYOUT_MODES,
   getSizePresetDimensions,
   type BentoLayoutMode,
-} from "@grabbin/domain/bento-layout";
+} from "@foundly/domain/bento-layout";
 import { bottom, collides, moveElement } from "react-grid-layout/core";
 import { fastVerticalCompactor } from "react-grid-layout/extras";
 import type { BentoLayoutPosition } from "./commands";

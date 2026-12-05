@@ -1,9 +1,9 @@
-import type { PageResponse, PageSaveRequest } from "@grabbin/domain/page";
+import type { PageResponse, PageSaveRequest } from "@foundly/domain/page";
 import {
   hasBentoItemContent,
   type BentoBatchRequest,
   type BentoItem,
-} from "@grabbin/domain/bento";
+} from "@foundly/domain/bento";
 import isEqual from "es-toolkit/compat/isEqual";
 
 export type PageSaveDraft = Readonly<{

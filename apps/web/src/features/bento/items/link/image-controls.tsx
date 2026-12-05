@@ -1,7 +1,7 @@
-import type { ScrapperMetadataResponse } from "@grabbin/contracts/metadata";
-import { BENTO_MEDIA_CONTENT_TYPES } from "@grabbin/domain/bento-media";
-import { Button } from "@grabbin/ui/components/button";
-import { Trash } from "@grabbin/ui/components/trash";
+import type { ScrapperMetadataResponse } from "@foundly/contracts/metadata";
+import { BENTO_MEDIA_CONTENT_TYPES } from "@foundly/domain/bento-media";
+import { Button } from "@foundly/ui/components/button";
+import { Trash } from "@foundly/ui/components/trash";
 import ImagePlus from "lucide-react/icons/image-plus";
 import { useRef, type ChangeEvent, type ReactElement } from "react";
 import type { BentoCommand } from "../../commands";

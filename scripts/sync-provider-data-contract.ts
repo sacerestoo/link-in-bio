@@ -21,7 +21,7 @@ const toJsonSchema = (value: unknown): JsonSchema => {
 
 const providerDataContractSchema = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  title: "Grabbin Scrapper provider_data contract",
+  title: "Foundly Scrapper provider_data contract",
   oneOf: Object.entries(providerDataSchemas).map(([provider, schema]) => ({
     type: "object",
     properties: {

@@ -4,7 +4,7 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@grabbin/ui/components/sheet";
+} from "@foundly/ui/components/sheet";
 import * as React from "react";
 
 type SidebarStyle = React.CSSProperties & { "--sidebar-width"?: string };

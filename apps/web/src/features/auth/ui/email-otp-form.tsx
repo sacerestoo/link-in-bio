@@ -1,14 +1,14 @@
 "use client";
 
 import { sendEmailOtp } from "@/features/auth/auth";
-import { Button } from "@grabbin/ui/components/button";
+import { Button } from "@foundly/ui/components/button";
 import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@grabbin/ui/components/field";
-import { Input } from "@grabbin/ui/components/input";
+} from "@foundly/ui/components/field";
+import { Input } from "@foundly/ui/components/input";
 import { useState, type ReactNode, type SubmitEvent } from "react";
 
 type EmailOtpFormProps = Readonly<{

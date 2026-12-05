@@ -1,6 +1,6 @@
-import { Button } from "@grabbin/ui/components/button";
-import { Input } from "@grabbin/ui/components/input";
-import { Separator } from "@grabbin/ui/components/separator";
+import { Button } from "@foundly/ui/components/button";
+import { Input } from "@foundly/ui/components/input";
+import { Separator } from "@foundly/ui/components/separator";
 import { cn } from "cn";
 import * as React from "react";
 import { AnglesLeft2 } from "reicon-react/icons/AnglesLeft2";

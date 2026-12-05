@@ -2,14 +2,14 @@
 
 import type { ReactElement } from "react";
 import { authClient } from "@/lib/auth-client";
-import { Button } from "@grabbin/ui/components/button";
+import { Button } from "@foundly/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@grabbin/ui/components/dropdown-menu";
-import { toast } from "@grabbin/ui/components/toast";
+} from "@foundly/ui/components/dropdown-menu";
+import { toast } from "@foundly/ui/components/toast";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams, useRouter } from "@tanstack/react-router";
 import Settings2 from "lucide-react/icons/settings-2";

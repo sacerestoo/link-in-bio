@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@grabbin/ui/components/button";
-import { toast } from "@grabbin/ui/components/toast";
+import { Button } from "@foundly/ui/components/button";
+import { toast } from "@foundly/ui/components/toast";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 

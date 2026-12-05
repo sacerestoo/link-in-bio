@@ -25,7 +25,7 @@ type RestrictedPattern = Readonly<{
 const databaseBoundaryMessage =
   "Import packages/db only from apps/server/src/** or apps/cron/src/**. Web pages and feature UI reach data through the server API.";
 
-export const databaseImports = ["@grabbin/db", "drizzle-orm", "pg"] as const;
+export const databaseImports = ["@foundly/db", "drizzle-orm", "pg"] as const;
 
 const restrictedImports = [
   {

@@ -1,10 +1,10 @@
-import type { BentoItem } from "@grabbin/domain/bento";
-import { Button } from "@grabbin/ui/components/button";
+import type { BentoItem } from "@foundly/domain/bento";
+import { Button } from "@foundly/ui/components/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@grabbin/ui/components/popover";
+} from "@foundly/ui/components/popover";
 import Ellipsis from "lucide-react/icons/ellipsis";
 import { useState, type ReactElement } from "react";
 import type { BentoCommand } from "../../commands";

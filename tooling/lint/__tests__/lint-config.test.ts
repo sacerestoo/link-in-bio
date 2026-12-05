@@ -44,21 +44,21 @@ const files = {
   "apps/web/src/features/items/actions.ts":
     '"use server";\n\nimport { parseInput } from "@/lib/contract";\nimport { createItemInput } from "./contracts";\n\nexport const createItem = async (raw: unknown): Promise<string> => {\n  const input = parseInput(createItemInput, raw);\n  return input.name;\n};\n',
   "apps/server/src/http/auth.ts":
-    'import { createDatabase } from "@grabbin/db";\nexport const authRoute = createDatabase;\n',
+    'import { createDatabase } from "@foundly/db";\nexport const authRoute = createDatabase;\n',
   "apps/server/src/auth.ts":
-    'import { createDatabase } from "@grabbin/db";\nexport const service = createDatabase;\n',
+    'import { createDatabase } from "@foundly/db";\nexport const service = createDatabase;\n',
   "apps/web/src/lib/auth.ts":
-    'import { createDatabase } from "@grabbin/db";\nexport const service = createDatabase;\n',
+    'import { createDatabase } from "@foundly/db";\nexport const service = createDatabase;\n',
   "apps/cron/src/jobs.ts":
-    'import { createDatabase } from "@grabbin/db";\n\nexport const database = createDatabase;\n',
+    'import { createDatabase } from "@foundly/db";\n\nexport const database = createDatabase;\n',
   "apps/token-manager/src/token-manager.ts":
     'export const issueToken = async (): Promise<Response> => fetch("https://provider.example/token");\n',
   "apps/web/src/routes/index.tsx":
-    'import { createDatabase } from "@grabbin/db";\n\nexport const database = createDatabase;\n',
+    'import { createDatabase } from "@foundly/db";\n\nexport const database = createDatabase;\n',
   "packages/ui/src/components/leak.tsx":
-    'import { schema } from "@grabbin/db";\n\nexport const leak = schema;\n',
+    'import { schema } from "@foundly/db";\n\nexport const leak = schema;\n',
   "packages/subscription/src/leak.ts":
-    'import { profile } from "@grabbin/db/schema/profile";\n\nexport const leak = profile;\n',
+    'import { profile } from "@foundly/db/schema/profile";\n\nexport const leak = profile;\n',
   "packages/shared/src/leak.ts":
     'import { eq } from "drizzle-orm";\n\nexport const leak = eq;\n',
 } as const satisfies Record<string, string>;

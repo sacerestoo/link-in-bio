@@ -1,5 +1,5 @@
 {
-  "name": "@grabbin/db",
+  "name": "@foundly/db",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@grabbin/domain": "workspace:*",
+    "@foundly/domain": "workspace:*",
     "drizzle-orm": "catalog:",
     "pg": "^8.23.1"
   },

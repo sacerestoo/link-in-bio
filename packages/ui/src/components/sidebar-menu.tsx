@@ -1,11 +1,11 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { Skeleton } from "@grabbin/ui/components/skeleton";
+import { Skeleton } from "@foundly/ui/components/skeleton";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@grabbin/ui/components/tooltip";
+} from "@foundly/ui/components/tooltip";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import * as React from "react";

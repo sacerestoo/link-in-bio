@@ -1,7 +1,7 @@
-import type { ScrapperMetadataResponse } from "@grabbin/contracts/metadata";
-import { PermissionGate } from "@grabbin/ui/components/permission-gate";
-import { Textarea } from "@grabbin/ui/components/textarea";
-import { cn } from "@grabbin/ui/lib/utils";
+import type { ScrapperMetadataResponse } from "@foundly/contracts/metadata";
+import { PermissionGate } from "@foundly/ui/components/permission-gate";
+import { Textarea } from "@foundly/ui/components/textarea";
+import { cn } from "@foundly/ui/lib/utils";
 import { useState, type ReactElement } from "react";
 import type { BentoCommand } from "../../commands";
 import type { LinkCardPreset, LinkItem } from "./types";

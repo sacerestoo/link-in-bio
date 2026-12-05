@@ -1,14 +1,14 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { FieldError } from "@grabbin/ui/components/field";
+import { FieldError } from "@foundly/ui/components/field";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@grabbin/ui/components/input-group";
-import { Label } from "@grabbin/ui/components/label";
-import Loading from "@grabbin/ui/components/loading";
+} from "@foundly/ui/components/input-group";
+import { Label } from "@foundly/ui/components/label";
+import Loading from "@foundly/ui/components/loading";
 import CircleCheck from "lucide-react/icons/circle-check";
 
 export function HandleInput({

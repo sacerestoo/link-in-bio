@@ -1,11 +1,11 @@
-import type { BentoItem } from "@grabbin/domain/bento";
+import type { BentoItem } from "@foundly/domain/bento";
 import type { ReactElement } from "react";
 import {
   BENTO_TEXT_ALIGNMENTS,
   BENTO_VERTICAL_ALIGNMENTS,
   getDefaultVerticalAlignment,
-} from "@grabbin/domain/bento-text";
-import { Button } from "@grabbin/ui/components/button";
+} from "@foundly/domain/bento-text";
+import { Button } from "@foundly/ui/components/button";
 import AlignCenter from "lucide-react/icons/align-center";
 import AlignLeft from "lucide-react/icons/align-left";
 import AlignRight from "lucide-react/icons/align-right";

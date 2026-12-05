@@ -1,4 +1,4 @@
-import type { Handle } from "@grabbin/domain/page";
+import type { Handle } from "@foundly/domain/page";
 import {
   bentoLinkMetadataResponseContract,
   bentoMediaUploadResponseContract,
@@ -10,7 +10,7 @@ import {
   BENTO_MEDIA_MAX_SIZE,
   isBentoMediaContentType,
   type BentoMediaContentType,
-} from "@grabbin/domain/bento-media";
+} from "@foundly/domain/bento-media";
 
 export type BentoMediaUploadTask = Readonly<{
   objectKey: string;

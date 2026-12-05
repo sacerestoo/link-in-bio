@@ -3,7 +3,7 @@ import { PublicHeader } from "@/features/app-shell/ui/public-header";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({ meta: [{ title: "Privacy | Grabbin" }] }),
+  head: () => ({ meta: [{ title: "Privacy | Foundly" }] }),
   component: PrivacyPage,
 });
 

@@ -3,7 +3,7 @@ import {
   isProfileImageContentType,
   PROFILE_IMAGE_MAX_SIZE,
   type ProfileImageContentType,
-} from "@grabbin/domain/page";
+} from "@foundly/domain/page";
 import { HTTPException } from "hono/http-exception";
 import type { ServerBindings } from "./env";
 import { signR2Request } from "./r2";

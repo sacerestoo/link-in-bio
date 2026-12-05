@@ -1,8 +1,8 @@
-import { parseBentoItem, type BentoItem } from "@grabbin/domain/bento";
+import { parseBentoItem, type BentoItem } from "@foundly/domain/bento";
 import {
   HANDLE_UNAVAILABLE_MESSAGE,
   type PageSaveRequest,
-} from "@grabbin/domain/page";
+} from "@foundly/domain/page";
 import { and, eq, type InferSelectModel } from "drizzle-orm";
 import type { Database } from "../client";
 import { bentoItems } from "../schema/bento-items";

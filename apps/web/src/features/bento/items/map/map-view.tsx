@@ -1,4 +1,4 @@
-import type { BentoItem } from "@grabbin/domain/bento";
+import type { BentoItem } from "@foundly/domain/bento";
 import type { ReactElement } from "react";
 import {
   BENTO_GRID_CONFIG_BY_MODE,
@@ -6,18 +6,18 @@ import {
   getBentoGridWidth,
   getSizePresetDimensions,
   type BentoLayoutMode,
-} from "@grabbin/domain/bento-layout";
+} from "@foundly/domain/bento-layout";
 import {
   BENTO_MAP_DEFAULT_ZOOM,
   BENTO_MAP_ZOOM_MAX,
   BENTO_MAP_ZOOM_MIN,
-} from "@grabbin/domain/bento-map";
+} from "@foundly/domain/bento-map";
 import {
   BENTO_MAPBOX_STYLE_CONFIG,
   BENTO_MAPBOX_STYLE_URL,
-} from "@grabbin/domain/bento-map-style";
-import { Button } from "@grabbin/ui/components/button";
-import { PermissionGate } from "@grabbin/ui/components/permission-gate";
+} from "@foundly/domain/bento-map-style";
+import { Button } from "@foundly/ui/components/button";
+import { PermissionGate } from "@foundly/ui/components/permission-gate";
 import MousePointer2Off from "lucide-react/icons/mouse-pointer-2-off";
 import { GeolocateControl, Map } from "react-map-gl/mapbox";
 import type { BentoCommand } from "../../commands";

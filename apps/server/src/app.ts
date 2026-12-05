@@ -1,4 +1,4 @@
-import { API_VERSION } from "@grabbin/shared/api-version";
+import { API_VERSION } from "@foundly/shared/api-version";
 import { initLogger } from "evlog";
 import { evlog, type EvlogVariables } from "evlog/hono";
 import { Hono } from "hono";
@@ -12,7 +12,7 @@ import { healthRoute } from "./http/health";
 import { metadataRoute } from "./http/metadata";
 import { pagesRoute } from "./http/pages";
 
-initLogger({ env: { service: "grabbin-server" } });
+initLogger({ env: { service: "foundly-server" } });
 
 const app = new Hono<{
   Bindings: ServerBindings;

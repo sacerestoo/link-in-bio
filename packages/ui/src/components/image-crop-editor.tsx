@@ -3,7 +3,7 @@
 import {
   type ImageCrop,
   type ImageDimensions,
-} from "@grabbin/domain/image-crop";
+} from "@foundly/domain/image-crop";
 import Crop from "lucide-react/icons/crop";
 import X from "lucide-react/icons/x";
 import { useRef, type PointerEventHandler, type ReactElement } from "react";

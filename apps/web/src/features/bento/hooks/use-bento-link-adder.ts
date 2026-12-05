@@ -1,6 +1,6 @@
-import type { ScrapperMetadataResponse } from "@grabbin/contracts/metadata";
-import { parseBentoItem, type BentoItem } from "@grabbin/domain/bento";
-import { toast } from "@grabbin/ui/components/toast";
+import type { ScrapperMetadataResponse } from "@foundly/contracts/metadata";
+import { parseBentoItem, type BentoItem } from "@foundly/domain/bento";
+import { toast } from "@foundly/ui/components/toast";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import * as v from "valibot";

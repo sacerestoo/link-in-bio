@@ -1,5 +1,5 @@
 import type { Hyperdrive } from "@cloudflare/workers-types";
-import type { TokenManager } from "@grabbin/token-manager/token-manager";
+import type { TokenManager } from "@foundly/token-manager/token-manager";
 import * as v from "valibot";
 import { serverEnvSchema } from "./env-schema";
 

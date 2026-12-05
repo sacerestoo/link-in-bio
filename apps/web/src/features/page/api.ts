@@ -6,7 +6,7 @@ import {
   type PageProfileResponse,
   type PageResponse,
   type ProfileImageContentType,
-} from "@grabbin/domain/page";
+} from "@foundly/domain/page";
 import { DetailedError } from "hono/client";
 import { pageProfileResponseSchema, pageResponseSchema } from "./contracts";
 

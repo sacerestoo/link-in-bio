@@ -1,6 +1,6 @@
 "use client";
 
-import { PAGE_CREATED_COOKIE_NAME } from "@grabbin/shared/event";
+import { PAGE_CREATED_COOKIE_NAME } from "@foundly/shared/event";
 import { useEffect, useRef } from "react";
 
 const clearPageCreatedCookie = (): void => {

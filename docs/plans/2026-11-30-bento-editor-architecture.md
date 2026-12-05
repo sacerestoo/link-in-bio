@@ -7,7 +7,7 @@ UI와 R2 최적화 렌더링이 구현됐다. 현재 책임 경계와 상태 전
 결정으로 아래에 적는다.
 
 참고 기준: `grabbin_old` 체크아웃의 `main` (`f9e08f5b`). 기존 UI와 상호작용은
-참고하되, 현재 Grabbin의 feature/domain 경계에 맞춰 새로 구성한다.
+참고하되, 현재 Foundly의 feature/domain 경계에 맞춰 새로 구성한다.
 
 ## 결정
 

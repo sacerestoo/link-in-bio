@@ -1,5 +1,5 @@
 {
-  "name": "@grabbin/subscription",
+  "name": "@foundly/subscription",
   "version": "0.0.0",
   "private": true,
   "type": "module",

@@ -1,6 +1,6 @@
 "use client";
 
-import type { PageResponse } from "@grabbin/domain/page";
+import type { PageResponse } from "@foundly/domain/page";
 import {
   createContext,
   useContext,

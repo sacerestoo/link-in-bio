@@ -1,5 +1,5 @@
-import type { BentoItem } from "@grabbin/domain/bento";
-import type { BentoLayoutMode } from "@grabbin/domain/bento-layout";
+import type { BentoItem } from "@foundly/domain/bento";
+import type { BentoLayoutMode } from "@foundly/domain/bento-layout";
 import {
   getDefaultVerticalAlignment,
   getTextAreaVerticalAlignmentClassName,
@@ -7,10 +7,10 @@ import {
   getTextForegroundColor,
   getVerticalAlignmentClassName,
   TEXT_LINE_HEIGHT_BY_PRESET,
-} from "@grabbin/domain/bento-text";
-import { Button } from "@grabbin/ui/components/button";
-import { PermissionGate } from "@grabbin/ui/components/permission-gate";
-import { cn } from "@grabbin/ui/lib/utils";
+} from "@foundly/domain/bento-text";
+import { Button } from "@foundly/ui/components/button";
+import { PermissionGate } from "@foundly/ui/components/permission-gate";
+import { cn } from "@foundly/ui/lib/utils";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
 import { useState, type CSSProperties, type ReactElement } from "react";
 import type { BentoCommand } from "../../commands";

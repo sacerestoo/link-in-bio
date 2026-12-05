@@ -1,8 +1,8 @@
-import type { ScrapperMetadataResponse } from "@grabbin/contracts/metadata";
-import type { Handle } from "@grabbin/domain/page";
+import type { ScrapperMetadataResponse } from "@foundly/contracts/metadata";
+import type { Handle } from "@foundly/domain/page";
 import type { ReactElement } from "react";
-import { PermissionGate } from "@grabbin/ui/components/permission-gate";
-import { cn } from "@grabbin/ui/lib/utils";
+import { PermissionGate } from "@foundly/ui/components/permission-gate";
+import { cn } from "@foundly/ui/lib/utils";
 import type { BentoCommand } from "../../commands";
 import type { BentoLinkItem } from "./commands";
 import { usePreviewLinkImage } from "../../hooks/use-preview-link-image";

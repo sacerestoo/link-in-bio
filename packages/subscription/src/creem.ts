@@ -94,7 +94,7 @@ export const createCreemBeforeHook = (productIds: readonly string[]) =>
         body.successUrl !== undefined
       ) {
         throw new APIError("BAD_REQUEST", {
-          message: "Checkout details are managed by Grabbin.",
+          message: "Checkout details are managed by Foundly.",
         });
       }
     } else if (ctx.path === "/creem/create-portal") {

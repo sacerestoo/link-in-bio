@@ -1,9 +1,9 @@
-import type { Database } from "@grabbin/db";
+import type { Database } from "@foundly/db";
 import {
   deletePendingBentoMediaUploads,
   listPendingDeleteBentoMediaUploads,
   markExpiredBentoMediaUploadsForDeletion,
-} from "@grabbin/db/repositories/bento-media";
+} from "@foundly/db/repositories/bento-media";
 
 const R2_DELETE_BATCH_SIZE = 1000;
 

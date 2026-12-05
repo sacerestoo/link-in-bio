@@ -69,7 +69,7 @@
 조회는 프로필 설정 화면만 사용한다. 웹 feature끼리는 서로 import하지 않는다. 새
 공용 패키지는 만들지 않는다. 작은 모듈을 조합하는 방식은 참고하되,
 `packages/db`를 schema/client/migration 전용으로 두고 DB 접근을 server에
-제한하는 Grabbin 규칙을 유지한다.
+제한하는 Foundly 규칙을 유지한다.
 
 ## OpenAnalytics에서 취할 모듈 원칙
 
@@ -87,7 +87,7 @@
   [`widgets.ts` route](https://github.com/OpenLabs-so/openanalytics/blob/main/apps/api/src/http/widgets.ts)처럼
   인증과 검증 뒤 필요한 연산만 호출한다.
 
-Grabbin에서는 같은 원칙을 적용하되, OpenAnalytics의 `packages/postgres`처럼
+Foundly에서는 같은 원칙을 적용하되, OpenAnalytics의 `packages/postgres`처럼
 repository 계층을 새 workspace package로 옮기지 않는다. 프로젝트 규칙상 schema와
 SQL 접근, 트랜잭션 조합은 `packages/db`에 둔다. HTTP 경로가 domain 정책과
 repository 함수를 직접 조합하고, 외부 연동 helper는 `apps/server/src/` 바로
@@ -405,7 +405,7 @@ session ID를 테스트에 요구하지 않는다.
 
 한 번에 큰 기능을 만들지 않는다. **테스트 코드로 모듈의 역할과 협력 관계를 먼저
 정하고, 그 기대를 만족시키는 코드를 만든 뒤 다음 모듈과 연결한다.** 여기서
-객체는 클래스에 한정하지 않는다. Grabbin 코드에서는 함수와 repository 모듈이
+객체는 클래스에 한정하지 않는다. Foundly 코드에서는 함수와 repository 모듈이
 각자 역할을 맡는다.
 
 각 모듈의 테스트에는 먼저 세 가지를 적는다.

@@ -1,6 +1,6 @@
 import type { AuthRouteChangeHandler } from "@/lib/auth-types";
-import { Dialog, DialogContent } from "@grabbin/ui/components/dialog";
-import { Drawer, DrawerContent } from "@grabbin/ui/components/drawer";
+import { Dialog, DialogContent } from "@foundly/ui/components/dialog";
+import { Drawer, DrawerContent } from "@foundly/ui/components/drawer";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   useCallback,

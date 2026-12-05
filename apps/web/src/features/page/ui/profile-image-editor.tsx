@@ -1,10 +1,10 @@
 "use client";
 
-import { Button } from "@grabbin/ui/components/button";
-import { ImageCropEditor } from "@grabbin/ui/components/image-crop-editor";
-import { PermissionGate } from "@grabbin/ui/components/permission-gate";
-import { Trash } from "@grabbin/ui/components/trash";
-import { cn } from "@grabbin/ui/lib/utils";
+import { Button } from "@foundly/ui/components/button";
+import { ImageCropEditor } from "@foundly/ui/components/image-crop-editor";
+import { PermissionGate } from "@foundly/ui/components/permission-gate";
+import { Trash } from "@foundly/ui/components/trash";
+import { cn } from "@foundly/ui/lib/utils";
 import CircleFadingArrowUp from "lucide-react/icons/circle-fading-arrow-up";
 import { useRef, type ReactElement } from "react";
 import type { ProfilePageData } from "../queries";

@@ -1,4 +1,4 @@
-import type { HealthStatus } from "@grabbin/domain/health";
+import type { HealthStatus } from "@foundly/domain/health";
 import { Hono } from "hono";
 
 export const healthRoute = new Hono().get("/", (c) =>

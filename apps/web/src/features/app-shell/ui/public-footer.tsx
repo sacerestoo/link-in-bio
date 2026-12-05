@@ -50,7 +50,7 @@ export function PublicFooter() {
           </li>
           <li>
             <a
-              href="mailto:support@grabbin.me"
+              href="mailto:support@foundly.cc"
               className="transition-colors hover:text-foreground focus-visible:text-foreground"
             >
               Contact

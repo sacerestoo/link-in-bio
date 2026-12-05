@@ -1,5 +1,5 @@
 import { useLiveVisitorCount } from "@/features/live-visitors/hooks/use-live-visitor-count";
-import { Badge } from "@grabbin/ui/components/badge";
+import { Badge } from "@foundly/ui/components/badge";
 
 export function LiveVisitorsBadge() {
   const count = useLiveVisitorCount();

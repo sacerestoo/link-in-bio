@@ -1,13 +1,13 @@
 "use client";
 
-import type { BentoItem } from "@grabbin/domain/bento";
-import type { Handle } from "@grabbin/domain/page";
+import type { BentoItem } from "@foundly/domain/bento";
+import type { Handle } from "@foundly/domain/page";
 import {
   BENTO_GRID_CONFIG_BY_MODE,
   getBentoGridWidth,
   type BentoLayoutMode,
   type BentoSizePreset,
-} from "@grabbin/domain/bento-layout";
+} from "@foundly/domain/bento-layout";
 import {
   useCallback,
   useEffect,

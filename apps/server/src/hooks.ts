@@ -1,20 +1,20 @@
-import type { Database } from "@grabbin/db";
+import type { Database } from "@foundly/db";
 import {
   createPageForUser,
   hasPageForUser,
   isPageHandleAvailable,
   PageError,
-} from "@grabbin/db/repositories/page";
+} from "@foundly/db/repositories/page";
 import {
   HANDLE_UNAVAILABLE_MESSAGE,
   handleSchema,
   type Handle,
-} from "@grabbin/domain/page";
+} from "@foundly/domain/page";
 import {
   PAGE_CREATED_COOKIE_MAX_AGE_SECONDS,
   PAGE_CREATED_COOKIE_NAME,
   PAGE_CREATED_COOKIE_VALUE,
-} from "@grabbin/shared/event";
+} from "@foundly/shared/event";
 import { getProtocolFromSource, type BetterAuthOptions } from "better-auth";
 import { APIError, createAuthMiddleware, getOAuthState } from "better-auth/api";
 import * as v from "valibot";

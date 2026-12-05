@@ -1,5 +1,5 @@
 import { Logo } from "@/features/app-shell/ui/logo";
-import { Button } from "@grabbin/ui/components/button";
+import { Button } from "@foundly/ui/components/button";
 import { Link } from "@tanstack/react-router";
 
 export default function NotFound() {

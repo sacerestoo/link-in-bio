@@ -1,6 +1,6 @@
-import type { BentoItem } from "@grabbin/domain/bento";
-import type { BentoLayoutMode } from "@grabbin/domain/bento-layout";
-import type { Handle } from "@grabbin/domain/page";
+import type { BentoItem } from "@foundly/domain/bento";
+import type { BentoLayoutMode } from "@foundly/domain/bento-layout";
+import type { Handle } from "@foundly/domain/page";
 import type { ReactElement } from "react";
 import type { BentoCommand } from "../commands";
 import { LinkContent } from "../items/link/content";

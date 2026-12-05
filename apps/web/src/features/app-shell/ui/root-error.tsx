@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@grabbin/ui/components/button";
+import { Button } from "@foundly/ui/components/button";
 import * as Sentry from "@sentry/react";
 import { Link } from "@tanstack/react-router";
 import RotateCcw from "lucide-react/icons/rotate-ccw";

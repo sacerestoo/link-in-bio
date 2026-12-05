@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactElement } from "react";
-import Loading from "@grabbin/ui/components/loading";
+import Loading from "@foundly/ui/components/loading";
 import { useIsMutating, useMutationState } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { pageMutationKeys } from "../mutations";

@@ -1,12 +1,12 @@
 "use client";
 
-import { sentryPrivacyOptions } from "@grabbin/shared/observability";
+import { sentryPrivacyOptions } from "@foundly/shared/observability";
 import {
   DrawerIndent,
   DrawerIndentBackground,
   DrawerProvider,
-} from "@grabbin/ui/components/drawer";
-import { Toaster } from "@grabbin/ui/components/toast";
+} from "@foundly/ui/components/drawer";
+import { Toaster } from "@foundly/ui/components/toast";
 import * as Sentry from "@sentry/react";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { OverlayProvider } from "overlay-kit";

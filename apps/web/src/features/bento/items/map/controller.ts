@@ -1,11 +1,11 @@
-import type { BentoItem } from "@grabbin/domain/bento";
+import type { BentoItem } from "@foundly/domain/bento";
 import type {
   GeolocateControl,
   GeolocateControlInstance,
   Map,
   MapRef,
 } from "react-map-gl/mapbox";
-import { BENTO_MAP_DEFAULT_ZOOM } from "@grabbin/domain/bento-map";
+import { BENTO_MAP_DEFAULT_ZOOM } from "@foundly/domain/bento-map";
 import { useCallback, useEffect, useRef, type ComponentProps } from "react";
 import type { BentoCommand } from "../../commands";
 import { useBentoMapInteraction } from "./interaction";

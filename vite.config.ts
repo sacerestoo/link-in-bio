@@ -52,7 +52,7 @@ export default defineConfig({
     },
     sortImports: {
       newlinesBetween: false,
-      internalPattern: ["@/**", "@grabbin/**"],
+      internalPattern: ["@/**", "@foundly/**"],
       groups: [
         "type-import",
         ["value-builtin", "value-external"],

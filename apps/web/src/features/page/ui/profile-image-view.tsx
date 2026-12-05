@@ -1,6 +1,6 @@
-import { getCropStyle } from "@grabbin/domain/image-crop";
-import { PermissionGate } from "@grabbin/ui/components/permission-gate";
-import { cn } from "@grabbin/ui/lib/utils";
+import { getCropStyle } from "@foundly/domain/image-crop";
+import { PermissionGate } from "@foundly/ui/components/permission-gate";
+import { cn } from "@foundly/ui/lib/utils";
 import { useCallback, type ReactElement, type ReactNode } from "react";
 import type { ProfilePageData } from "../queries";
 

@@ -1,10 +1,10 @@
-import type { BentoItem } from "@grabbin/domain/bento";
-import type { BentoLayoutMode } from "@grabbin/domain/bento-layout";
-import { getBentoMapExternalUrl } from "@grabbin/domain/bento-map";
-import { Button } from "@grabbin/ui/components/button";
-import { Input } from "@grabbin/ui/components/input";
-import { PermissionGate } from "@grabbin/ui/components/permission-gate";
-import { cn } from "@grabbin/ui/lib/utils";
+import type { BentoItem } from "@foundly/domain/bento";
+import type { BentoLayoutMode } from "@foundly/domain/bento-layout";
+import { getBentoMapExternalUrl } from "@foundly/domain/bento-map";
+import { Button } from "@foundly/ui/components/button";
+import { Input } from "@foundly/ui/components/input";
+import { PermissionGate } from "@foundly/ui/components/permission-gate";
+import { cn } from "@foundly/ui/lib/utils";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
 import {
   Fragment,

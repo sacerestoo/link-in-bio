@@ -1,5 +1,5 @@
 {
-  "name": "@grabbin/token-manager",
+  "name": "@foundly/token-manager",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -17,7 +17,7 @@
     "typegen": "wrangler types --include-runtime=false"
   },
   "dependencies": {
-    "@grabbin/shared": "workspace:*",
+    "@foundly/shared": "workspace:*",
     "valibot": "catalog:"
   },
   "devDependencies": {

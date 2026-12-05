@@ -1,4 +1,4 @@
-import type { BentoItem } from "@grabbin/domain/bento";
+import type { BentoItem } from "@foundly/domain/bento";
 import type { ReactElement } from "react";
 import type { BentoCommand } from "../commands";
 import { MapOptions } from "../items/map/options";

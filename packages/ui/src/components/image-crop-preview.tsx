@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { getCropStyle, type ImageCrop } from "@grabbin/domain/image-crop";
+import { getCropStyle, type ImageCrop } from "@foundly/domain/image-crop";
 import { cn } from "../lib/utils";
 
 export type ImageCropShape = "circle" | "rectangle";

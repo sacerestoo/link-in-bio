@@ -1,10 +1,10 @@
-import type { BentoItem } from "@grabbin/domain/bento";
+import type { BentoItem } from "@foundly/domain/bento";
 import {
   BENTO_LAYOUT_MODES,
   bentoLayoutSchema,
   getAllowedSizePresets,
   type BentoLayoutMode,
-} from "@grabbin/domain/bento-layout";
+} from "@foundly/domain/bento-layout";
 import isEqual from "es-toolkit/compat/isEqual";
 import * as v from "valibot";
 import type { BentoCommand } from "./commands";

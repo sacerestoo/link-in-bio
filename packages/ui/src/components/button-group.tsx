@@ -1,4 +1,4 @@
-import { Separator } from "@grabbin/ui/components/separator";
+import { Separator } from "@foundly/ui/components/separator";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 

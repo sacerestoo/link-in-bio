@@ -1,6 +1,6 @@
-import type { Handle } from "@grabbin/domain/page";
-import { isBentoMediaContentType } from "@grabbin/domain/bento-media";
-import { toast } from "@grabbin/ui/components/toast";
+import type { Handle } from "@foundly/domain/page";
+import { isBentoMediaContentType } from "@foundly/domain/bento-media";
+import { toast } from "@foundly/ui/components/toast";
 import { useEffect, useRef, useState } from "react";
 import type { BentoCommand } from "../commands";
 import { startBentoMediaUpload } from "../api";

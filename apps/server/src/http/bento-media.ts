@@ -1,16 +1,16 @@
-import { createDatabase } from "@grabbin/db";
+import { createDatabase } from "@foundly/db";
 import {
   renewPendingBentoMediaUpload,
   reserveBentoMediaUpload,
-} from "@grabbin/db/repositories/bento-media";
-import { findOwnedPageId, PageError } from "@grabbin/db/repositories/page";
+} from "@foundly/db/repositories/bento-media";
+import { findOwnedPageId, PageError } from "@foundly/db/repositories/page";
 import {
   bentoMediaUploadRequestSchema,
   bentoMediaUploadResponseSchema,
   BentoMediaError,
   isBentoMediaObjectKeyForPage,
-} from "@grabbin/domain/bento-media";
-import { handleSchema } from "@grabbin/domain/page";
+} from "@foundly/domain/bento-media";
+import { handleSchema } from "@foundly/domain/page";
 import { sValidator } from "@hono/standard-validator";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";

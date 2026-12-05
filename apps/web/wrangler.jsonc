@@ -1,11 +1,11 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "grabbin",
+  "name": "foundly",
   "compatibility_date": "2026-11-13",
   "compatibility_flags": ["nodejs_compat"],
   "placement": { "region": "aws:ap-southeast-1" },
   "main": "./src/server.ts",
-  "routes": [{ "pattern": "grabbin.me", "custom_domain": true }],
+  "routes": [{ "pattern": "foundly.cc", "custom_domain": true }],
   "assets": {
     "not_found_handling": "none",
     "binding": "ASSETS",
@@ -14,26 +14,26 @@
     "binding": "IMAGES",
     "url_transformations": {
       "enabled": true,
-      "allowed_origins": ["*.grabbin.me"],
+      "allowed_origins": ["*.foundly.cc"],
     },
   },
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "r2_buckets": [
     {
       "binding": "R2_BUCKET",
-      "bucket_name": "grabbin",
+      "bucket_name": "foundly",
       "remote": false,
       "local_dev": {
         "experimental_s3_credentials": {
-          "accessKeyId": "grabbin-local-r2",
-          "secretAccessKey": "grabbin-local-r2-secret",
+          "accessKeyId": "foundly-local-r2",
+          "secretAccessKey": "foundly-local-r2-secret",
         },
       },
     },
   ],
   "observability": { "enabled": true },
   // Production vars are supplied and checked by tooling/deploy-worker.ts.
-  "services": [{ "binding": "SERVER", "service": "grabbin-server" }],
+  "services": [{ "binding": "SERVER", "service": "foundly-server" }],
   "durable_objects": {
     "bindings": [
       {
@@ -45,7 +45,7 @@
   },
   "env": {
     "staging": {
-      "name": "grabbin-staging",
+      "name": "foundly-staging",
       "workers_dev": true,
       "routes": [],
       "assets": {
@@ -56,25 +56,25 @@
         "binding": "IMAGES",
         "url_transformations": {
           "enabled": true,
-          "allowed_origins": ["*.grabbin.me"],
+          "allowed_origins": ["*.foundly.cc"],
         },
       },
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
       "r2_buckets": [
         {
           "binding": "R2_BUCKET",
-          "bucket_name": "grabbin",
+          "bucket_name": "foundly",
           "remote": false,
           "local_dev": {
             "experimental_s3_credentials": {
-              "accessKeyId": "grabbin-local-r2",
-              "secretAccessKey": "grabbin-local-r2-secret",
+              "accessKeyId": "foundly-local-r2",
+              "secretAccessKey": "foundly-local-r2-secret",
             },
           },
         },
       ],
       "services": [
-        { "binding": "SERVER", "service": "grabbin-server-staging" },
+        { "binding": "SERVER", "service": "foundly-server-staging" },
       ],
       "durable_objects": {
         "bindings": [

@@ -1,4 +1,4 @@
-import type { BentoItem } from "@grabbin/domain/bento";
+import type { BentoItem } from "@foundly/domain/bento";
 import type { ComponentProps, ReactElement } from "react";
 import { BentoItemEditorFrame } from "../../ui/bento-item-editor-frame";
 import { BentoMapInteractionProvider } from "./interaction";

@@ -1,13 +1,13 @@
-import type { ProviderAccessToken } from "@grabbin/shared/types/provider-token-manager";
+import type { ProviderAccessToken } from "@foundly/shared/types/provider-token-manager";
 import {
   metadataRequestSchema,
   scrapperMetadataRequestSchema,
   type MetadataRequest,
-} from "@grabbin/contracts/metadata";
+} from "@foundly/contracts/metadata";
 import {
   resolveTarget,
   TargetResolutionError,
-} from "@grabbin/contracts/provider-targets";
+} from "@foundly/contracts/provider-targets";
 import { sValidator } from "@hono/standard-validator";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";

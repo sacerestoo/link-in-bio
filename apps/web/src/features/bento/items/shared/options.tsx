@@ -1,8 +1,8 @@
-import { bentoItemSchema } from "@grabbin/domain/bento-item";
-import { Field, FieldDescription } from "@grabbin/ui/components/field";
-import { Input } from "@grabbin/ui/components/input";
-import { Label } from "@grabbin/ui/components/label";
-import { Textarea } from "@grabbin/ui/components/textarea";
+import { bentoItemSchema } from "@foundly/domain/bento-item";
+import { Field, FieldDescription } from "@foundly/ui/components/field";
+import { Input } from "@foundly/ui/components/input";
+import { Label } from "@foundly/ui/components/label";
+import { Textarea } from "@foundly/ui/components/textarea";
 import { useState, type ReactElement, type ReactNode } from "react";
 import * as v from "valibot";
 

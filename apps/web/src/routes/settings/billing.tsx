@@ -5,7 +5,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/settings/billing")({
   loader: () => getBillingPlans(),
-  head: () => ({ meta: [{ title: "Billing | Grabbin" }] }),
+  head: () => ({ meta: [{ title: "Billing | Foundly" }] }),
   component: BillingSettingsPage,
 });
 

@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactElement } from "react";
 import AuthDialogLink from "@/lib/auth-dialog-link";
-import { Button } from "@grabbin/ui/components/button";
-import { cn } from "@grabbin/ui/lib/utils";
+import { Button } from "@foundly/ui/components/button";
+import { cn } from "@foundly/ui/lib/utils";
 
 type CreateYoursLinkProps = Pick<
   ComponentProps<typeof Button>,

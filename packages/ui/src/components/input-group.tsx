@@ -1,9 +1,9 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { Button } from "@grabbin/ui/components/button";
-import { Input } from "@grabbin/ui/components/input";
-import { Textarea } from "@grabbin/ui/components/textarea";
+import { Button } from "@foundly/ui/components/button";
+import { Input } from "@foundly/ui/components/input";
+import { Textarea } from "@foundly/ui/components/textarea";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import * as React from "react";

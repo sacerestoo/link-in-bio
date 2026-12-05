@@ -1,5 +1,5 @@
 {
-  "name": "@grabbin/cron",
+  "name": "@foundly/cron",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,8 +13,8 @@
     "typegen": "wrangler types --include-runtime=false"
   },
   "dependencies": {
-    "@grabbin/db": "workspace:*",
-    "@grabbin/shared": "workspace:*",
+    "@foundly/db": "workspace:*",
+    "@foundly/shared": "workspace:*",
     "@sentry/cloudflare": "catalog:",
     "evlog": "catalog:",
     "valibot": "catalog:"

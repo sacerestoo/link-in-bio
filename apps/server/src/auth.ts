@@ -1,4 +1,4 @@
-import { createDatabase } from "@grabbin/db";
+import { createDatabase } from "@foundly/db";
 import { betterAuth } from "better-auth";
 import { readServerEnv, type ServerBindings } from "./env";
 import { createAuthOptions } from "./options";

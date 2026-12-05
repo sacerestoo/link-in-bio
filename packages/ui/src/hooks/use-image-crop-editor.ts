@@ -5,7 +5,7 @@ import {
   isCropCompatible,
   type ImageCrop,
   type ImageDimensions,
-} from "@grabbin/domain/image-crop";
+} from "@foundly/domain/image-crop";
 import {
   useCallback,
   useEffect,

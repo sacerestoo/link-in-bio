@@ -1,11 +1,11 @@
-import type { Handle } from "@grabbin/domain/page";
+import type { Handle } from "@foundly/domain/page";
 import type { ReactElement } from "react";
 import {
   BENTO_BLOCK_SIZE_PRESETS,
   type BentoLayoutMode,
   type BentoSizePreset,
-} from "@grabbin/domain/bento-layout";
-import { PermissionGate } from "@grabbin/ui/components/permission-gate";
+} from "@foundly/domain/bento-layout";
+import { PermissionGate } from "@foundly/ui/components/permission-gate";
 import type { BentoCommand } from "../../commands";
 import type { LinkCardPreset, LinkItem, LinkPresetProps } from "./types";
 import { getScrapperMetadata } from "../../scrapper-metadata";

@@ -1,4 +1,4 @@
-import { parseBentoItem, type BentoItem } from "@grabbin/domain/bento";
+import { parseBentoItem, type BentoItem } from "@foundly/domain/bento";
 import type { BentoCommand } from "../../commands";
 
 export type BentoLinkItem = Extract<BentoItem, { type: "link" }>;

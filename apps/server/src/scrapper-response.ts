@@ -1,7 +1,7 @@
 import {
   parseScrapperMetadataResponse,
   type ScrapperMetadataResponse,
-} from "@grabbin/contracts/metadata";
+} from "@foundly/contracts/metadata";
 
 export const readScrapperMetadataResponse = async (
   response: Response,

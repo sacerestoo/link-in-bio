@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from "react";
-import { cn } from "@grabbin/ui/lib/utils";
+import { cn } from "@foundly/ui/lib/utils";
 
 export function BentoGrid({
   children,

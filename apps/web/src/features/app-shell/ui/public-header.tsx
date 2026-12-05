@@ -1,6 +1,6 @@
 import { Logo } from "@/features/app-shell/ui/logo";
 import AuthDialogLink from "@/lib/auth-dialog-link";
-import { Button } from "@grabbin/ui/components/button";
+import { Button } from "@foundly/ui/components/button";
 import { Link } from "@tanstack/react-router";
 
 export function PublicHeader() {

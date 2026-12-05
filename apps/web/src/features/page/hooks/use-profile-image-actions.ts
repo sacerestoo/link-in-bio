@@ -4,8 +4,8 @@ import {
   type Handle,
   type PageResponse,
   type ProfileImageContentType,
-} from "@grabbin/domain/page";
-import { toast } from "@grabbin/ui/components/toast";
+} from "@foundly/domain/page";
+import { toast } from "@foundly/ui/components/toast";
 import {
   useMutation,
   useQueryClient,

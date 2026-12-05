@@ -1,8 +1,8 @@
-import type { BentoItem } from "@grabbin/domain/bento";
+import type { BentoItem } from "@foundly/domain/bento";
 import type {
   BentoLayoutMode,
   BentoSizePreset,
-} from "@grabbin/domain/bento-layout";
+} from "@foundly/domain/bento-layout";
 
 type BentoItemType = BentoItem["type"];
 type BentoItemForType<Type extends BentoItemType> = Extract<

@@ -2,7 +2,7 @@ import {
   BentoMediaError,
   createBentoMediaObjectKey,
   isBentoMediaObjectKeyForPage,
-} from "@grabbin/domain/bento-media";
+} from "@foundly/domain/bento-media";
 import { and, asc, eq, gt, inArray, lte } from "drizzle-orm";
 import type { Database, Executor } from "../client";
 import { bentoMediaAssets } from "../schema/bento-media-assets";

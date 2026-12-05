@@ -1,6 +1,6 @@
-import type { Handle, PageResponse } from "@grabbin/domain/page";
+import type { Handle, PageResponse } from "@foundly/domain/page";
 import { api as browserApi } from "@/lib/api-client";
-import { toast } from "@grabbin/ui/components/toast";
+import { toast } from "@foundly/ui/components/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { pageMutations } from "../mutations";

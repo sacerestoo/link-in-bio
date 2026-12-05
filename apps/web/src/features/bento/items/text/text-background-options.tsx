@@ -2,11 +2,11 @@ import {
   getTextBackgroundStyle,
   normalizeHexColor,
   TEXT_BACKGROUND_COLORS,
-} from "@grabbin/domain/bento-text";
-import { Button } from "@grabbin/ui/components/button";
-import { Input } from "@grabbin/ui/components/input";
-import { Popover, PopoverContent } from "@grabbin/ui/components/popover";
-import { cn } from "@grabbin/ui/lib/utils";
+} from "@foundly/domain/bento-text";
+import { Button } from "@foundly/ui/components/button";
+import { Input } from "@foundly/ui/components/input";
+import { Popover, PopoverContent } from "@foundly/ui/components/popover";
+import { cn } from "@foundly/ui/lib/utils";
 import { overlay, useOverlayData } from "overlay-kit";
 import { useRef, useState, type ReactElement } from "react";
 

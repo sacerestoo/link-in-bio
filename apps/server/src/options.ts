@@ -1,4 +1,4 @@
-import type { Database } from "@grabbin/db";
+import type { Database } from "@foundly/db";
 import type { BetterAuthOptions } from "better-auth";
 import type { ServerEnv } from "./env";
 import { createCoreAuthOptions } from "./core-options";

@@ -1,10 +1,10 @@
-import type { BentoItem } from "@grabbin/domain/bento";
+import type { BentoItem } from "@foundly/domain/bento";
 import type { ReactElement } from "react";
 import {
   BENTO_GRID_CONFIG_BY_MODE,
   getBentoGridWidth,
   type BentoLayoutMode,
-} from "@grabbin/domain/bento-layout";
+} from "@foundly/domain/bento-layout";
 import { getBentoGridItemStyle } from "../bento-grid-item-style";
 import { BentoGrid } from "./bento-grid";
 import { BentoItemContent } from "./bento-item-content";

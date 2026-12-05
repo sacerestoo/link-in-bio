@@ -1,13 +1,13 @@
 "use client";
 
 import { updateUserName } from "@/features/settings/api";
-import { Button } from "@grabbin/ui/components/button";
-import { Field, FieldLabel } from "@grabbin/ui/components/field";
+import { Button } from "@foundly/ui/components/button";
+import { Field, FieldLabel } from "@foundly/ui/components/field";
 import {
   InputGroup,
   InputGroupInput,
-} from "@grabbin/ui/components/input-group";
-import { Separator } from "@grabbin/ui/components/separator";
+} from "@foundly/ui/components/input-group";
+import { Separator } from "@foundly/ui/components/separator";
 import { useEffect, useState, type SubmitEvent } from "react";
 
 export function NameField({ initialName }: { initialName: string }) {

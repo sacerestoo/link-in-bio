@@ -17,9 +17,9 @@ export const sendOtpEmail = async ({
   const { error } = await resend.emails.send({
     from,
     to: email,
-    subject: "Your Grabbin sign-in code",
-    html: `<p>Your Grabbin verification code is <strong>${otp}</strong>.</p><p>It expires in 5 minutes.</p>`,
-    text: `Your Grabbin verification code is ${otp}. It expires in 5 minutes.`,
+    subject: "Your Foundly sign-in code",
+    html: `<p>Your Foundly verification code is <strong>${otp}</strong>.</p><p>It expires in 5 minutes.</p>`,
+    text: `Your Foundly verification code is ${otp}. It expires in 5 minutes.`,
   });
 
   if (error !== null) throw new Error("Unable to send the email code.");

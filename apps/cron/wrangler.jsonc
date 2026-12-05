@@ -1,6 +1,6 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "grabbin-cron",
+  "name": "foundly-cron",
   "compatibility_date": "2026-11-13",
   "compatibility_flags": ["nodejs_compat"],
   "placement": { "region": "aws:ap-southeast-1" },
@@ -17,7 +17,7 @@
       "localConnectionString": "postgres://neon:npg@127.0.0.1:15433/neondb?sslmode=no-verify",
     },
   ],
-  "r2_buckets": [{ "binding": "R2_BUCKET", "bucket_name": "grabbin" }],
+  "r2_buckets": [{ "binding": "R2_BUCKET", "bucket_name": "foundly" }],
   // Local settings and secrets go in .env.local; Deploy loads production
   // secrets with `wrangler secret bulk`.
 }

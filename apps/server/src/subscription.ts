@@ -3,7 +3,7 @@ import {
   disabledCreemPaths,
   getCreemProductIds,
   getCreemSettings,
-} from "@grabbin/subscription/creem";
+} from "@foundly/subscription/creem";
 import type { ServerEnv } from "./env";
 
 export const createSubscriptionOptions = (settings: ServerEnv) => ({

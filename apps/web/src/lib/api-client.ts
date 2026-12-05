@@ -1,4 +1,4 @@
-import type { AppType } from "@grabbin/server";
+import type { AppType } from "@foundly/server";
 import { DetailedError, hc } from "hono/client";
 
 const typedApiClient = hc<AppType>("");

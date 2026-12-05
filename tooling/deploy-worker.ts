@@ -19,7 +19,7 @@ const workers = {
   },
   server: {
     env: "SERVER_ENV_PRODUCTION",
-    builtConfig: "apps/server/dist/grabbin_server/wrangler.json",
+    builtConfig: "apps/server/dist/foundly_server/wrangler.json",
     secrets: productionSecretKeys.server,
   },
   "token-manager": {
@@ -29,7 +29,7 @@ const workers = {
   },
   cron: {
     env: "CRON_ENV_PRODUCTION",
-    builtConfig: "apps/cron/dist/grabbin_cron/wrangler.json",
+    builtConfig: "apps/cron/dist/foundly_cron/wrangler.json",
     secrets: productionSecretKeys.cron,
   },
 } as const;
@@ -149,7 +149,7 @@ function deploy(worker: Worker): void {
   const vars = Object.entries(settings).filter(
     ([key]) => !workers[worker].secrets.has(key),
   );
-  const tempDir = mkdtempSync(join(tmpdir(), "grabbin-deploy-"));
+  const tempDir = mkdtempSync(join(tmpdir(), "foundly-deploy-"));
   const deployEnv = workerDeployEnv();
 
   try {

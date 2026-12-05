@@ -2,11 +2,11 @@ import type { ReactElement } from "react";
 import {
   PAGE_BIO_MAX_LENGTH,
   PAGE_NAME_MAX_LENGTH,
-} from "@grabbin/domain/page";
+} from "@foundly/domain/page";
 import {
   InputGroup,
   InputGroupTextarea,
-} from "@grabbin/ui/components/input-group";
+} from "@foundly/ui/components/input-group";
 import type { ProfilePageData } from "../queries";
 
 type ProfileFieldValues = Readonly<Pick<ProfilePageData, "name" | "bio">>;

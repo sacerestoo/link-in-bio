@@ -1,13 +1,13 @@
 "use client";
 
-import type { BentoItem } from "@grabbin/domain/bento";
-import type { Handle } from "@grabbin/domain/page";
+import type { BentoItem } from "@foundly/domain/bento";
+import type { Handle } from "@foundly/domain/page";
 import {
   BENTO_MAP_DEFAULT_LOCATION,
   BENTO_MAP_DEFAULT_ZOOM,
-} from "@grabbin/domain/bento-map";
-import { BENTO_MEDIA_CONTENT_TYPES } from "@grabbin/domain/bento-media";
-import { Button } from "@grabbin/ui/components/button";
+} from "@foundly/domain/bento-map";
+import { BENTO_MEDIA_CONTENT_TYPES } from "@foundly/domain/bento-media";
+import { Button } from "@foundly/ui/components/button";
 import { Fragment, useRef, type ReactElement } from "react";
 import { useBentoLinkAdder } from "../hooks/use-bento-link-adder";
 import { useBentoMediaAdder } from "../hooks/use-bento-media-adder";

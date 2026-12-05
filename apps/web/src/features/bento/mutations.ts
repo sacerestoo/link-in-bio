@@ -1,4 +1,4 @@
-import type { ScrapperMetadataResponse } from "@grabbin/contracts/metadata";
+import type { ScrapperMetadataResponse } from "@foundly/contracts/metadata";
 import { mutationOptions } from "@tanstack/react-query";
 import { fetchBentoLinkMetadata } from "./api";
 

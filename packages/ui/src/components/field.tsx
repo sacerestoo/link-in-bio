@@ -1,5 +1,5 @@
-import { Label } from "@grabbin/ui/components/label";
-import { Separator } from "@grabbin/ui/components/separator";
+import { Label } from "@foundly/ui/components/label";
+import { Separator } from "@foundly/ui/components/separator";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 

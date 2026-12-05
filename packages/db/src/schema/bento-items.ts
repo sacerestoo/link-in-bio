@@ -1,5 +1,5 @@
-import type { BentoItem } from "@grabbin/domain/bento";
-import { BENTO_BLOCK_TYPES } from "@grabbin/domain/bento-layout";
+import type { BentoItem } from "@foundly/domain/bento";
+import { BENTO_BLOCK_TYPES } from "@foundly/domain/bento-layout";
 import { relations } from "drizzle-orm";
 import {
   index,

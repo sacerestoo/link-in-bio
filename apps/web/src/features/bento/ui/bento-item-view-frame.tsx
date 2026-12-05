@@ -1,10 +1,10 @@
-import type { BentoItem } from "@grabbin/domain/bento";
+import type { BentoItem } from "@foundly/domain/bento";
 import type {
   BentoLayoutMode,
   BentoSizePreset,
-} from "@grabbin/domain/bento-layout";
+} from "@foundly/domain/bento-layout";
 import type { ReactElement, ReactNode } from "react";
-import { cn } from "@grabbin/ui/lib/utils";
+import { cn } from "@foundly/ui/lib/utils";
 
 type BentoItemViewFrameProps = Readonly<{
   item: BentoItem;

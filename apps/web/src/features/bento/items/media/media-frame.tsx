@@ -1,14 +1,14 @@
-import type { BentoItem } from "@grabbin/domain/bento";
-import type { BentoLayoutMode } from "@grabbin/domain/bento-layout";
+import type { BentoItem } from "@foundly/domain/bento";
+import type { BentoLayoutMode } from "@foundly/domain/bento-layout";
 import {
   getCropStyle,
   type ImageCrop,
   type ImageDimensions,
-} from "@grabbin/domain/image-crop";
-import { Button } from "@grabbin/ui/components/button";
-import { ImageCropEditor } from "@grabbin/ui/components/image-crop-editor";
-import { toast } from "@grabbin/ui/components/toast";
-import { cn } from "@grabbin/ui/lib/utils";
+} from "@foundly/domain/image-crop";
+import { Button } from "@foundly/ui/components/button";
+import { ImageCropEditor } from "@foundly/ui/components/image-crop-editor";
+import { toast } from "@foundly/ui/components/toast";
+import { cn } from "@foundly/ui/lib/utils";
 import Crop from "lucide-react/icons/crop";
 import {
   useState,

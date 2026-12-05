@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Button } from "@grabbin/ui/components/button";
+import { Button } from "@foundly/ui/components/button";
 import CircleFadingArrowUp from "lucide-react/icons/circle-fading-arrow-up";
 
 type ImagePickerButtonProps = Readonly<{

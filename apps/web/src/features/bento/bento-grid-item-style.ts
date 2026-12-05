@@ -1,9 +1,9 @@
-import type { BentoItem } from "@grabbin/domain/bento";
+import type { BentoItem } from "@foundly/domain/bento";
 import type { CSSProperties } from "react";
 import {
   getSizePresetDimensions,
   type BentoLayoutMode,
-} from "@grabbin/domain/bento-layout";
+} from "@foundly/domain/bento-layout";
 
 export const getBentoGridItemStyle = (
   item: BentoItem,

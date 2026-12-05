@@ -1,7 +1,7 @@
 import {
   isScrapperMetadataResponse,
   type ScrapperMetadataResponse,
-} from "@grabbin/contracts/metadata";
+} from "@foundly/contracts/metadata";
 
 export const getScrapperMetadata = (
   metadata: unknown,

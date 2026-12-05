@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "grabbin",
+      "name": "foundly",
       "devDependencies": {
         "@tailwindcss/cli": "4.3.5",
         "@tanstack/eslint-plugin-query": "^5.107.1",
@@ -22,11 +22,11 @@
       },
     },
     "apps/cron": {
-      "name": "@grabbin/cron",
+      "name": "@foundly/cron",
       "version": "0.0.0",
       "dependencies": {
-        "@grabbin/db": "workspace:*",
-        "@grabbin/shared": "workspace:*",
+        "@foundly/db": "workspace:*",
+        "@foundly/shared": "workspace:*",
         "@sentry/cloudflare": "catalog:",
         "evlog": "catalog:",
         "valibot": "catalog:",
@@ -37,7 +37,7 @@
       },
     },
     "apps/live-visitors": {
-      "name": "@grabbin/live-visitors",
+      "name": "@foundly/live-visitors",
       "version": "0.0.0",
       "devDependencies": {
         "@cloudflare/vite-plugin": "catalog:",
@@ -45,20 +45,20 @@
       },
     },
     "apps/scrapper": {
-      "name": "@grabbin/scrapper",
+      "name": "@foundly/scrapper",
       "version": "0.0.0",
     },
     "apps/server": {
-      "name": "@grabbin/server",
+      "name": "@foundly/server",
       "version": "0.0.0",
       "dependencies": {
-        "@grabbin/contracts": "workspace:*",
-        "@grabbin/db": "workspace:*",
-        "@grabbin/domain": "workspace:*",
-        "@grabbin/email": "workspace:*",
-        "@grabbin/shared": "workspace:*",
-        "@grabbin/subscription": "workspace:*",
-        "@grabbin/token-manager": "workspace:*",
+        "@foundly/contracts": "workspace:*",
+        "@foundly/db": "workspace:*",
+        "@foundly/domain": "workspace:*",
+        "@foundly/email": "workspace:*",
+        "@foundly/shared": "workspace:*",
+        "@foundly/subscription": "workspace:*",
+        "@foundly/token-manager": "workspace:*",
         "@hono/standard-validator": "^0.4.1",
         "@sentry/cloudflare": "catalog:",
         "aws4fetch": "^1.0.20",
@@ -73,10 +73,10 @@
       },
     },
     "apps/token-manager": {
-      "name": "@grabbin/token-manager",
+      "name": "@foundly/token-manager",
       "version": "0.0.0",
       "dependencies": {
-        "@grabbin/shared": "workspace:*",
+        "@foundly/shared": "workspace:*",
         "valibot": "catalog:",
       },
       "devDependencies": {
@@ -85,15 +85,15 @@
       },
     },
     "apps/web": {
-      "name": "@grabbin/web",
+      "name": "@foundly/web",
       "version": "0.0.0",
       "dependencies": {
         "@creem_io/better-auth": "^2.0.5",
-        "@grabbin/contracts": "workspace:*",
-        "@grabbin/domain": "workspace:*",
-        "@grabbin/server": "workspace:*",
-        "@grabbin/shared": "workspace:*",
-        "@grabbin/ui": "workspace:*",
+        "@foundly/contracts": "workspace:*",
+        "@foundly/domain": "workspace:*",
+        "@foundly/server": "workspace:*",
+        "@foundly/shared": "workspace:*",
+        "@foundly/ui": "workspace:*",
         "@sentry/cloudflare": "catalog:",
         "@sentry/react": "^11.12.0",
         "@tanstack/react-query": "^5.107.1",
@@ -128,7 +128,7 @@
       },
     },
     "packages/contracts": {
-      "name": "@grabbin/contracts",
+      "name": "@foundly/contracts",
       "version": "0.0.0",
       "dependencies": {
         "typebox": "1.4.6",
@@ -139,10 +139,10 @@
       },
     },
     "packages/db": {
-      "name": "@grabbin/db",
+      "name": "@foundly/db",
       "version": "0.0.0",
       "dependencies": {
-        "@grabbin/domain": "workspace:*",
+        "@foundly/domain": "workspace:*",
         "drizzle-orm": "catalog:",
         "pg": "^8.23.1",
       },
@@ -152,7 +152,7 @@
       },
     },
     "packages/domain": {
-      "name": "@grabbin/domain",
+      "name": "@foundly/domain",
       "version": "0.0.0",
       "dependencies": {
         "es-toolkit": "catalog:",
@@ -163,18 +163,18 @@
       },
     },
     "packages/email": {
-      "name": "@grabbin/email",
+      "name": "@foundly/email",
       "version": "0.0.0",
       "dependencies": {
         "resend": "^6.38.1",
       },
     },
     "packages/shared": {
-      "name": "@grabbin/shared",
+      "name": "@foundly/shared",
       "version": "0.0.0",
     },
     "packages/subscription": {
-      "name": "@grabbin/subscription",
+      "name": "@foundly/subscription",
       "version": "0.0.0",
       "dependencies": {
         "@creem_io/better-auth": "^2.0.5",
@@ -183,12 +183,12 @@
       },
     },
     "packages/ui": {
-      "name": "@grabbin/ui",
+      "name": "@foundly/ui",
       "version": "0.0.0",
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@fontsource-variable/inter": "^5.3.0",
-        "@grabbin/domain": "workspace:*",
+        "@foundly/domain": "workspace:*",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "cn": "^0.5.0",
@@ -435,31 +435,31 @@
 
     "@fontsource-variable/inter": ["@fontsource-variable/inter@5.3.0", "", {}, "sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA=="],
 
-    "@grabbin/contracts": ["@grabbin/contracts@workspace:packages/contracts"],
+    "@foundly/contracts": ["@foundly/contracts@workspace:packages/contracts"],
 
-    "@grabbin/cron": ["@grabbin/cron@workspace:apps/cron"],
+    "@foundly/cron": ["@foundly/cron@workspace:apps/cron"],
 
-    "@grabbin/db": ["@grabbin/db@workspace:packages/db"],
+    "@foundly/db": ["@foundly/db@workspace:packages/db"],
 
-    "@grabbin/domain": ["@grabbin/domain@workspace:packages/domain"],
+    "@foundly/domain": ["@foundly/domain@workspace:packages/domain"],
 
-    "@grabbin/email": ["@grabbin/email@workspace:packages/email"],
+    "@foundly/email": ["@foundly/email@workspace:packages/email"],
 
-    "@grabbin/live-visitors": ["@grabbin/live-visitors@workspace:apps/live-visitors"],
+    "@foundly/live-visitors": ["@foundly/live-visitors@workspace:apps/live-visitors"],
 
-    "@grabbin/scrapper": ["@grabbin/scrapper@workspace:apps/scrapper"],
+    "@foundly/scrapper": ["@foundly/scrapper@workspace:apps/scrapper"],
 
-    "@grabbin/server": ["@grabbin/server@workspace:apps/server"],
+    "@foundly/server": ["@foundly/server@workspace:apps/server"],
 
-    "@grabbin/shared": ["@grabbin/shared@workspace:packages/shared"],
+    "@foundly/shared": ["@foundly/shared@workspace:packages/shared"],
 
-    "@grabbin/subscription": ["@grabbin/subscription@workspace:packages/subscription"],
+    "@foundly/subscription": ["@foundly/subscription@workspace:packages/subscription"],
 
-    "@grabbin/token-manager": ["@grabbin/token-manager@workspace:apps/token-manager"],
+    "@foundly/token-manager": ["@foundly/token-manager@workspace:apps/token-manager"],
 
-    "@grabbin/ui": ["@grabbin/ui@workspace:packages/ui"],
+    "@foundly/ui": ["@foundly/ui@workspace:packages/ui"],
 
-    "@grabbin/web": ["@grabbin/web@workspace:apps/web"],
+    "@foundly/web": ["@foundly/web@workspace:apps/web"],
 
     "@hono/node-server": ["@hono/node-server@2.1.8", "", { "peerDependencies": { "hono": "^4 || ^5.0.0-0" } }, "sha512-jdf7FHh6A1lzjpHHQUgxsg2GeER2vMetnAOfeActzcoli6jamlK+NAwL6Dsr5Fl3BS3tYUQzCdtZjU8Qxv7bEA=="],
 

@@ -2,8 +2,8 @@
 
 import { useConfirmInitialSignupHandle } from "@/features/auth/hooks/use-confirm-initial-signup-handle";
 import { useHandleAvailabilityCheck } from "@/lib/use-handle-availability-check";
-import { Button } from "@grabbin/ui/components/button";
-import { HandleInput } from "@grabbin/ui/components/handle-input";
+import { Button } from "@foundly/ui/components/button";
+import { HandleInput } from "@foundly/ui/components/handle-input";
 import { useState, type ReactNode } from "react";
 
 type HandleFormProps = Readonly<{

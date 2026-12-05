@@ -6,7 +6,7 @@ import {
   type BentoBatchPolicyResult,
   type BentoBatchRequest,
   type BentoItem,
-} from "@grabbin/domain/bento";
+} from "@foundly/domain/bento";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Executor } from "../client";
 import { bentoItems } from "../schema/bento-items";

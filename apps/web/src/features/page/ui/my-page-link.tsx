@@ -1,14 +1,14 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { getCropStyle } from "@grabbin/domain/image-crop";
+import { getCropStyle } from "@foundly/domain/image-crop";
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-} from "@grabbin/ui/components/avatar";
-import { Button } from "@grabbin/ui/components/button";
-import { Skeleton } from "@grabbin/ui/components/skeleton";
+} from "@foundly/ui/components/avatar";
+import { Button } from "@foundly/ui/components/button";
+import { Skeleton } from "@foundly/ui/components/skeleton";
 import { Link } from "@tanstack/react-router";
 import { useMyPage, type MyPageData } from "../queries";
 import CreateYoursLink from "./create-yours-link";

@@ -7,7 +7,7 @@ export const Route = createFileRoute("/_auth/sign-in")({
     redirectTo:
       typeof search.redirectTo === "string" ? search.redirectTo : undefined,
   }),
-  head: () => ({ meta: [{ title: "Sign in | Grabbin" }] }),
+  head: () => ({ meta: [{ title: "Sign in | Foundly" }] }),
   component: SignInPage,
 });
 

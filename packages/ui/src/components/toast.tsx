@@ -1,6 +1,6 @@
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
-import { Button } from "@grabbin/ui/components/button";
-import Loading from "@grabbin/ui/components/loading";
+import { Button } from "@foundly/ui/components/button";
+import Loading from "@foundly/ui/components/loading";
 import { cn } from "cn";
 import * as React from "react";
 import { AlertCircle } from "reicon-react/icons/AlertCircle";

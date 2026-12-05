@@ -1,8 +1,8 @@
 import {
   isScrapperMetadataResponse,
   type ScrapperMetadataResponse,
-} from "@grabbin/contracts/metadata";
-import { bentoMediaUploadResponseSchema } from "@grabbin/domain/bento-media";
+} from "@foundly/contracts/metadata";
+import { bentoMediaUploadResponseSchema } from "@foundly/domain/bento-media";
 import * as v from "valibot";
 
 export const bentoMediaUploadResponseContract = v.pipe(

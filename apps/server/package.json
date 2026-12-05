@@ -1,5 +1,5 @@
 {
-  "name": "@grabbin/server",
+  "name": "@foundly/server",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -19,13 +19,13 @@
     "typegen": "wrangler types --include-runtime=false"
   },
   "dependencies": {
-    "@grabbin/contracts": "workspace:*",
-    "@grabbin/db": "workspace:*",
-    "@grabbin/domain": "workspace:*",
-    "@grabbin/email": "workspace:*",
-    "@grabbin/shared": "workspace:*",
-    "@grabbin/subscription": "workspace:*",
-    "@grabbin/token-manager": "workspace:*",
+    "@foundly/contracts": "workspace:*",
+    "@foundly/db": "workspace:*",
+    "@foundly/domain": "workspace:*",
+    "@foundly/email": "workspace:*",
+    "@foundly/shared": "workspace:*",
+    "@foundly/subscription": "workspace:*",
+    "@foundly/token-manager": "workspace:*",
     "@hono/standard-validator": "^0.4.1",
     "@sentry/cloudflare": "catalog:",
     "aws4fetch": "^1.0.20",

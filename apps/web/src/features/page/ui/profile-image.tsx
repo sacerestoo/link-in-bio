@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { PermissionGate } from "@grabbin/ui/components/permission-gate";
-import { Skeleton } from "@grabbin/ui/components/skeleton";
+import { PermissionGate } from "@foundly/ui/components/permission-gate";
+import { Skeleton } from "@foundly/ui/components/skeleton";
 import { usePage, type ProfilePageData } from "../queries";
 import { ProfileImageEditor } from "./profile-image-editor";
 import { ProfileImageView } from "./profile-image-view";

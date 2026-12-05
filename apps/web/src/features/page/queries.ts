@@ -2,7 +2,7 @@ import type {
   Handle,
   PageProfileResponse,
   PageResponse,
-} from "@grabbin/domain/page";
+} from "@foundly/domain/page";
 import { getPublicMediaUrl } from "@/lib/public-media-url";
 import {
   queryOptions,

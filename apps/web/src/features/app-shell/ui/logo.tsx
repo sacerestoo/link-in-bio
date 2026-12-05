@@ -7,7 +7,7 @@ export type LogoProps = Readonly<{
 export function Logo({ className }: LogoProps): ReactNode {
   return (
     <svg
-      aria-label="Grabbin"
+      aria-label="Foundly"
       className={className}
       color="#000000"
       fill="currentColor"

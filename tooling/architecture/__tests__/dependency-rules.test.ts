@@ -26,12 +26,12 @@ const tsconfig = JSON.stringify({
     baseUrl: ".",
     paths: {
       "@/*": ["./apps/web/src/*"],
-      "@grabbin/db": ["./packages/db/src/client.ts"],
-      "@grabbin/domain/*": ["./packages/domain/src/*"],
-      "@grabbin/subscription/*": ["./packages/subscription/src/*"],
-      "@grabbin/server": ["./apps/server/src/app.ts"],
-      "@grabbin/ui/*": ["./packages/ui/src/*"],
-      "@grabbin/shared/*": ["./packages/shared/src/*"],
+      "@foundly/db": ["./packages/db/src/client.ts"],
+      "@foundly/domain/*": ["./packages/domain/src/*"],
+      "@foundly/subscription/*": ["./packages/subscription/src/*"],
+      "@foundly/server": ["./apps/server/src/app.ts"],
+      "@foundly/ui/*": ["./packages/ui/src/*"],
+      "@foundly/shared/*": ["./packages/shared/src/*"],
     },
   },
 });
@@ -82,9 +82,9 @@ describe("dependency-cruiser database boundary", (): void => {
     writeAll(fixture, {
       "packages/db/src/client.ts": "export const schema = {};\n",
       "apps/server/src/auth.ts":
-        'import { schema } from "@grabbin/db";\nexport const service = schema;\n',
+        'import { schema } from "@foundly/db";\nexport const service = schema;\n',
       "apps/cron/src/index.ts":
-        'import { schema } from "@grabbin/db";\nexport const job = schema;\n',
+        'import { schema } from "@foundly/db";\nexport const job = schema;\n',
     });
 
     expect(cruiseViolations(fixture)).toEqual(new Set());
@@ -95,16 +95,16 @@ describe("dependency-cruiser database boundary", (): void => {
     writeAll(fixture, {
       "packages/db/src/client.ts": "export const schema = {};\n",
       "apps/web/src/routes/index.tsx":
-        'import { schema } from "@grabbin/db";\nexport const page = schema;\n',
+        'import { schema } from "@foundly/db";\nexport const page = schema;\n',
       "apps/web/src/lib/api-client.ts":
-        'import type { AppType } from "@grabbin/server";\nexport type Client = AppType;\n',
+        'import type { AppType } from "@foundly/server";\nexport type Client = AppType;\n',
       "apps/server/src/app.ts": "export type AppType = unknown;\n",
       "apps/server/src/http/auth.ts":
-        'import { schema } from "@grabbin/db";\nexport const authRoute = schema;\n',
+        'import { schema } from "@foundly/db";\nexport const authRoute = schema;\n',
       "packages/ui/src/components/leak.tsx":
-        'import { schema } from "@grabbin/db";\nexport const leak = schema;\n',
+        'import { schema } from "@foundly/db";\nexport const leak = schema;\n',
       "packages/subscription/src/creem.ts":
-        'import { schema } from "@grabbin/db";\nexport const auth = schema;\n',
+        'import { schema } from "@foundly/db";\nexport const auth = schema;\n',
     });
 
     expect(cruiseViolations(fixture)).toEqual(
@@ -119,11 +119,11 @@ describe("dependency-cruiser database boundary", (): void => {
 });
 
 describe("dependency-cruiser workspace resolution", (): void => {
-  it("rejects a @grabbin/* import that does not resolve", (): void => {
+  it("rejects a @foundly/* import that does not resolve", (): void => {
     const fixture = createFixture("depcruise-unresolved-");
     writeAll(fixture, {
       "packages/ui/src/lib/leak.ts":
-        'import { schema } from "@grabbin/undeclared";\nexport const leak = schema;\n',
+        'import { schema } from "@foundly/undeclared";\nexport const leak = schema;\n',
     });
 
     expect(cruiseViolations(fixture)).toEqual(
@@ -139,15 +139,15 @@ describe("dependency-cruiser layering", (): void => {
       "apps/web/src/routes/__root.tsx": "export const layout = true;\n",
       "apps/web/src/lib/env.ts": "export const env = true;\n",
       "packages/shared/src/types/leak.ts":
-        'import { cn } from "@grabbin/ui/lib/utils";\nexport const leak = cn;\n',
+        'import { cn } from "@foundly/ui/lib/utils";\nexport const leak = cn;\n',
       "packages/ui/src/lib/utils.ts":
         'import { layout } from "@/routes/__root";\nexport const cn = layout;\n',
       "packages/db/src/client.ts":
-        'import { cn } from "@grabbin/ui/lib/utils";\nexport const schema = cn;\n',
+        'import { cn } from "@foundly/ui/lib/utils";\nexport const schema = cn;\n',
       "apps/cron/src/index.ts":
         'import { env } from "../../web/src/lib/env";\nexport const job = env;\n',
       "apps/web/src/features/auth/ui/form.tsx":
-        'import { schema } from "@grabbin/db";\nexport const form = schema;\n',
+        'import { schema } from "@foundly/db";\nexport const form = schema;\n',
     });
 
     expect(cruiseViolations(fixture)).toEqual(

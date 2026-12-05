@@ -1,9 +1,9 @@
-import type { BentoItem } from "@grabbin/domain/bento";
-import type { BentoLayoutMode } from "@grabbin/domain/bento-layout";
-import { Button } from "@grabbin/ui/components/button";
-import { Input } from "@grabbin/ui/components/input";
-import { LinkBroken } from "@grabbin/ui/components/link-broken";
-import { cn } from "@grabbin/ui/lib/utils";
+import type { BentoItem } from "@foundly/domain/bento";
+import type { BentoLayoutMode } from "@foundly/domain/bento-layout";
+import { Button } from "@foundly/ui/components/button";
+import { Input } from "@foundly/ui/components/input";
+import { LinkBroken } from "@foundly/ui/components/link-broken";
+import { cn } from "@foundly/ui/lib/utils";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
 import { useState, type ReactElement } from "react";
 import type { BentoCommand } from "../../commands";

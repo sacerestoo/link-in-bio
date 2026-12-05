@@ -1,8 +1,8 @@
 "use client";
 
-import { Button } from "@grabbin/ui/components/button";
-import { HandleInput } from "@grabbin/ui/components/handle-input";
-import { Skeleton } from "@grabbin/ui/components/skeleton";
+import { Button } from "@foundly/ui/components/button";
+import { HandleInput } from "@foundly/ui/components/handle-input";
+import { Skeleton } from "@foundly/ui/components/skeleton";
 import { useParams } from "@tanstack/react-router";
 import { type ReactElement, type ReactNode } from "react";
 import { useChangeHandleFormState } from "../hooks/use-change-handle-form-state";

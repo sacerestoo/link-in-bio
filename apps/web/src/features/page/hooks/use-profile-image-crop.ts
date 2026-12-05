@@ -1,6 +1,6 @@
-import type { ImageCrop } from "@grabbin/domain/image-crop";
-import type { Handle } from "@grabbin/domain/page";
-import { toast } from "@grabbin/ui/components/toast";
+import type { ImageCrop } from "@foundly/domain/image-crop";
+import type { Handle } from "@foundly/domain/page";
+import { toast } from "@foundly/ui/components/toast";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { pageMutations } from "../mutations";

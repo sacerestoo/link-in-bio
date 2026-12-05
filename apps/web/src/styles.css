@@ -1,5 +1,5 @@
-@import "@grabbin/ui/styles/globals.css";
+@import "@foundly/ui/styles/globals.css";
 @import "mapbox-gl/dist/mapbox-gl.css";
 @import "react-grid-layout/css/styles.css";
-@import "@grabbin/ui/styles/bento.css";
-@import "@grabbin/ui/styles/drawer.css";
+@import "@foundly/ui/styles/bento.css";
+@import "@foundly/ui/styles/drawer.css";

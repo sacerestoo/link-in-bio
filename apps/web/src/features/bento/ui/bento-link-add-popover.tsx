@@ -1,20 +1,20 @@
 "use client";
 
-import { Button } from "@grabbin/ui/components/button";
+import { Button } from "@foundly/ui/components/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "@grabbin/ui/components/input-group";
+} from "@foundly/ui/components/input-group";
 import {
   Popover,
   PopoverContent,
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-} from "@grabbin/ui/components/popover";
-import { toast } from "@grabbin/ui/components/toast";
+} from "@foundly/ui/components/popover";
+import { toast } from "@foundly/ui/components/toast";
 import { useState, type ReactElement, type SubmitEvent } from "react";
 
 type BentoLinkAddPopoverProps = Readonly<{

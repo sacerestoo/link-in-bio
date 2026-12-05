@@ -1,4 +1,4 @@
-import type { Handle } from "@grabbin/domain/page";
+import type { Handle } from "@foundly/domain/page";
 import { createServerApiClient } from "@/lib/api-client";
 import { getServerBinding } from "@/lib/env.server";
 import { getSessionCookie } from "better-auth/cookies";

@@ -1,4 +1,4 @@
-import type { ProviderAccessToken } from "@grabbin/shared/types/provider-token-manager";
+import type { ProviderAccessToken } from "@foundly/shared/types/provider-token-manager";
 
 export type ProviderTokenFailureStatus = "refresh_failed" | "reauth_required";
 

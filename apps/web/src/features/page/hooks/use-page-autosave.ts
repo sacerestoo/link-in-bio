@@ -1,5 +1,5 @@
-import type { BentoItem } from "@grabbin/domain/bento";
-import type { Handle, PageResponse } from "@grabbin/domain/page";
+import type { BentoItem } from "@foundly/domain/bento";
+import type { Handle, PageResponse } from "@foundly/domain/page";
 import {
   useMutation,
   useQueryClient,

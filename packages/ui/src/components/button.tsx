@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
-import Loading from "@grabbin/ui/components/loading";
-import { cn } from "@grabbin/ui/lib/utils";
+import Loading from "@foundly/ui/components/loading";
+import { cn } from "@foundly/ui/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 
 const buttonVariants = cva(

@@ -1,5 +1,5 @@
 {
-  "name": "@grabbin/web",
+  "name": "@foundly/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -15,11 +15,11 @@
   },
   "dependencies": {
     "@creem_io/better-auth": "^2.0.5",
-    "@grabbin/contracts": "workspace:*",
-    "@grabbin/domain": "workspace:*",
-    "@grabbin/server": "workspace:*",
-    "@grabbin/shared": "workspace:*",
-    "@grabbin/ui": "workspace:*",
+    "@foundly/contracts": "workspace:*",
+    "@foundly/domain": "workspace:*",
+    "@foundly/server": "workspace:*",
+    "@foundly/shared": "workspace:*",
+    "@foundly/ui": "workspace:*",
     "@sentry/cloudflare": "catalog:",
     "@sentry/react": "^11.12.0",
     "@tanstack/react-query": "^5.107.1",

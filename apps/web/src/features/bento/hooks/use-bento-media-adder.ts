@@ -1,10 +1,10 @@
-import type { BentoItem } from "@grabbin/domain/bento";
-import type { Handle } from "@grabbin/domain/page";
+import type { BentoItem } from "@foundly/domain/bento";
+import type { Handle } from "@foundly/domain/page";
 import {
   isBentoMediaContentType,
   type BentoMediaContentType,
-} from "@grabbin/domain/bento-media";
-import { toast } from "@grabbin/ui/components/toast";
+} from "@foundly/domain/bento-media";
+import { toast } from "@foundly/ui/components/toast";
 import { useEffect, useRef, type ChangeEvent } from "react";
 import { startBentoMediaUpload } from "../api";
 import { reduceBentoItems } from "../reducer";

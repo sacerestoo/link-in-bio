@@ -4,13 +4,13 @@ import {
   type BillingManagementProps,
   useBillingManagement,
 } from "@/features/settings/hooks/use-billing-management";
-import { Button } from "@grabbin/ui/components/button";
+import { Button } from "@foundly/ui/components/button";
 import {
   Field,
   FieldDescription,
   FieldLabel,
-} from "@grabbin/ui/components/field";
-import { Separator } from "@grabbin/ui/components/separator";
+} from "@foundly/ui/components/field";
+import { Separator } from "@foundly/ui/components/separator";
 
 export function BillingManagement(props: BillingManagementProps) {
   const billing = useBillingManagement(props);

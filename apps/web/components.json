@@ -13,11 +13,11 @@
   "iconLibrary": "lucide",
   "rtl": false,
   "aliases": {
-    "components": "@grabbin/ui/components",
-    "utils": "@grabbin/ui/lib/utils",
-    "ui": "@grabbin/ui/components",
-    "lib": "@grabbin/ui/lib",
-    "hooks": "@grabbin/ui/hooks"
+    "components": "@foundly/ui/components",
+    "utils": "@foundly/ui/lib/utils",
+    "ui": "@foundly/ui/components",
+    "lib": "@foundly/ui/lib",
+    "hooks": "@foundly/ui/hooks"
   },
   "menuColor": "default",
   "menuAccent": "subtle",

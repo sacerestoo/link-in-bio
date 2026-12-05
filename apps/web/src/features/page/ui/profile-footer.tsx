@@ -1,10 +1,10 @@
-import { PermissionGate } from "@grabbin/ui/components/permission-gate";
+import { PermissionGate } from "@foundly/ui/components/permission-gate";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@grabbin/ui/components/tooltip";
+} from "@foundly/ui/components/tooltip";
 import { Link } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { MyPageLink } from "./my-page-link";
