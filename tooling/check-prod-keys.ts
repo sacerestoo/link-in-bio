@@ -12,24 +12,28 @@ const tokenManagerSettingNames = new Set(
 );
 const workerSettings = [
   {
+    target: "web",
     name: "web",
     input: "WEB_ENV_PRODUCTION",
     example: "apps/web/.env.example",
     schema: webEnvSchema,
   },
   {
+    target: "cron",
     name: "cron",
     input: "CRON_ENV_PRODUCTION",
     example: "apps/cron/.env.example",
     schema: cronEnvSchema,
   },
   {
+    target: "server",
     name: "server",
     input: "SERVER_ENV_PRODUCTION",
     example: "apps/server/.env.example",
     schema: serverEnvSchema,
   },
   {
+    target: "token-manager",
     name: "token manager",
     input: "SERVER_ENV_PRODUCTION",
     example: "apps/token-manager/.env.example",
@@ -55,6 +59,8 @@ export const productionSecretKeys = {
   ]),
   tokenManager: new Set(["TWITCH_CLIENT_SECRET", "TOKEN_ENCRYPTION_KEY"]),
 } as const;
+
+type ProductionWorker = "web" | "cron" | "server" | "token-manager";
 
 const deployKeys = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"] as const;
 
@@ -170,18 +176,37 @@ function errorMessage(error: unknown): string {
 
 export function getProductionKeyErrors(
   bindings: Readonly<Record<string, string | undefined>>,
+  worker?: ProductionWorker,
 ): string[] {
   const errors = [
     ...validateDeployKeys(bindings),
-    ...workerSettings.flatMap((worker) =>
-      validateWorkerSettings(worker, bindings[worker.input]),
-    ),
+    ...workerSettings
+      .filter((settings) => worker === undefined || settings.target === worker)
+      .flatMap((settings) =>
+        validateWorkerSettings(settings, bindings[settings.input]),
+      ),
   ];
   return [...new Set(errors)];
 }
 
 if (import.meta.main) {
-  const errors = getProductionKeyErrors(process.env);
-  for (const error of errors) console.error(error);
-  if (errors.length > 0) process.exitCode = 1;
+  const worker = process.argv[2];
+  if (
+    worker !== undefined &&
+    worker !== "all" &&
+    worker !== "web" &&
+    worker !== "cron" &&
+    worker !== "server" &&
+    worker !== "token-manager"
+  ) {
+    console.error("Choose one Worker: web, server, token-manager or cron.");
+    process.exitCode = 1;
+  } else {
+    const errors = getProductionKeyErrors(
+      process.env,
+      worker === undefined || worker === "all" ? undefined : worker,
+    );
+    for (const error of errors) console.error(error);
+    if (errors.length > 0) process.exitCode = 1;
+  }
 }
