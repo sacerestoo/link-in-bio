@@ -2,7 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
-@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
 @import "./auth-success.css";
 @import "./loading.css";
@@ -64,7 +63,7 @@
 @theme inline {
   --breakpoint-page-wide: 78.75rem;
   --font-heading: var(--font-sans);
-  --font-sans: "Inter Variable", "Pretendard Variable", sans-serif;
+  --font-sans: "Inter Variable", sans-serif;
   --text-profile-name: 2rem;
   --text-profile-name-desktop: 2.75rem;
   --color-brand-light-gray: var(--brand-light-gray);

@@ -5,6 +5,7 @@ import { Providers } from "@/features/app-shell/ui/providers";
 import { RootError } from "@/features/app-shell/ui/root-error";
 import AuthRouteDialog from "@/features/auth/ui/auth-route-dialog";
 import { pageQueries } from "@/features/page/queries";
+import { interLatinFontUrl } from "@foundly/ui/styles/inter-font-url";
 import {
   createRootRouteWithContext,
   HeadContent,
@@ -41,6 +42,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:type", content: "website" },
       ],
       links: [
+        {
+          rel: "preload",
+          href: interLatinFontUrl,
+          as: "font",
+          type: "font/woff2",
+          crossOrigin: "anonymous",
+        },
         { rel: "icon", href: "/favicon.svg" },
         { rel: "stylesheet", href: stylesUrl },
       ],
