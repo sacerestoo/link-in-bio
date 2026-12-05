@@ -20,7 +20,7 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "dd7809a8db2a4b69aa50dcc5f0bfdb5f",
+      "id": "c3877f338c684a2c9d2c8c938a51000e",
       "localConnectionString": "postgres://neon:npg@127.0.0.1:15433/neondb?sslmode=no-verify",
     },
   ],
