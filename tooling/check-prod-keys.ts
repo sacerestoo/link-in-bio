@@ -43,6 +43,11 @@ export const productionSecretKeys = {
   server: new Set([
     "BETTER_AUTH_SECRET",
     "SCRAPPER_API_TOKEN",
+    "GOOGLE_CLIENT_SECRET",
+    "LINE_CLIENT_SECRET",
+    "TWITTER_CLIENT_SECRET",
+    "R2_ACCESS_KEY_ID",
+    "R2_SECRET_ACCESS_KEY",
     "RESEND_API_KEY",
     "SENTRY_DSN",
     "CREEM_API_KEY",
