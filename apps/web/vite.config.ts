@@ -33,7 +33,20 @@ export default defineConfig(({ command, mode }) => {
               viteEnvironment: { name: "ssr" },
               config: { main: "./src/server.ts" },
             }),
-            tanstackStart({ srcDirectory: "src" }),
+            tanstackStart({
+              srcDirectory: "src",
+              prerender: {
+                enabled: true,
+                autoStaticPathsDiscovery: false,
+                crawlLinks: false,
+              },
+              pages: [
+                { path: "/", prerender: { enabled: true } },
+                { path: "/terms", prerender: { enabled: true } },
+                { path: "/privacy", prerender: { enabled: true } },
+                { path: "/changelog", prerender: { enabled: true } },
+              ],
+            }),
             react(),
             ...sentryBuildPlugins(command),
           ]),
