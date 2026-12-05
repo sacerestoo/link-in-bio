@@ -5,7 +5,6 @@ import { socialProviders, type SocialProvider } from "@/features/auth/auth";
 import EmailOtpForm from "@/features/auth/ui/email-otp-form";
 import EmailOtpVerificationForm from "@/features/auth/ui/email-otp-verification-form";
 import HandleForm from "@/features/auth/ui/handle-form";
-import ImageAccordion from "@/features/auth/ui/image-accordion";
 import { Button } from "@foundly/ui/components/button";
 import { Link } from "@tanstack/react-router";
 import { Activity, type ReactNode } from "react";
@@ -232,8 +231,25 @@ export default function AuthPanel(props: AuthPanelProps): ReactNode {
 
   return (
     <div className="mx-auto w-full max-w-sm">
-      <div className="mb-4 flex justify-center p-4 pb-2">
-        <ImageAccordion />
+      <div className="mb-0 flex justify-center p-4 pb-2">
+        <svg
+          aria-label="Foundly"
+          className="size-12"
+          color="#000000"
+          fill="currentColor"
+          height={64}
+          role="img"
+          viewBox="0 0 256 256"
+          width={64}
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path d="M37 31h80q6 0 6 6a92 92 0 0 1 -86 86q-6 0-6-6V37q0-6 6-6z" />
+          <path
+            d="M37 31h80q6 0 6 6a92 92 0 0 1 -86 86q-6 0-6-6V37q0-6 6-6z"
+            transform="translate(0 256) scale(1 -1)"
+          />
+          <path d="M139 31h80q6 0 6 6v182q0 6-6 6h-80q-6 0-6-6V37q0-6 6-6z" />
+        </svg>
       </div>
       <Activity mode={emailOtp === undefined ? "visible" : "hidden"}>
         <AuthStartStage
