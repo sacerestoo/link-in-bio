@@ -6,7 +6,7 @@
   "workers_dev": false,
   "placement": { "region": "aws:ap-southeast-1" },
   "main": "./src/server.ts",
-  "routes": [{ "pattern": "foundly.cc/*", "zone_name": "foundly.cc" }],
+  "routes": [{ "pattern": "foundly.cc", "custom_domain": true }],
   "assets": {
     "not_found_handling": "none",
     "binding": "ASSETS",
