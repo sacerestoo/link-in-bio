@@ -184,7 +184,7 @@ function main(): void {
   ) {
     throw new Error("Choose one Worker: web, server, token-manager or cron.");
   }
-  const errors = getProductionKeyErrors(process.env, worker);
+  const errors = getProductionKeyErrors(process.env);
   if (errors.length > 0) {
     for (const error of errors) console.error(error);
     process.exitCode = 1;

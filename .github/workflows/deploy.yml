@@ -2,15 +2,6 @@ name: Deploy
 
 on:
   workflow_dispatch:
-    inputs:
-      worker:
-        description: Worker to deploy
-        type: choice
-        options:
-          - all
-          - web
-        default: all
-        required: true
 
 permissions:
   contents: read
@@ -37,7 +28,7 @@ jobs:
           version: "0.13.10"
       - run: bun install --frozen-lockfile
       - name: Check production settings
-        run: bun tooling/check-prod-keys.ts "${{ inputs.worker }}"
+        run: bun run check:prod-keys
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -45,15 +36,7 @@ jobs:
           SERVER_ENV_PRODUCTION: ${{ secrets.SERVER_ENV_PRODUCTION }}
           CRON_ENV_PRODUCTION: ${{ secrets.CRON_ENV_PRODUCTION }}
       - run: bun run verify
-      - name: Deploy web Worker
-        if: inputs.worker == 'web'
-        run: bun run --cwd apps/web deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          WEB_ENV_PRODUCTION: ${{ secrets.WEB_ENV_PRODUCTION }}
-      - name: Deploy all Workers
-        if: inputs.worker == 'all'
+      - name: Deploy Workers
         run: bun run deploy:production
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
