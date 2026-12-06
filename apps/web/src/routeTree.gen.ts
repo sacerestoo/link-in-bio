@@ -18,6 +18,8 @@ import { Route as SettingsRouteRouteImport } from './routes/settings/route'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
+import { Route as BlogIndexRouteImport } from './routes/blog/index'
+import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsBillingRouteImport } from './routes/settings/billing'
 
@@ -65,6 +67,16 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => AuthRouteRoute,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -85,7 +97,9 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/settings/billing': typeof SettingsBillingRoute
+  '/blog/': typeof BlogIndexRoute
   '/settings/': typeof SettingsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -96,7 +110,9 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/settings/billing': typeof SettingsBillingRoute
+  '/blog': typeof BlogIndexRoute
   '/settings': typeof SettingsIndexRoute
 }
 export interface FileRoutesById {
@@ -110,7 +126,9 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/_auth/sign-in': typeof AuthSignInRoute
   '/_auth/sign-up': typeof AuthSignUpRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/settings/billing': typeof SettingsBillingRoute
+  '/blog/': typeof BlogIndexRoute
   '/settings/': typeof SettingsIndexRoute
 }
 export interface FileRouteTypes {
@@ -124,7 +142,9 @@ export interface FileRouteTypes {
     | '/terms'
     | '/sign-in'
     | '/sign-up'
+    | '/blog/$slug'
     | '/settings/billing'
+    | '/blog/'
     | '/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -135,7 +155,9 @@ export interface FileRouteTypes {
     | '/terms'
     | '/sign-in'
     | '/sign-up'
+    | '/blog/$slug'
     | '/settings/billing'
+    | '/blog'
     | '/settings'
   id:
     | '__root__'
@@ -148,7 +170,9 @@ export interface FileRouteTypes {
     | '/terms'
     | '/_auth/sign-in'
     | '/_auth/sign-up'
+    | '/blog/$slug'
     | '/settings/billing'
+    | '/blog/'
     | '/settings/'
   fileRoutesById: FileRoutesById
 }
@@ -160,6 +184,8 @@ export interface RootRouteChildren {
   ChangelogRoute: typeof ChangelogRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
+  BlogSlugRoute: typeof BlogSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -227,6 +253,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignUpRouteImport
       parentRoute: typeof AuthRouteRoute
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings/': {
       id: '/settings/'
       path: '/'
@@ -280,6 +320,8 @@ const rootRouteChildren: RootRouteChildren = {
   ChangelogRoute: ChangelogRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
+  BlogSlugRoute: BlogSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

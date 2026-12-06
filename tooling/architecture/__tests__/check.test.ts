@@ -30,7 +30,7 @@ const nonVoidArchitecture: ArchitectureConfig<typeof nonVoidDirectories> = {
   sourceExtensions: [".ts", ".vue"],
   additionalRootDirectories: ["docs", "tooling"],
   generatedDirectories: [".git", "node_modules", "dist"],
-  featureSubdirectories: ["__tests__", "components", "hooks"],
+  featureSubdirectories: ["__tests__", "components", "content", "hooks"],
   featureUi: { directory: "components", extensions: [".vue"] },
   singletonFiles: [],
   packageManifest: "package.json",
@@ -51,6 +51,9 @@ describe("checkArchitectureShape", (): void => {
   it("checks a configured non-Void source layout", (): void => {
     const root = createRoot();
     mkdirSync(join(root, "src/features/tasks/components"), {
+      recursive: true,
+    });
+    mkdirSync(join(root, "src/features/tasks/content"), {
       recursive: true,
     });
     writeFileSync(

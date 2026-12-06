@@ -4,6 +4,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import { sentryBuildPlugins } from "./sentry.config";
+import { blogPrerenderPaths } from "./src/features/blog/blog-posts";
 
 export default defineConfig(({ command, mode }) => {
   return {
@@ -45,6 +46,10 @@ export default defineConfig(({ command, mode }) => {
                 { path: "/terms", prerender: { enabled: true } },
                 { path: "/privacy", prerender: { enabled: true } },
                 { path: "/changelog", prerender: { enabled: true } },
+                ...blogPrerenderPaths.map((path) => ({
+                  path,
+                  prerender: { enabled: true },
+                })),
               ],
             }),
             react(),

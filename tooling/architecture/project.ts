@@ -75,7 +75,7 @@ export const architecture = {
     "dist",
     "node_modules",
   ],
-  featureSubdirectories: ["__tests__", "hooks", "items", "ui"],
+  featureSubdirectories: ["__tests__", "content", "hooks", "items", "ui"],
   featureUi: {
     directory: "ui",
     extensions: [".tsx"],

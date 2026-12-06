@@ -58,6 +58,14 @@ export function PublicFooter() {
           </li>
           <li>
             <Link
+              to="/blog"
+              className="transition-colors hover:text-foreground focus-visible:text-foreground"
+            >
+              Blog
+            </Link>
+          </li>
+          <li>
+            <Link
               to="/changelog"
               className="transition-colors hover:text-foreground focus-visible:text-foreground"
             >
