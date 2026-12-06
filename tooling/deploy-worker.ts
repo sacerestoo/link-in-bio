@@ -246,11 +246,11 @@ function deploy(worker: Worker): void {
       probe !== undefined &&
       probeExpires !== undefined
     ) {
-      bindCronProbe(workers[worker].builtConfig);
+      bindCronProbe(join(root, workers[worker].builtConfig));
     }
     prepareSentryArtifact(
-      `apps/${worker}/dist`,
-      workers[worker].builtConfig,
+      join(root, `apps/${worker}/dist`),
+      join(root, workers[worker].builtConfig),
       sentry,
       buildCheckEnv(),
       run,
