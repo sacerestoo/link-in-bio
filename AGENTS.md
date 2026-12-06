@@ -129,12 +129,12 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
   file. Never copy `NEON_API_KEY` into an app env file.
 - To add an app setting, update its env schema and matching `.env.example`; for
   a plain Worker value, also update `wrangler.jsonc` vars. Local settings go in
-  matching `.env.local` files. Production values belong in the GitHub
-  `production` environment as `WEB_ENV_PRODUCTION`, `SERVER_ENV_PRODUCTION` and
-  `CRON_ENV_PRODUCTION`. The Deploy job extracts Token Manager settings from
-  `SERVER_ENV_PRODUCTION` and delivers them only to that Worker, so no separate
-  production setting is required. It checks settings against each Worker
-  `.env.example` and schema, then loads secrets with
+  matching `.env.local` files or Doppler `foundly/dev`. Production Worker
+  settings live in Doppler `foundly/prd` under the `WEB__`, `SERVER__`, `CRON__`
+  and `TOKEN_MANAGER__` prefixes. GitHub Actions authenticates with a scoped
+  `DOPPLER_TOKEN` from the GitHub `production` environment and never reads
+  per-app GitHub secrets. It validates Worker settings against the env examples
+  and passes each Worker only its own settings with
   `wrangler deploy --secrets-file`. `bun run check:env` fails when schemas and
   examples drift. Never commit a real secret.
 

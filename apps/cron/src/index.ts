@@ -1,9 +1,5 @@
 import { createDatabase } from "@foundly/db";
-import {
-  sentryPrivacyOptions,
-  sentryProbeId,
-  sentryProbeResponse,
-} from "@foundly/shared/observability";
+import { sentryPrivacyOptions } from "@foundly/shared/observability";
 import * as Sentry from "@sentry/cloudflare";
 import { createLogger } from "evlog";
 import { readCronEnv } from "./env";
@@ -14,8 +10,6 @@ declare global {
     SENTRY_DSN: string;
     SENTRY_ENVIRONMENT?: string;
     SENTRY_RELEASE?: string;
-    SENTRY_PROBE_TOKEN?: string;
-    SENTRY_PROBE_EXPIRES_AT?: string;
   }
 }
 
@@ -28,16 +22,6 @@ export default Sentry.withSentry(
     ...sentryPrivacyOptions,
   }),
   {
-    async fetch(request, env): Promise<Response> {
-      const probe = await sentryProbeId(request, env);
-      if (probe === undefined) return sentryProbeResponse(404);
-      Sentry.logger.info("Foundly deployment verification", {
-        app: "cron",
-        probe_id: probe,
-      });
-      await Sentry.flush(1500);
-      return sentryProbeResponse(204);
-    },
     async scheduled(controller, env): Promise<void> {
       const settings = readCronEnv(env);
       // CRON_DRY_RUN=true skips the database, e.g. for a local test run.

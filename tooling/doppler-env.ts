@@ -159,14 +159,11 @@ function main(): void {
     maskInGitHub(web, server, cron);
     run(command, args, {
       ...hostEnv(),
-      SENTRY_SERVER_PROJECT:
-        process.env.SENTRY__SERVER_PROJECT ?? process.env.SENTRY_SERVER_PROJECT,
-      SENTRY_CRON_PROJECT:
-        process.env.SENTRY__CRON_PROJECT ?? process.env.SENTRY_CRON_PROJECT,
+      GITHUB_SHA: process.env.GITHUB_SHA,
+      SENTRY_SERVER_PROJECT: process.env.SENTRY__SERVER_PROJECT,
+      SENTRY_CRON_PROJECT: process.env.SENTRY__CRON_PROJECT,
       CLOUDFLARE_API_TOKEN: process.env.CLOUDFLARE_API_TOKEN,
       CLOUDFLARE_ACCOUNT_ID: process.env.CLOUDFLARE_ACCOUNT_ID,
-      SENTRY_PROBE_TOKEN: process.env.SENTRY__PROBE_TOKEN,
-      SENTRY_PROBE_EXPIRES_AT: process.env.SENTRY__PROBE_EXPIRES_AT,
       WEB_ENV_PRODUCTION: asDotenv(web),
       SERVER_ENV_PRODUCTION: asDotenv(server),
       CRON_ENV_PRODUCTION: asDotenv(cron),

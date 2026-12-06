@@ -1,35 +1,18 @@
 import { API_VERSION } from "@foundly/shared/api-version";
-import {
-  sentryPrivacyOptions,
-  sentryProbeId,
-  sentryProbePath,
-  sentryProbeResponse,
-  type SentryProbeBindings,
-} from "@foundly/shared/observability";
+import { sentryPrivacyOptions } from "@foundly/shared/observability";
 import * as Sentry from "@sentry/cloudflare";
 import handler from "@tanstack/react-start/server-entry";
 import { LIVE_VISITORS_WS_PATH } from "./features/live-visitors/ws-path";
 
-type WorkerEnv = Env &
-  SentryProbeBindings & {
-    VITE_SENTRY_DSN?: string;
-    SENTRY_ENVIRONMENT?: string;
-    SENTRY_RELEASE?: string;
-  };
+type WorkerEnv = Env & {
+  VITE_SENTRY_DSN?: string;
+  SENTRY_ENVIRONMENT?: string;
+  SENTRY_RELEASE?: string;
+};
 
 const appWorker = {
   async fetch(request: Request, env: WorkerEnv) {
     const path = new URL(request.url).pathname;
-    if (path === sentryProbePath) {
-      const probe = await sentryProbeId(request, env);
-      if (probe === undefined) return sentryProbeResponse(404);
-      Sentry.logger.info("Foundly deployment verification", {
-        app: "web",
-        probe_id: probe,
-      });
-      await Sentry.flush(1500);
-      return sentryProbeResponse(204);
-    }
     if (path === LIVE_VISITORS_WS_PATH) {
       if (request.headers.get("Upgrade") !== "websocket") {
         return new Response("Expected Upgrade: websocket", { status: 426 });

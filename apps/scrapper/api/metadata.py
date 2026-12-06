@@ -6,9 +6,8 @@ from collections.abc import Callable, Mapping
 from http import HTTPStatus
 from typing import BinaryIO, TypeGuard, cast
 from urllib.parse import parse_qs
-from uuid import UUID
 
-from api.monitoring import configure_sentry, report_failure, report_probe
+from api.monitoring import configure_sentry, report_failure
 from application import process_metadata_request
 from contracts.errors import MetadataRequestError, UpstreamResponseError
 from contracts.settings import MAX_HTML_BYTES, MAX_REDIRECTS, REQUEST_TIMEOUT
@@ -90,30 +89,6 @@ def _read_json_request(environ: WsgiEnviron) -> dict[str, object]:
     return payload
 
 
-def _run_sentry_probe(
-    environ: WsgiEnviron, start_response: StartResponse
-) -> list[bytes]:
-    value = _env_string(environ, "HTTP_X_FOUNDLY_PROBE_ID")
-    try:
-        if len(value) != 36:
-            raise ValueError
-        probe_id = UUID(value)
-        if probe_id.version != 4 or str(probe_id) != value:
-            raise ValueError
-    except ValueError:
-        return _send_json(start_response, 400, {"error": "Invalid probe ID."})
-    if _env_string(environ, "CONTENT_LENGTH", "0") not in {"", "0"}:
-        return _send_json(start_response, 400, {"error": "Probe body must be empty."})
-    release = report_probe(probe_id)
-    if release is None:
-        return _send_json(start_response, 503, {"error": "Telemetry unavailable."})
-    _ = start_response(
-        "204 No Content",
-        [("Cache-Control", "no-store"), ("X-Foundly-Release", release)],
-    )
-    return []
-
-
 def handler(environ: WsgiEnviron, start_response: StartResponse) -> list[bytes]:
     method = _env_string(environ, "REQUEST_METHOD", "GET")
     if method == "OPTIONS":
@@ -177,9 +152,6 @@ def handler(environ: WsgiEnviron, start_response: StartResponse) -> list[bytes]:
         )
     if not authorized:
         return _send_json(start_response, 401, {"error": "Unauthorized."})
-
-    if "HTTP_X_FOUNDLY_PROBE_ID" in environ:
-        return _run_sentry_probe(environ, start_response)
 
     try:
         payload = _read_json_request(environ)

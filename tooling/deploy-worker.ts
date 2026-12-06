@@ -11,7 +11,6 @@ import {
 import { readDotenvEntries } from "./dotenv.ts";
 import { assertNoSourceMaps } from "./sentry-artifacts.ts";
 import {
-  bindCronProbe,
   prepareSentryArtifact,
   recordSentryDeployment,
   sentryReleaseName,
@@ -59,8 +58,6 @@ function run(command: string, args: string[], env = process.env): void {
 function workerDeployEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
   delete env.SENTRY_AUTH_TOKEN;
-  delete env.SENTRY_PROBE_TOKEN;
-  delete env.SENTRY_PROBE_EXPIRES_AT;
   delete env.SENTRY_SERVER_PROJECT;
   delete env.SENTRY_CRON_PROJECT;
   delete env.WEB_ENV_PRODUCTION;
@@ -204,18 +201,6 @@ function deploy(worker: Worker): void {
   const secretEntries = entries.filter(([key]) =>
     workers[worker].secrets.has(key),
   );
-  const probe = process.env.SENTRY_PROBE_TOKEN;
-  const probeExpires = process.env.SENTRY_PROBE_EXPIRES_AT;
-  if (
-    sentry !== undefined &&
-    probe !== undefined &&
-    probeExpires !== undefined
-  ) {
-    secretEntries.push(
-      ["SENTRY_PROBE_TOKEN", probe],
-      ["SENTRY_PROBE_EXPIRES_AT", probeExpires],
-    );
-  }
   const vars = entries.filter(([key]) => !workers[worker].secrets.has(key));
   const tempDir = mkdtempSync(join(tmpdir(), "foundly-deploy-"));
   const deployEnv = workerDeployEnv();
@@ -241,13 +226,6 @@ function deploy(worker: Worker): void {
     ]);
 
     runBuild(worker, vars, Boolean(sentry));
-    if (
-      worker === "server" &&
-      probe !== undefined &&
-      probeExpires !== undefined
-    ) {
-      bindCronProbe(join(root, workers[worker].builtConfig));
-    }
     prepareSentryArtifact(
       join(root, `apps/${worker}/dist`),
       join(root, workers[worker].builtConfig),

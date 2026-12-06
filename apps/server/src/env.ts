@@ -9,9 +9,6 @@ export type ServerBindings = {
   HYPERDRIVE: Hyperdrive;
   SENTRY_ENVIRONMENT?: string;
   SENTRY_RELEASE?: string;
-  SENTRY_PROBE_TOKEN?: string;
-  SENTRY_PROBE_EXPIRES_AT?: string;
-  CRON_MONITORING?: Fetcher;
   BETTER_AUTH_URL: string;
   BETTER_AUTH_SECRET: string;
   GOOGLE_CLIENT_ID?: string;

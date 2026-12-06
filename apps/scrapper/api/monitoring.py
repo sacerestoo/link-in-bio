@@ -2,8 +2,6 @@
 
 import logging
 import os
-import re
-from uuid import UUID
 
 import sentry_sdk
 from sentry_sdk import logger as sentry_logger
@@ -67,24 +65,3 @@ def report_failure(error: Exception) -> None:
         sentry_sdk.flush(timeout=0.75)
     except Exception:
         logger.error("Scrapper Sentry reporting failed.")
-
-
-def report_probe(probe_id: UUID) -> str | None:
-    client = sentry_sdk.get_client()
-    release: object = client.options.get("release")
-    if (
-        not client.is_active()
-        or not isinstance(release, str)
-        or re.fullmatch(r"foundly-scrapper@[0-9a-f]{40}", release) is None
-    ):
-        return None
-    try:
-        sentry_logger.info(
-            "Foundly deployment verification",
-            attributes={"probe_id": str(probe_id)},
-        )
-        sentry_sdk.flush(timeout=0.75)
-    except Exception:
-        logger.error("Scrapper Sentry probe reporting failed.")
-        return None
-    return release

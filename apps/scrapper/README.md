@@ -164,19 +164,13 @@ Scrapper 전용 `SENTRY_DSN`을 설정하면 예상치 못한 오류만 Sentry I
 `development`을 사용합니다. 릴리스는 Vercel의 Git 커밋으로 태깅합니다. Python
 함수는 자바스크립트 소스맵을 생성하거나 업로드하지 않습니다.
 
-배포 후에는 기존 `SCRAPPER_API_TOKEN`으로 인증한 빈 `POST /api/metadata`에
-`X-Foundly-Probe-Id: <UUIDv4>` 헤더를 넣어 연동을 확인할 수 있습니다. 이 요청은
-외부 메타데이터를 가져오지 않습니다. SDK가 로그를 제출하면 204와
-`X-Foundly-Release` 응답 헤더를 반환합니다. 실제 수신 여부는 Sentry Logs에서
-`probe_id`로 확인합니다.
-
 Vercel에는 `apps/scrapper/.env.example`에 선언된 변수만 설정합니다. Twitch 앱
-자격 증명과 Token Manager 암호화 키는 `SERVER_ENV_PRODUCTION`에 두며, 배포
-도구가 Token Manager Worker에만 전달합니다. Scrapper runtime은 Twitch, Redis
-또는 KV 변수를 읽지 않습니다. Token Manager Worker가 Twitch access token을
-Durable Object 저장소에 암호화합니다. API Worker에는 `SCRAPPER_API_URL`과
-`SCRAPPER_API_TOKEN`도 `SERVER_ENV_PRODUCTION`에 설정하고, URL은 `/api/metadata`
-경로까지 포함해야 합니다.
+자격 증명과 Token Manager 암호화 키는 Doppler `foundly/prd`의 `TOKEN_MANAGER__`
+범위에 두며, 배포 도구가 Token Manager Worker에만 전달합니다. Scrapper runtime은
+Twitch, Redis 또는 KV 변수를 읽지 않습니다. Token Manager Worker가 Twitch access
+token을 Durable Object 저장소에 암호화합니다. API Worker에는
+`SCRAPPER_API_URL`과 `SCRAPPER_API_TOKEN`도 Doppler `foundly/prd`의 `SERVER__`
+범위에 설정하고, URL은 `/api/metadata` 경로까지 포함해야 합니다.
 
 Vercel CLI 계정에 로그인한 뒤 `apps/scrapper` 프로젝트 루트에서 production
 deployment를 실행합니다.

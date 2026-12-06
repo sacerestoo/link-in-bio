@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { stripSourceMaps } from "./sentry-artifacts.ts";
 
@@ -125,26 +125,5 @@ export function recordSentryDeployment(
       "production",
     ],
     childEnv,
-  );
-}
-
-export function bindCronProbe(configPath: string): void {
-  const config: unknown = JSON.parse(readFileSync(configPath, "utf8"));
-  if (config === null || typeof config !== "object") {
-    throw new TypeError("Cannot configure private Cron probe.");
-  }
-  const services: unknown = "services" in config ? config.services : [];
-  if (!Array.isArray(services))
-    throw new TypeError("Invalid compiled service bindings.");
-  const priorServices: unknown[] = services;
-  writeFileSync(
-    configPath,
-    JSON.stringify({
-      ...config,
-      services: [
-        ...priorServices,
-        { binding: "CRON_MONITORING", service: "foundly-cron" },
-      ],
-    }),
   );
 }
