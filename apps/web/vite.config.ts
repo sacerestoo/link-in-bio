@@ -3,13 +3,15 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, lazyPlugins } from "vite-plus";
-import { sentryBuildPlugins } from "./sentry.config";
 import { blogPrerenderPaths } from "./src/features/blog/blog-posts";
 
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ mode }) => {
   return {
     server: { host: "localhost", port: 3000, strictPort: true },
-    build: { sourcemap: command === "build" },
+    build: {
+      sourcemap:
+        process.env.FOUNDLY_UPLOAD_SENTRY_SOURCEMAPS === "1" ? "hidden" : false,
+    },
     envPrefix: "VITE_",
     resolve: {
       alias: [{ find: /^@\//u, replacement: `${import.meta.dirname}/src/` }],
@@ -53,7 +55,6 @@ export default defineConfig(({ command, mode }) => {
               ],
             }),
             react(),
-            ...sentryBuildPlugins(command),
           ]),
   };
 });

@@ -3,6 +3,10 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 
 export default defineConfig(({ mode }) => {
   return {
+    build: {
+      sourcemap:
+        process.env.FOUNDLY_UPLOAD_SENTRY_SOURCEMAPS === "1" ? "hidden" : false,
+    },
     server: {
       host: "localhost",
       port: 3001,

@@ -9,6 +9,14 @@ import {
   splitServerSettings,
 } from "./check-prod-keys.ts";
 import { readDotenvEntries } from "./dotenv.ts";
+import { assertNoSourceMaps } from "./sentry-artifacts.ts";
+import {
+  bindCronProbe,
+  prepareSentryArtifact,
+  recordSentryDeployment,
+  sentryReleaseName,
+  type SentryBuildSettings,
+} from "./sentry-upload.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const workers = {
@@ -35,7 +43,6 @@ const workers = {
 } as const;
 
 type Worker = keyof typeof workers;
-
 function run(command: string, args: string[], env = process.env): void {
   const result = spawnSync(command, args, {
     cwd: root,
@@ -49,22 +56,24 @@ function run(command: string, args: string[], env = process.env): void {
     );
   }
 }
-
 function workerDeployEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
+  delete env.SENTRY_AUTH_TOKEN;
+  delete env.SENTRY_PROBE_TOKEN;
+  delete env.SENTRY_PROBE_EXPIRES_AT;
+  delete env.SENTRY_SERVER_PROJECT;
+  delete env.SENTRY_CRON_PROJECT;
   delete env.WEB_ENV_PRODUCTION;
   delete env.SERVER_ENV_PRODUCTION;
   delete env.CRON_ENV_PRODUCTION;
   return env;
 }
-
 function buildCheckEnv(): NodeJS.ProcessEnv {
   const env = workerDeployEnv();
   delete env.CLOUDFLARE_API_TOKEN;
   delete env.CLOUDFLARE_ACCOUNT_ID;
   return env;
 }
-
 function readSettings(worker: Worker): Record<string, string> {
   const raw = process.env[workers[worker].env];
   if (raw === undefined || raw.trim() === "") {
@@ -82,29 +91,51 @@ function readSettings(worker: Worker): Record<string, string> {
   }
   return settings;
 }
-
 function runBuild(
   worker: Worker,
   vars: Array<[string, string]>,
-  settings: Record<string, string>,
+  uploadSourceMaps: boolean,
 ): void {
-  const buildEnv = { ...process.env };
-  delete buildEnv.CLOUDFLARE_API_TOKEN;
-  delete buildEnv.CLOUDFLARE_ACCOUNT_ID;
-  delete buildEnv.WEB_ENV_PRODUCTION;
-  delete buildEnv.SERVER_ENV_PRODUCTION;
-  delete buildEnv.CRON_ENV_PRODUCTION;
+  const buildEnv = buildCheckEnv();
   Object.assign(buildEnv, Object.fromEntries(vars));
-  if (worker === "web" && settings.SENTRY_AUTH_TOKEN) {
-    buildEnv.SENTRY_AUTH_TOKEN = settings.SENTRY_AUTH_TOKEN;
+  buildEnv.CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV = "false";
+  buildEnv.FOUNDLY_UPLOAD_SENTRY_SOURCEMAPS = uploadSourceMaps ? "1" : "0";
+  if (worker === "web") {
+    buildEnv.VITE_SENTRY_ENVIRONMENT = "production";
+    buildEnv.VITE_SENTRY_RELEASE = buildEnv.SENTRY_RELEASE;
   }
   run("bun", ["run", "--cwd", `apps/${worker}`, "build"], buildEnv);
+}
+
+function sentryBuildSettings(worker: Worker): SentryBuildSettings | undefined {
+  if (worker === "token-manager") return undefined;
+  const web = readSettings("web");
+  const project =
+    worker === "web"
+      ? web.SENTRY_WEB_PROJECT
+      : worker === "server"
+        ? process.env.SENTRY_SERVER_PROJECT
+        : process.env.SENTRY_CRON_PROJECT;
+  const org = web.SENTRY_WEB_ORG;
+  const token = web.SENTRY_AUTH_TOKEN;
+  if (
+    project === undefined ||
+    project === "" ||
+    org === undefined ||
+    org === "" ||
+    token === undefined ||
+    token === ""
+  ) {
+    throw new Error(`Missing Sentry upload settings for ${worker}.`);
+  }
+  return { SENTRY_ORG: org, SENTRY_PROJECT: project, SENTRY_AUTH_TOKEN: token };
 }
 
 function runDryRun(
   worker: Worker,
   varArgs: string[],
   env: NodeJS.ProcessEnv,
+  outdir: string,
 ): void {
   run(
     "bunx",
@@ -112,6 +143,8 @@ function runDryRun(
       "wrangler",
       "deploy",
       "--dry-run",
+      "--outdir",
+      outdir,
       "--config",
       workers[worker].builtConfig,
       ...varArgs,
@@ -141,14 +174,49 @@ function deployBuild(
   );
 }
 
+function getReleaseSha(): string {
+  const result = spawnSync("git", ["rev-parse", "HEAD"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  const sha = result.stdout?.trim() ?? "";
+  if (result.status !== 0 || !/^[a-f0-9]{40}$/u.test(sha)) {
+    throw new Error("Cannot identify the deployed Git commit.");
+  }
+  if (process.env.GITHUB_SHA !== undefined && process.env.GITHUB_SHA !== sha) {
+    throw new Error(
+      "GitHub Actions SHA does not match the deployment checkout.",
+    );
+  }
+  return sha;
+}
+
 function deploy(worker: Worker): void {
   const settings = readSettings(worker);
-  const secretEntries = Object.entries(settings).filter(([key]) =>
+  const sentry = sentryBuildSettings(worker);
+  const sha = sentry === undefined ? undefined : getReleaseSha();
+  const entries = Object.entries(settings).filter(
+    ([key]) =>
+      key !== "SENTRY_AUTH_TOKEN" &&
+      key !== "SENTRY_WEB_ORG" &&
+      key !== "SENTRY_WEB_PROJECT",
+  );
+  const secretEntries = entries.filter(([key]) =>
     workers[worker].secrets.has(key),
   );
-  const vars = Object.entries(settings).filter(
-    ([key]) => !workers[worker].secrets.has(key),
-  );
+  const probe = process.env.SENTRY_PROBE_TOKEN;
+  const probeExpires = process.env.SENTRY_PROBE_EXPIRES_AT;
+  if (
+    sentry !== undefined &&
+    probe !== undefined &&
+    probeExpires !== undefined
+  ) {
+    secretEntries.push(
+      ["SENTRY_PROBE_TOKEN", probe],
+      ["SENTRY_PROBE_EXPIRES_AT", probeExpires],
+    );
+  }
+  const vars = entries.filter(([key]) => !workers[worker].secrets.has(key));
   const tempDir = mkdtempSync(join(tmpdir(), "foundly-deploy-"));
   const deployEnv = workerDeployEnv();
 
@@ -161,14 +229,39 @@ function deploy(worker: Worker): void {
         mode: 0o600,
       },
     );
+    if (sha !== undefined) {
+      vars.push(
+        ["SENTRY_ENVIRONMENT", "production"],
+        ["SENTRY_RELEASE", sentryReleaseName(worker, sha)],
+      );
+    }
     const varArgs = vars.flatMap(([key, value]) => [
       "--var",
       `${key}:${value}`,
     ]);
 
-    runBuild(worker, vars, settings);
-    runDryRun(worker, varArgs, buildCheckEnv());
+    runBuild(worker, vars, Boolean(sentry));
+    if (
+      worker === "server" &&
+      probe !== undefined &&
+      probeExpires !== undefined
+    ) {
+      bindCronProbe(workers[worker].builtConfig);
+    }
+    prepareSentryArtifact(
+      `apps/${worker}/dist`,
+      workers[worker].builtConfig,
+      sentry,
+      buildCheckEnv(),
+      run,
+    );
+    const dryRunDir = join(tempDir, "dry-run");
+    runDryRun(worker, varArgs, buildCheckEnv(), dryRunDir);
+    assertNoSourceMaps(dryRunDir);
     deployBuild(worker, varArgs, deployEnv, secretsFile);
+    if (sentry !== undefined && sha !== undefined) {
+      recordSentryDeployment(worker, sha, sentry, buildCheckEnv(), run);
+    }
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
   }

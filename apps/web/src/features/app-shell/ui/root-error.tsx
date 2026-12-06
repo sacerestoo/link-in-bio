@@ -17,6 +17,7 @@ export function RootError({ error, reset }: RootErrorProps) {
   useEffect(() => {
     console.error(error);
     Sentry.captureException(error);
+    Sentry.logger.error("Foundly web caught a rendering error");
   }, [error]);
 
   return (

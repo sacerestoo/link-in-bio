@@ -155,6 +155,21 @@ Vercel CLI가 필요합니다. Scrapper 프로젝트의 root directory가
 
 ## 배포
 
+로컬에서는 루트의 `bun run dev:scrapper:doppler`로 Doppler 값을 주입할 수도
+있습니다. Vercel의 개발 명령은 전달받은 환경 변수를 사용합니다.
+
+Scrapper 전용 `SENTRY_DSN`을 설정하면 예상치 못한 오류만 Sentry Issues와 Logs로
+전송됩니다. 요청 URL, 토큰, 데이터는 수집하지 않습니다. `SENTRY_ENVIRONMENT`을
+생략하면 Vercel Production은 `production`, Preview는 `staging`, 로컬은
+`development`을 사용합니다. 릴리스는 Vercel의 Git 커밋으로 태깅합니다. Python
+함수는 자바스크립트 소스맵을 생성하거나 업로드하지 않습니다.
+
+배포 후에는 기존 `SCRAPPER_API_TOKEN`으로 인증한 빈 `POST /api/metadata`에
+`X-Foundly-Probe-Id: <UUIDv4>` 헤더를 넣어 연동을 확인할 수 있습니다. 이 요청은
+외부 메타데이터를 가져오지 않습니다. SDK가 로그를 제출하면 204와
+`X-Foundly-Release` 응답 헤더를 반환합니다. 실제 수신 여부는 Sentry Logs에서
+`probe_id`로 확인합니다.
+
 Vercel에는 `apps/scrapper/.env.example`에 선언된 변수만 설정합니다. Twitch 앱
 자격 증명과 Token Manager 암호화 키는 `SERVER_ENV_PRODUCTION`에 두며, 배포
 도구가 Token Manager Worker에만 전달합니다. Scrapper runtime은 Twitch, Redis

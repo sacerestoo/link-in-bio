@@ -15,6 +15,8 @@ import { useEffect, type ReactNode } from "react";
 function initializeSentry(): void {
   Sentry.init({
     dsn: import.meta.env.VITE_SENTRY_DSN,
+    environment: import.meta.env.VITE_SENTRY_ENVIRONMENT ?? "development",
+    release: import.meta.env.VITE_SENTRY_RELEASE,
     tracesSampleRate: 0.1,
     ...sentryPrivacyOptions,
   });

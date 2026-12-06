@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "devCommand": "uv run --env-file .env.local python dev_server.py",
+  "devCommand": "uv run python dev_server.py",
   "regions": ["sin1"],
   "rewrites": [{ "source": "/", "destination": "/api/metadata" }]
 }
