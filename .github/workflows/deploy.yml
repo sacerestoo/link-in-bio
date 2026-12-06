@@ -36,6 +36,7 @@ jobs:
         with:
           version: "0.13.10"
       - run: bun install --frozen-lockfile
+      - run: bun run verify
       - name: Install Doppler CLI
         if: inputs.settings_source == 'doppler'
         uses: dopplerhq/cli-action@014df23b1329b615816a38eb5f473bb9000700b1 # v3
@@ -57,7 +58,6 @@ jobs:
           WEB_ENV_PRODUCTION: ${{ secrets.WEB_ENV_PRODUCTION }}
           SERVER_ENV_PRODUCTION: ${{ secrets.SERVER_ENV_PRODUCTION }}
           CRON_ENV_PRODUCTION: ${{ secrets.CRON_ENV_PRODUCTION }}
-      - run: bun run verify
       - name: Deploy Workers from Doppler
         if: inputs.settings_source == 'doppler'
         run:
