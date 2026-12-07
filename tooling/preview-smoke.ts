@@ -40,3 +40,26 @@ export async function verifyApiPreview(
     "API Preview health, test login, session and Neon page passed.\n",
   );
 }
+
+// A newly named Cloudflare version can briefly serve the prior version or 404.
+// Never retry bad credentials or a deterministic application error.
+export async function waitForApiPreview(
+  api: string,
+  origin: string,
+  proxyToken: string,
+): Promise<void> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await verifyApiPreview(api, origin, proxyToken);
+      return;
+    } catch (error) {
+      if (
+        attempt >= 6 ||
+        !(error instanceof Error) ||
+        !/^API Preview .* returned HTTP (?:404|503)$/u.test(error.message)
+      )
+        throw error;
+      await Bun.sleep(attempt * 2_000);
+    }
+  }
+}

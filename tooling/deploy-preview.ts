@@ -6,7 +6,7 @@ import * as v from "valibot";
 import { migratePreview, previewConnection } from "./migrate-database";
 import { bootstrapPreviewPilot } from "./preview-bootstrap";
 import { previewHyperdrive } from "./preview-hyperdrive";
-import { verifyApiPreview } from "./preview-smoke";
+import { waitForApiPreview } from "./preview-smoke";
 import { deployPreviewWorker } from "./preview-worker-build";
 
 const serverWorker = "foundly-server-staging";
@@ -186,7 +186,7 @@ async function provision(bootstrap: boolean) {
     });
     if (api === undefined)
       throw new Error("The PR API Preview has no matching workers.dev URL");
-    await verifyApiPreview(api, origin, proxy);
+    await waitForApiPreview(api, origin, proxy);
     const webUrls = deployPreviewWorker(
       "web",
       webWorker,
