@@ -1,4 +1,5 @@
 import NotFound from "@/features/app-shell/ui/not-found";
+import { MapboxAccessTokenProvider } from "@/features/bento/items/map/access-token";
 import { BentoAddToolbar } from "@/features/bento/ui/bento-add-toolbar";
 import { BentoEditor } from "@/features/bento/ui/bento-editor";
 import { BentoGridView } from "@/features/bento/ui/bento-grid-view";
@@ -63,7 +64,8 @@ export const Route = createFileRoute("/$handle")({
 
 function ProfileRoute() {
   const { handle } = Route.useParams();
-  const { hasPageCreatedEvent, hasSessionCookie } = Route.useLoaderData();
+  const { hasPageCreatedEvent, hasSessionCookie, mapboxAccessToken } =
+    Route.useLoaderData();
   const { data: page } = usePage(handle);
   const mode = useSyncExternalStore(
     subscribeToLayoutMode,
@@ -74,73 +76,75 @@ function ProfileRoute() {
   const isModeResolved = mode !== null;
 
   return (
-    <div className="isolate flex min-h-svh w-full flex-col items-center page-wide:pb-17.5">
-      <div className="flex w-full flex-1 flex-col items-center justify-around page-wide:flex-row page-wide:items-stretch page-wide:overflow-visible">
-        <PermissionGate
-          allowed={page.isOwner}
-          whenAllowed={
-            <PageEditorSession
-              page={page}
-              onRender={(draft) => (
-                <Fragment>
-                  <Profile handle={page.handle} />
-                  <div
-                    aria-hidden={!isModeResolved}
-                    className={cn(
-                      "flex w-full flex-1 flex-col page-wide:w-max page-wide:min-w-4xl page-wide:flex-none",
-                      isModeResolved ? undefined : "invisible",
-                    )}
-                  >
-                    <BentoEditor
-                      handle={page.handle}
-                      items={draft.bento}
-                      mode={activeMode}
-                      onItemsChange={draft.setBento}
-                    />
-                  </div>
-                  <aside className="fixed bottom-0 left-1/2 z-100006 w-max -translate-x-1/2 page-wide:bottom-0">
-                    <BentoAddToolbar
-                      handle={page.handle}
-                      items={draft.bento}
-                      onItemsChange={draft.setBento}
-                    />
-                  </aside>
-                </Fragment>
-              )}
-            />
-          }
-          whenDenied={
-            <Fragment>
-              <Profile handle={handle} />
-              <div
-                aria-hidden={!isModeResolved}
-                className={cn(
-                  "flex w-full flex-1 flex-col page-wide:w-max page-wide:min-w-4xl page-wide:flex-none",
-                  isModeResolved ? undefined : "invisible",
+    <MapboxAccessTokenProvider token={mapboxAccessToken}>
+      <div className="isolate flex min-h-svh w-full flex-col items-center page-wide:pb-17.5">
+        <div className="flex w-full flex-1 flex-col items-center justify-around page-wide:flex-row page-wide:items-stretch page-wide:overflow-visible">
+          <PermissionGate
+            allowed={page.isOwner}
+            whenAllowed={
+              <PageEditorSession
+                page={page}
+                onRender={(draft) => (
+                  <Fragment>
+                    <Profile handle={page.handle} />
+                    <div
+                      aria-hidden={!isModeResolved}
+                      className={cn(
+                        "flex w-full flex-1 flex-col page-wide:w-max page-wide:min-w-4xl page-wide:flex-none",
+                        isModeResolved ? undefined : "invisible",
+                      )}
+                    >
+                      <BentoEditor
+                        handle={page.handle}
+                        items={draft.bento}
+                        mode={activeMode}
+                        onItemsChange={draft.setBento}
+                      />
+                    </div>
+                    <aside className="fixed bottom-0 left-1/2 z-100006 w-max -translate-x-1/2 page-wide:bottom-0">
+                      <BentoAddToolbar
+                        handle={page.handle}
+                        items={draft.bento}
+                        onItemsChange={draft.setBento}
+                      />
+                    </aside>
+                  </Fragment>
                 )}
-              >
-                <BentoGridView
-                  items={page.bento}
-                  mode={activeMode}
-                />
-              </div>
-              <aside className="fixed bottom-18 left-1/2 z-40 w-max -translate-x-1/2 page-wide:bottom-8 page-wide:hidden">
-                <CreateYoursLink />
-              </aside>
-            </Fragment>
-          }
+              />
+            }
+            whenDenied={
+              <Fragment>
+                <Profile handle={handle} />
+                <div
+                  aria-hidden={!isModeResolved}
+                  className={cn(
+                    "flex w-full flex-1 flex-col page-wide:w-max page-wide:min-w-4xl page-wide:flex-none",
+                    isModeResolved ? undefined : "invisible",
+                  )}
+                >
+                  <BentoGridView
+                    items={page.bento}
+                    mode={activeMode}
+                  />
+                </div>
+                <aside className="fixed bottom-18 left-1/2 z-40 w-max -translate-x-1/2 page-wide:bottom-8 page-wide:hidden">
+                  <CreateYoursLink />
+                </aside>
+              </Fragment>
+            }
+          />
+        </div>
+
+        <ProfileFooter
+          hasSession={hasSessionCookie}
+          isOwner={page.isOwner}
+        />
+
+        <PermissionGate
+          allowed={hasPageCreatedEvent}
+          whenAllowed={<PageCreatedConfetti />}
         />
       </div>
-
-      <ProfileFooter
-        hasSession={hasSessionCookie}
-        isOwner={page.isOwner}
-      />
-
-      <PermissionGate
-        allowed={hasPageCreatedEvent}
-        whenAllowed={<PageCreatedConfetti />}
-      />
-    </div>
+    </MapboxAccessTokenProvider>
   );
 }

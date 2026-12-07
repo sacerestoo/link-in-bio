@@ -99,6 +99,19 @@ jobs:
           path: ${{ runner.temp }}/foundly-pr-preview
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
+      - name: Install Doppler CLI
+        uses: dopplerhq/cli-action@014df23b1329b615816a38eb5f473bb9000700b1 # v3
+      - name: Load only the Scrapper Preview token and public Mapbox config
+        run: python3 .github/scripts/load-preview-config.py
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+      - name: Resolve this commit’s authenticated Vercel Scrapper
+        id: scrapper
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run:
+          GITHUB_SHA="$CANDIDATE_SHA" python3
+          .github/scripts/scrapper_preview.py
       - name: Set the branch expiry fallback
         id: expiry
         run: echo "at=$(date -u -d '+7 days' +%FT%TZ)" >> "$GITHUB_OUTPUT"
@@ -132,6 +145,7 @@ jobs:
         id: preview
         run: bun --no-env-file tooling/deploy-preview.ts
         env:
+          SCRAPPER_PREVIEW_URL: ${{ steps.scrapper.outputs.url }}
           PREVIEW_ARTIFACT_ROOT: ${{ runner.temp }}/foundly-pr-preview
           NEON_PREVIEW_API_KEY: ${{ secrets.NEON_PREVIEW_API_KEY }}
           NEON_PREVIEW_BRANCH_ID: ${{ steps.neon.outputs.branch_id }}

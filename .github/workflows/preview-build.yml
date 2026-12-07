@@ -24,7 +24,10 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.head_ref == 'codex/production-public-health'
     runs-on: ubuntu-latest
-    environment: preview
+    permissions:
+      contents: read
+      pull-requests: read
+    environment: staging
     concurrency:
       group: foundly-preview-${{ github.head_ref }}
       cancel-in-progress: false
@@ -44,9 +47,37 @@ jobs:
         with:
           name: foundly-pr-preview
           path: ${{ runner.temp }}/foundly-pr-preview
-      - name: Redeploy only the pre-provisioned pilot
-        run: bun --no-env-file tooling/deploy-preview.ts bootstrap-181
+      - name: Install Doppler CLI
+        uses: dopplerhq/cli-action@014df23b1329b615816a38eb5f473bb9000700b1 # v3
+      - name: Read only the pilot app settings from staging
+        run: python3 .github/scripts/load-preview-config.py
         env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+      - name: Resolve the exact pilot Scrapper when its token is active
+        id: scrapper
+        # Scrapper has its own required release check. Keep the web and map
+        # usable if the Vercel Preview token hasn't been configured yet.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+          RELEASE_PR_NUMBER: "181"
+        run:
+          GITHUB_SHA="$CANDIDATE_SHA" python3
+          .github/scripts/scrapper_preview.py
+      - name: Redeploy only the pre-provisioned pilot
+        run: |
+          if [[ -z "$SCRAPPER_PREVIEW_URL" ]]; then
+            unset SCRAPPER_PREVIEW_URL SCRAPPER_PREVIEW_API_TOKEN
+          fi
+          if [[ -z "$PREVIEW_MAPBOX_PUBLIC_TOKEN" ]]; then
+            unset PREVIEW_MAPBOX_PUBLIC_TOKEN
+          fi
+          bun --no-env-file tooling/deploy-preview.ts bootstrap-181
+        env:
+          SCRAPPER_PREVIEW_URL: ${{ steps.scrapper.outputs.url }}
+          PREVIEW_MAPBOX_PUBLIC_TOKEN:
+            ${{ secrets.PREVIEW_MAPBOX_PUBLIC_TOKEN }}
           RELEASE_PR_NUMBER: "181"
           PREVIEW_ARTIFACT_ROOT: ${{ runner.temp }}/foundly-pr-preview
           PREVIEW_PILOT_DATABASE_URL: ${{ secrets.PREVIEW_PILOT_DATABASE_URL }}

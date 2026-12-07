@@ -16,6 +16,7 @@ import {
   type ReactElement,
 } from "react";
 import type { BentoCommand } from "../../commands";
+import { useMapboxAccessToken } from "./access-token";
 import { useBentoMapInteraction } from "./interaction";
 
 type MapItem = Extract<BentoItem, { type: "map" }>;
@@ -86,7 +87,8 @@ export function MapContent({
   isEditing,
   onCommand,
 }: MapContentProps): ReactElement {
-  const mapboxAccessToken = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN ?? "";
+  const mapboxAccessToken =
+    useMapboxAccessToken() ?? import.meta.env.VITE_MAPBOX_ACCESS_TOKEN ?? "";
   const frameRef = useRef<HTMLDivElement>(null);
   const [isNearViewport, setIsNearViewport] = useState(false);
   const [isMapUnavailable, setIsMapUnavailable] = useState(false);

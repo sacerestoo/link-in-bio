@@ -1,3 +1,4 @@
+import { getWebEnv } from "@/lib/env.server";
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
@@ -32,7 +33,11 @@ export const getCurrentUserPageForQuery = createServerFn({
 
 export const getPublicProfileRouteState = createServerFn({
   method: "GET",
-}).handler(() => {
+}).handler(async () => {
   setResponseHeader("Cache-Control", "private, no-store");
-  return loadPublicProfileRouteState(getRequest().headers);
+  const { VITE_MAPBOX_ACCESS_TOKEN: token } = await getWebEnv();
+  return {
+    ...loadPublicProfileRouteState(getRequest().headers),
+    mapboxAccessToken: token?.startsWith("pk.") === true ? token : undefined,
+  };
 });

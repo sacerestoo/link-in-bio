@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from scrapper_preview import pin_preview
+from scrapper_preview import pin_preview, verify_preview_auth
 
 ROOT = Path(__file__).resolve().parents[2]
 PROVIDER_KEYS = {
@@ -71,6 +71,11 @@ def main():
                 value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
             )
             print(f"::add-mask::{escaped}", flush=True)
+    if preview_live:
+        try:
+            verify_preview_auth(endpoint, credentials["SCRAPPER_PREVIEW_API_TOKEN"])
+        except RuntimeError as error:
+            raise SystemExit(str(error)) from None
     env = {
         key: value
         for key, value in os.environ.items()

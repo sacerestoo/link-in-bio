@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as v from "valibot";
 import { migratePreview, previewConnection } from "./migrate-database";
-import { bootstrapPreviewPilot } from "./preview-bootstrap";
+import { bootstrapPreviewPilot, previewAppConfig } from "./preview-app-config";
 import { previewHyperdrive } from "./preview-hyperdrive";
 import { waitForApiPreview } from "./preview-smoke";
 import { deployPreviewWorker } from "./preview-worker-build";
@@ -140,6 +140,7 @@ async function provision(bootstrap: boolean) {
   const proxy = credential("proxy");
   const password = credential("test");
   const origin = `https://${name}.preview.foundly.cc`;
+  const appConfig = previewAppConfig(process.env);
   const {
     host,
     url: connection,
@@ -163,13 +164,18 @@ async function provision(bootstrap: boolean) {
       "server",
       serverWorker,
       {
-        vars: { BETTER_AUTH_URL: origin, SENTRY_ENVIRONMENT: "preview" },
+        vars: {
+          BETTER_AUTH_URL: origin,
+          SENTRY_ENVIRONMENT: "preview",
+          ...appConfig.apiVars,
+        },
         hyperdrive: [{ binding: "HYPERDRIVE", id: hyperdriveId }],
       },
       {
         BETTER_AUTH_SECRET: credential("auth"),
         PREVIEW_PROXY_TOKEN: proxy,
         PREVIEW_TEST_PASSWORD: password,
+        ...appConfig.apiSecrets,
       },
       temp,
       name,
@@ -196,6 +202,7 @@ async function provision(bootstrap: boolean) {
         vars: {
           PREVIEW_API_URL: api,
           PREVIEW_WEB_ORIGIN: origin,
+          ...appConfig.webVars,
           SENTRY_ENVIRONMENT: "preview",
         },
       },

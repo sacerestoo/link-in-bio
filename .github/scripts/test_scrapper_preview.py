@@ -1,10 +1,15 @@
 import io
 import json
+import os
 import unittest
+from email.message import Message
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
+from urllib.error import HTTPError
 
-from scrapper_preview import pin_preview
+from scrapper_preview import main, pin_preview, verify_preview_auth
 
 SHA = "a" * 40
 DEPLOYMENT = "scrapper-123abc-kinmongsang.vercel.app"
@@ -98,3 +103,70 @@ class ScrapperPreviewTest(unittest.TestCase):
                 "sacerestoo/link-in-bio", "181", SHA, "github-token", wait_seconds=5
             )
         self.assertEqual(len(called), 2)
+
+    def test_auth_sends_an_empty_request_only_to_the_pinned_endpoint(self):
+        endpoint = f"https://{DEPLOYMENT}/api/metadata"
+
+        def open_url(request, timeout):
+            self.assertEqual(request.full_url, endpoint)
+            self.assertEqual(request.get_method(), "POST")
+            self.assertEqual(request.data, b"{}")
+            self.assertEqual(
+                request.get_header("Authorization"), "Bearer preview-token"
+            )
+            raise HTTPError(endpoint, 400, "Bad Request", Message(), None)
+
+        with patch(
+            "scrapper_preview.build_opener", return_value=SimpleNamespace(open=open_url)
+        ):
+            verify_preview_auth(endpoint, "preview-token")
+
+    def test_auth_refuses_an_untrusted_host_and_a_missing_token(self):
+        with patch("scrapper_preview.build_opener") as opener:
+            with self.assertRaisesRegex(RuntimeError, "unverified Preview host"):
+                verify_preview_auth(
+                    f"https://{DEPLOYMENT}.example.com/api/metadata", "token"
+                )
+            with self.assertRaisesRegex(RuntimeError, "Missing or invalid"):
+                verify_preview_auth(f"https://{DEPLOYMENT}/api/metadata", "")
+            opener.assert_not_called()
+
+    def test_auth_reports_wrong_or_missing_preview_tokens(self):
+        endpoint = f"https://{DEPLOYMENT}/api/metadata"
+        for code, message in [
+            (401, "does not match"),
+            (503, "missing SCRAPPER_API_TOKEN"),
+        ]:
+            with (
+                self.subTest(code=code),
+                patch("scrapper_preview.build_opener") as opener,
+                self.assertRaisesRegex(RuntimeError, message),
+            ):
+                opener.return_value.open.side_effect = HTTPError(
+                    endpoint, code, "Rejected", Message(), None
+                )
+                verify_preview_auth(endpoint, "preview-token")
+
+    def test_cli_writes_only_the_authenticated_endpoint(self):
+        endpoint = f"https://{DEPLOYMENT}/api/metadata"
+        with TemporaryDirectory() as temp_dir:
+            output = Path(temp_dir) / "output"
+            env = {
+                "GITHUB_REPOSITORY": "sacerestoo/link-in-bio",
+                "RELEASE_PR_NUMBER": "181",
+                "GITHUB_SHA": SHA,
+                "GH_TOKEN": "github-token",
+                "SCRAPPER_PREVIEW_API_TOKEN": "preview-token",
+                "GITHUB_OUTPUT": str(output),
+            }
+            with (
+                patch.dict(os.environ, env, clear=True),
+                patch("scrapper_preview.pin_preview", return_value=endpoint) as pin,
+                patch("scrapper_preview.verify_preview_auth") as verify,
+            ):
+                main()
+            pin.assert_called_once_with(
+                "sacerestoo/link-in-bio", "181", SHA, "github-token"
+            )
+            verify.assert_called_once_with(endpoint, "preview-token")
+            self.assertEqual(output.read_text(encoding="utf-8"), f"url={endpoint}\n")

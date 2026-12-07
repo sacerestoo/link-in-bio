@@ -34,8 +34,10 @@ if the Neon child has already expired.
   Set its `CLOUDFLARE_ACCOUNT_ID` variable, `NEON_PREVIEW_API_KEY` scoped to the
   Foundly project, `CLOUDFLARE_API_TOKEN` scoped to the two Preview parent
   Workers, `CLOUDFLARE_HYPERDRIVE_TOKEN` with account Hyperdrive Write, and a
-  separate random `PREVIEW_SEED_KEY` (at least 32 characters). Do not expose a
-  Foundly-project API key or a Hyperdrive Write token to a PR job.
+  separate random `PREVIEW_SEED_KEY` (at least 32 characters). Set
+  `DOPPLER_TOKEN` to a staging-only service token. No production config is read.
+  Do not expose a Foundly-project API key or a Hyperdrive Write token to a PR
+  job.
 - Keep the API parent's Preview-only `workers.dev` routes and the Web parent's
   **Preview traffic only** custom domain `preview.foundly.cc`. No Cloudflare
   Access or production route change is required.

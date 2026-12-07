@@ -39,3 +39,42 @@ export async function bootstrapPreviewPilot(
   }
   return { host, url, hyperdriveId: "38db7c273ab443569cfbc66f8803e564" };
 }
+
+export function previewAppConfig(env: NodeJS.ProcessEnv) {
+  const rawUrl = env["SCRAPPER_PREVIEW_URL"];
+  const scrapperToken = env["SCRAPPER_PREVIEW_API_TOKEN"];
+  const mapbox = env["PREVIEW_MAPBOX_PUBLIC_TOKEN"];
+  if ((rawUrl === undefined) !== (scrapperToken === undefined)) {
+    throw new Error(
+      "Preview Scrapper requires its deployment URL and its own token",
+    );
+  }
+  if (rawUrl !== undefined) {
+    const url = new URL(rawUrl);
+    if (
+      url.protocol !== "https:" ||
+      !/^scrapper-[a-z0-9]+-kinmongsang\.vercel\.app$/u.test(url.hostname) ||
+      url.pathname !== "/api/metadata" ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash ||
+      url.port ||
+      (scrapperToken?.trim() ?? "") === ""
+    )
+      throw new Error(
+        "Only a pinned Vercel Scrapper Preview deployment is allowed",
+      );
+  }
+  if (mapbox !== undefined && !/^pk\.[a-zA-Z0-9._-]+$/u.test(mapbox)) {
+    throw new Error("Mapbox in a public Preview requires a public pk token");
+  }
+  return {
+    apiVars: rawUrl === undefined ? {} : { SCRAPPER_API_URL: rawUrl },
+    apiSecrets:
+      scrapperToken === undefined
+        ? undefined
+        : { SCRAPPER_API_TOKEN: scrapperToken },
+    webVars: mapbox === undefined ? {} : { VITE_MAPBOX_ACCESS_TOKEN: mapbox },
+  };
+}
