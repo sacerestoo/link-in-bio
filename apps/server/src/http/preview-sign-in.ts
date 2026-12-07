@@ -2,7 +2,11 @@ import { createDatabase } from "@foundly/db";
 import { createPageForUser } from "@foundly/db/repositories/page";
 import { betterAuth } from "better-auth";
 import { createCoreAuthOptions } from "../core-options";
-import { readServerEnv, type ServerBindings } from "../env";
+import {
+  getDatabaseConnection,
+  readServerEnv,
+  type ServerBindings,
+} from "../env";
 import { hasPreviewProxyAccess, isPreviewOrigin } from "../preview-access";
 
 const testEmail = "preview-test@example.invalid";
@@ -23,7 +27,7 @@ export const signInPreviewAccount = async (
   )
     return new Response(null, { status: 404 });
 
-  const db = createDatabase(bindings.HYPERDRIVE.connectionString);
+  const db = createDatabase(getDatabaseConnection(bindings));
   const auth = betterAuth({
     ...createCoreAuthOptions(readServerEnv(bindings), db),
     emailAndPassword: { enabled: true, autoSignIn: false },

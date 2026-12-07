@@ -24,9 +24,9 @@ import { sValidator } from "@hono/standard-validator";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import * as v from "valibot";
-import type { ServerBindings } from "../env";
 import { assertBentoMediaBatchIsReady } from "../bento-media";
 import { withDomainErrors } from "../domain-error";
+import { getDatabaseConnection, type ServerBindings } from "../env";
 import { optionalSession, requireSession } from "../middleware";
 import {
   createProfileImageUpload,
@@ -66,7 +66,7 @@ export const pagesRoute = new Hono<{
 }>()
   .get("/me", requireSession, (c): Promise<Response> =>
     withDomainErrors(async () => {
-      const database = createDatabase(c.env.HYPERDRIVE.connectionString);
+      const database = createDatabase(getDatabaseConnection(c.env));
       const userId = c.get("session").user.id;
       const page = await findPageInfoByUserId(database, userId);
       if (page === undefined)
@@ -91,7 +91,7 @@ export const pagesRoute = new Hono<{
     }),
     async (c) => {
       const { handle: requestedHandle } = c.req.valid("json");
-      const database = createDatabase(c.env.HYPERDRIVE.connectionString);
+      const database = createDatabase(getDatabaseConnection(c.env));
       const available = await isPageHandleAvailable(database, requestedHandle);
       return c.json({ available });
     },
@@ -116,7 +116,7 @@ export const pagesRoute = new Hono<{
         const { handle } = c.req.valid("param");
         const { contentType } = c.req.valid("json");
         const userId = c.get("session").user.id;
-        const database = createDatabase(c.env.HYPERDRIVE.connectionString);
+        const database = createDatabase(getDatabaseConnection(c.env));
         if (!(await hasOwnedPage(database, userId, handle)))
           throw new PageError("not-found", "Page not found");
 
@@ -145,7 +145,7 @@ export const pagesRoute = new Hono<{
     }),
     (c): Promise<Response> =>
       withDomainErrors(async () => {
-        const database = createDatabase(c.env.HYPERDRIVE.connectionString);
+        const database = createDatabase(getDatabaseConnection(c.env));
         const { handle } = c.req.valid("param");
         const userId = c.get("session")?.user.id;
 
@@ -179,7 +179,7 @@ export const pagesRoute = new Hono<{
     }),
     (c) =>
       withDomainErrors(async () => {
-        const database = createDatabase(c.env.HYPERDRIVE.connectionString);
+        const database = createDatabase(getDatabaseConnection(c.env));
         const userId = c.get("session").user.id;
         const { handle: currentHandle } = c.req.valid("param");
         const request = c.req.valid("json");

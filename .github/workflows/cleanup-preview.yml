@@ -41,7 +41,7 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
         if: steps.closed.outputs.state == 'closed'
-      - name: Delete this PR's Preview Workers, Hyperdrive and Neon branch
+      - name: Delete this PR's Preview Workers and Neon branch
         if: steps.closed.outputs.state == 'closed'
         run: bun --no-env-file tooling/deploy-preview.ts delete
         env:

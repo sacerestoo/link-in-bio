@@ -20,7 +20,6 @@ function required(name: string): string {
 const pr = required("RELEASE_PR_NUMBER");
 if (!/^[1-9][0-9]*$/u.test(pr)) throw new Error("Expected a numeric PR number");
 const name = `pr-${pr}`;
-const resourceName = `foundly-preview-${pr}`;
 const account = required("CLOUDFLARE_ACCOUNT_ID");
 const cfToken = required("CLOUDFLARE_API_TOKEN");
 
@@ -43,72 +42,12 @@ async function jsonApi(
   return response.status === 204 ? undefined : response.json();
 }
 
-const hyperdriveRecord = v.object({
-  id: v.string(),
-  name: v.string(),
-  origin: v.optional(
-    v.object({ host: v.optional(v.string()), user: v.optional(v.string()) }),
-  ),
-});
-type Hyperdrive = v.InferOutput<typeof hyperdriveRecord>;
 const neonBranch = v.object({
   id: v.string(),
   name: v.string(),
   parent_id: v.optional(v.string()),
   default: v.boolean(),
 });
-const hyperdriveUrl = `https://api.cloudflare.com/client/v4/accounts/${account}/hyperdrive/configs`;
-
-async function hyperdrive(method: string, suffix = "", body?: object) {
-  const result = v.parse(
-    v.object({ success: v.boolean(), result: v.optional(v.unknown()) }),
-    await jsonApi(hyperdriveUrl + suffix, cfToken, method, body),
-  );
-  if (!result.success)
-    throw new Error("Cloudflare rejected Hyperdrive operation");
-  return result.result;
-}
-
-async function existingHyperdrive(): Promise<Hyperdrive | undefined> {
-  const result = v.parse(v.array(hyperdriveRecord), await hyperdrive("GET"));
-  const matches = result.filter((entry) => entry.name === resourceName);
-  if (matches.length > 1)
-    throw new Error("Multiple Hyperdrive configs match this PR");
-  return matches[0];
-}
-
-async function createHyperdrive(connection: URL): Promise<string> {
-  const existing = await existingHyperdrive();
-  if (existing) {
-    if (
-      existing.origin?.host !== connection.hostname ||
-      existing.origin.user !== decodeURIComponent(connection.username)
-    ) {
-      throw new Error(
-        "The existing Hyperdrive does not point at this PR's Neon branch",
-      );
-    }
-    return existing.id;
-  }
-  const result = v.parse(
-    hyperdriveRecord,
-    await hyperdrive("POST", "", {
-      name: resourceName,
-      origin: {
-        database: "neondb",
-        host: connection.hostname,
-        port: Number(connection.port || "5432"),
-        scheme: "postgresql",
-        user: decodeURIComponent(connection.username),
-        password: decodeURIComponent(connection.password),
-      },
-      caching: { disabled: true },
-    }),
-  );
-  if (!result.id) throw new Error("Hyperdrive was not created");
-  return result.id;
-}
-
 async function previewDatabase() {
   const project = required("NEON_PREVIEW_PROJECT_ID");
   const parent = required("NEON_PREVIEW_PARENT_ID");
@@ -156,34 +95,26 @@ async function provision() {
     CLOUDFLARE_ACCOUNT_ID: account,
     CLOUDFLARE_API_TOKEN: cfToken,
   };
-  const accessDomain = required("PREVIEW_ACCESS_DOMAIN");
-  const audience = required("PREVIEW_ACCESS_AUD");
   const seed = required("PREVIEW_SEED_KEY");
-  if (
-    seed.length < 32 ||
-    !/^[a-z0-9-]+\.cloudflareaccess\.com$/u.test(accessDomain)
-  ) {
-    throw new Error("Invalid Preview requirements");
-  }
+  if (seed.length < 32) throw new Error("Invalid Preview seed key");
   const credential = (kind: string) =>
     createHmac("sha256", seed).update(`${kind}:${name}`).digest("hex");
   const proxy = credential("proxy");
   const origin = `https://${name}.preview.foundly.cc`;
 
   await migratePreview(connection, host);
-  const id = await createHyperdrive(new URL(connection));
   const temp = mkdtempSync(join(tmpdir(), "foundly-preview-"));
   try {
     const apiUrls = deployPreviewWorker(
       "server",
       serverWorker,
       {
-        hyperdrive: [{ binding: "HYPERDRIVE", id }],
         vars: { BETTER_AUTH_URL: origin, SENTRY_ENVIRONMENT: "preview" },
       },
       {
         BETTER_AUTH_SECRET: credential("auth"),
         PREVIEW_PROXY_TOKEN: proxy,
+        PREVIEW_DATABASE_URL: connection,
         PREVIEW_TEST_PASSWORD: credential("test"),
       },
       temp,
@@ -209,8 +140,6 @@ async function provision() {
         vars: {
           PREVIEW_API_URL: api,
           PREVIEW_WEB_ORIGIN: origin,
-          PREVIEW_ACCESS_DOMAIN: accessDomain,
-          PREVIEW_ACCESS_AUD: audience,
           SENTRY_ENVIRONMENT: "preview",
         },
       },
@@ -247,8 +176,6 @@ async function cleanup() {
       );
     }
   }
-  const existing = await existingHyperdrive();
-  if (existing) await hyperdrive("DELETE", `/${existing.id}`);
 
   const project = required("NEON_PREVIEW_PROJECT_ID");
   const parent = required("NEON_PREVIEW_PARENT_ID");

@@ -3,15 +3,12 @@ import { sentryPrivacyOptions } from "@foundly/shared/observability";
 import * as Sentry from "@sentry/cloudflare";
 import handler from "@tanstack/react-start/server-entry";
 import { LIVE_VISITORS_WS_PATH } from "./features/live-visitors/ws-path";
-import { hasPreviewAccess } from "./lib/preview-access.server";
 import { createWorkerApiFetch } from "./lib/preview-api.server";
 import { isPreviewHostname } from "./lib/preview-host";
 
 type WorkerEnv = Env & {
   PREVIEW_API_URL?: string;
   PREVIEW_WEB_ORIGIN?: string;
-  PREVIEW_ACCESS_DOMAIN?: string;
-  PREVIEW_ACCESS_AUD?: string;
   PREVIEW_PROXY_TOKEN?: string;
   VITE_SENTRY_DSN?: string;
   SENTRY_ENVIRONMENT?: string;
@@ -23,7 +20,7 @@ const appWorker = {
     const url = new URL(request.url);
     if (
       (isPreviewHostname(url.hostname) || env.PREVIEW_API_URL !== undefined) &&
-      !(await hasPreviewAccess(request, env))
+      url.origin !== env.PREVIEW_WEB_ORIGIN
     ) {
       return new Response(null, {
         status: 403,

@@ -8,6 +8,7 @@ export type ServerEnv = v.InferOutput<typeof serverEnvSchema>;
 export type ServerBindings = {
   HYPERDRIVE: Hyperdrive;
   PREVIEW_PROXY_TOKEN?: string;
+  PREVIEW_DATABASE_URL?: string;
   PREVIEW_TEST_PASSWORD?: string;
   SENTRY_ENVIRONMENT?: string;
   SENTRY_RELEASE?: string;
@@ -40,3 +41,16 @@ export const readServerEnv = (bindings: Readonly<object>): ServerEnv =>
   v.parse(serverEnvSchema, bindings);
 
 export const isServerDevelopment = (): boolean => import.meta.env.DEV;
+
+export function getDatabaseConnection(
+  bindings: Readonly<ServerBindings>,
+): string {
+  if (bindings.PREVIEW_PROXY_TOKEN === undefined)
+    return bindings.HYPERDRIVE.connectionString;
+  if (
+    bindings.PREVIEW_DATABASE_URL === undefined ||
+    bindings.PREVIEW_DATABASE_URL.length === 0
+  )
+    throw new Error("Missing the isolated API Preview database");
+  return bindings.PREVIEW_DATABASE_URL;
+}

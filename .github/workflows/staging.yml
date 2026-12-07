@@ -89,6 +89,8 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     environment: preview
+    outputs:
+      preview-url: ${{ steps.preview.outputs.url }}
     permissions:
       contents: read
       pull-requests: read
@@ -134,14 +136,10 @@ jobs:
         env:
           NEON_KEY: ${{ secrets.NEON_PREVIEW_API_KEY }}
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ACCESS_DOMAIN: ${{ vars.PREVIEW_ACCESS_DOMAIN }}
-          ACCESS_AUD: ${{ vars.PREVIEW_ACCESS_AUD }}
-          ACCESS_ID: ${{ secrets.PREVIEW_ACCESS_CLIENT_ID }}
-          ACCESS_SECRET: ${{ secrets.PREVIEW_ACCESS_CLIENT_SECRET }}
           SEED_KEY: ${{ secrets.PREVIEW_SEED_KEY }}
         run: |
           missing=()
-          for key in NEON_KEY CF_TOKEN ACCESS_DOMAIN ACCESS_AUD ACCESS_ID ACCESS_SECRET SEED_KEY; do
+          for key in NEON_KEY CF_TOKEN SEED_KEY; do
             if [[ -z "${!key}" ]]; then missing+=("$key"); fi
           done
           if (( ${#missing[@]} )); then
@@ -171,15 +169,29 @@ jobs:
           NEON_PREVIEW_DATABASE_URL: ${{ steps.neon.outputs.db_url }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          PREVIEW_ACCESS_DOMAIN: ${{ vars.PREVIEW_ACCESS_DOMAIN }}
-          PREVIEW_ACCESS_AUD: ${{ vars.PREVIEW_ACCESS_AUD }}
           PREVIEW_SEED_KEY: ${{ secrets.PREVIEW_SEED_KEY }}
       - name: Verify public origin, test session and API→Neon connection
         env:
           PREVIEW_URL: ${{ steps.preview.outputs.url }}
-          ACCESS_ID: ${{ secrets.PREVIEW_ACCESS_CLIENT_ID }}
-          ACCESS_SECRET: ${{ secrets.PREVIEW_ACCESS_CLIENT_SECRET }}
         run: bash .github/scripts/verify-pr-preview.sh
+
+  preview-comment:
+    name: Link the deployed Web Preview on the PR
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          persist-credentials: false
+      - name: Update the Preview link comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_URL: ${{ needs.deploy.outputs.preview-url }}
+        run: bash .github/scripts/upsert-web-preview-comment.sh
 
   migration-review-plan:
     name: Identify production migrations requiring approval
