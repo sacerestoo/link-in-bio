@@ -23,6 +23,7 @@ def test_substack_post_live_response_matches_contract():
     assert "published_at" in provider_data
     assert "slug" in provider_data
     assert response["target_type"] == "post"
+    assert as_str(provider_data.get("post_id")).isdigit()
     assert provider_data["slug"] == POST_SLUG
     assert as_str(provider_data["permalink"]).endswith(f"/p/{POST_SLUG}")
     assert provider_data["published_at"]

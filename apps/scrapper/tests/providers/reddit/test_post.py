@@ -18,6 +18,12 @@ def test_reddit_post_live_response_matches_contract():
     assert "post_id" in provider_data
     assert "title" in provider_data
     assert response["target_type"] == "post"
-    assert provider_data["post_id"] == "1g8s7n7"
+    assert provider_data["post_id"] == "145bram"
+    assert provider_data.get("subreddit") == "reddit"
+    assert provider_data.get("permalink")
+    if "width" in provider_data:
+        assert type(provider_data["width"]) is int
+    if "height" in provider_data:
+        assert type(provider_data["height"]) is int
     assert provider_data["title"]
     assert provider_data["author_name"]

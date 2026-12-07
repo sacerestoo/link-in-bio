@@ -15,6 +15,8 @@ def test_ghost_post_live_response_matches_contract():
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "ghost"
     provider_data = response["provider_data"]
+    if "reading_time_minutes" in provider_data:
+        assert type(provider_data["reading_time_minutes"]) is int
     assert "author_name" in provider_data
     assert "post_slug" in provider_data
     assert "published_at" in provider_data

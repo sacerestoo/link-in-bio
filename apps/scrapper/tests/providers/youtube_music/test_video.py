@@ -20,6 +20,8 @@ def test_youtube_music_video_live_response_matches_contract(mode, expected_fetch
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "youtube_music"
+    assert response["provider_data"].get("published_at")
+    assert response["provider_data"].get("channel_title")
     assert response["target_type"] == "video"
     assert response["fetcher"] == expected_fetcher
     provider_data = response["provider_data"]

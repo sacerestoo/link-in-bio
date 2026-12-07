@@ -32,5 +32,6 @@ def test_soundcloud_short_link_resolves_to_its_resource(mode, expected_fetcher):
     assert type(provider_data["followers_count"]) is int
     embed = provider_data["embed"]
     assert isinstance(embed, dict)
+    assert embed.get("width") == "100%"
     assert "player_url" in embed
     assert as_str(embed["player_url"]).startswith("https://w.soundcloud.com/player/")

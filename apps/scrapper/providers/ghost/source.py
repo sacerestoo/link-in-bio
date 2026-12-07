@@ -380,7 +380,11 @@ def _post_data(page: Any, metadata: ExtractedMetadata) -> dict[str, object]:
         ]
         if isinstance(tags, list)
         else [],
-        "reading_time_minutes": api.get("reading_time"),
+        **(
+            {"reading_time_minutes": reading_time}
+            if type(reading_time := api.get("reading_time")) is int
+            else {}
+        ),
         "content_html": content[:30_000],
         "content_api_used": bool(isinstance(page, GhostPage) and page.api_payload),
         "rss_url": urljoin(metadata["final_url"], "/rss/"),

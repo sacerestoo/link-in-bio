@@ -17,6 +17,7 @@ import {
 export const providerDataSchemasIR = {
   ghost: Type.Object(
     {
+      favicon_url: string,
       author_name: string,
       author_url: string,
       authors: Type.Optional(Type.Array(ghostAuthorSchema)),
@@ -143,6 +144,10 @@ export const providerDataSchemasIR = {
 
   instagram: Type.Object(
     {
+      comment_count_approximate: boolean,
+      follower_count_approximate: boolean,
+      like_count_approximate: boolean,
+      post_count_approximate: boolean,
       caption: string,
       comment_count: integer,
       follower_count: integer,

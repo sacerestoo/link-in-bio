@@ -55,7 +55,9 @@ export const soundCloudEmbedSchema = Type.Object(
     height: integer,
     player_url: string,
     thumbnail_url: string,
-    width: integer,
+    width: Type.Optional(
+      Type.Union([Type.Integer(), Type.String({ pattern: "^[0-9]+%$" })]),
+    ),
   },
   { additionalProperties: false },
 );

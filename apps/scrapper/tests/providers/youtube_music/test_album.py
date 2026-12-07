@@ -46,6 +46,7 @@ def test_youtube_music_album_live_response_matches_contract(
     assert provider_data["track_count"] > 0
     assert type(provider_data["year"]) is int
     assert provider_data["year"] > 0
+    assert type(provider_data.get("total_duration_approximate")) is bool
     assert type(provider_data["total_duration_seconds"]) is int
     assert provider_data["total_duration_seconds"] > 0
     assert isinstance(provider_data["artist_name"], str)

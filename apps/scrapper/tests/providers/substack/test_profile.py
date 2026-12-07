@@ -24,3 +24,4 @@ def test_substack_profile_live_response_matches_contract():
     assert provider_data["profile_url"] == LIVE_URL
     assert provider_data["display_name"] == "Scott Alexander"
     assert provider_data["publications"]
+    assert provider_data.get("profile_image_url")

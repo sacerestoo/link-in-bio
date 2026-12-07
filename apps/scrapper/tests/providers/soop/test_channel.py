@@ -33,6 +33,7 @@ def test_soop_channel_live_response_matches_contract(mode, expected_fetcher):
     assert "user_name" in provider_data
     assert response["target_type"] == "channel"
     assert response["fetcher"] == expected_fetcher
+    assert as_str(provider_data.get("station_no")).isdigit()
     assert provider_data["user_id"] == USER_ID
     assert isinstance(provider_data["user_name"], str) and provider_data["user_name"]
     assert (

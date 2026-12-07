@@ -41,6 +41,7 @@ def test_soundcloud_user_live_response_contains_profile_counts(mode, expected_fe
     assert type(provider_data["verified"]) is bool
     embed = provider_data["embed"]
     assert isinstance(embed, dict)
+    assert embed.get("width") == "100%"
     assert "author_name" in embed
     assert "player_url" in embed
     assert embed["author_name"] == "Forss"

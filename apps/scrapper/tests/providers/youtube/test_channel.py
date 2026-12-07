@@ -16,12 +16,17 @@ CHANNEL_ID = "UCXZCJLdBC09xxGZ6gcdrc6A"
     ("mode", "expected_fetcher"),
     (("fetcher", "Fetcher"), ("session", "FetcherSession")),
 )
-def test_youtube_channel_live_response_matches_contract(mode, expected_fetcher):
+@pytest.mark.parametrize(
+    "live_url", (LIVE_URL, LIVE_TARGET_URLS["youtube"]["reported_channel"])
+)
+def test_youtube_channel_live_response_matches_contract(
+    mode, expected_fetcher, live_url
+):
     response = process_metadata_request(
-        LIVE_URL, provider="youtube", target="channel", mode=mode
+        live_url, provider="youtube", target="channel", mode=mode
     )
 
-    assert_common_response(response, LIVE_URL)
+    assert_common_response(response, live_url)
     assert response["provider"] == "youtube"
     provider_data = response["provider_data"]
     assert "channel_id" in provider_data
@@ -30,7 +35,11 @@ def test_youtube_channel_live_response_matches_contract(mode, expected_fetcher):
     assert "subscriber_count" in provider_data
     assert response["target_type"] == "channel"
     assert response["fetcher"] == expected_fetcher
-    assert provider_data["channel_id"] == CHANNEL_ID
+    assert response["is_fallback"] is False
+    assert as_str(provider_data["channel_id"]).startswith("UC")
+    if live_url == LIVE_URL:
+        assert provider_data["channel_id"] == CHANNEL_ID
+    assert type(provider_data.get("video_count")) is int
     assert isinstance(provider_data["channel_title"], str)
     assert provider_data["channel_title"]
     assert type(provider_data["subscriber_count"]) is int

@@ -2,12 +2,14 @@ import type { Static } from "typebox";
 import { Value } from "typebox/value";
 import { providerDataSchemasAH } from "./provider-data/providers-a-h";
 import { providerDataSchemasIR } from "./provider-data/providers-i-r";
-import { providerDataSchemasSY } from "./provider-data/providers-s-y";
+import { providerDataSchemasPX } from "./provider-data/providers-p-x";
+import { providerDataSchemasY } from "./provider-data/providers-y";
 
 export const providerDataSchemas = {
   ...providerDataSchemasAH,
   ...providerDataSchemasIR,
-  ...providerDataSchemasSY,
+  ...providerDataSchemasPX,
+  ...providerDataSchemasY,
 } as const;
 
 export type ProviderDataByProvider = {

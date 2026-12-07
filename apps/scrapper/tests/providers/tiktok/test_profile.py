@@ -14,6 +14,8 @@ def test_tiktok_profile_live_response_matches_contract():
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "tiktok"
     provider_data = response["provider_data"]
+    assert provider_data.get("display_name")
+    assert provider_data.get("user_id")
     assert "avatar_url" in provider_data
     assert "bio" in provider_data
     assert "follower_count" in provider_data

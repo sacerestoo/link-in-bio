@@ -139,11 +139,13 @@ def extract_metadata(
 def extract_post_data(
     page: RedditPage, metadata: ExtractedMetadata
 ) -> dict[str, object]:
-    post = _post_info(page)
-    return {
-        **post,
-        "embed_html": str(page.payload.get("html", "")),
-        "thumbnail_url": str(page.payload.get("thumbnail_url", "")),
-        "width": page.payload.get("width"),
-        "height": page.payload.get("height"),
+    data: dict[str, object] = {
+        **_post_info(page),
+        "embed_html": str(page.payload.get("html") or ""),
+        "thumbnail_url": str(page.payload.get("thumbnail_url") or ""),
     }
+    for field in ("width", "height"):
+        value = page.payload.get(field)
+        if type(value) is int and value > 0:
+            data[field] = value
+    return data

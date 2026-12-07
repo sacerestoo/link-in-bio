@@ -358,13 +358,17 @@ def _embed_data(page: SoundCloudPage) -> dict[str, object]:
         "author_url": "author_url",
         "height": "height",
         "thumbnail_url": "thumbnail_url",
-        "width": "width",
     }
     embed = {
         output_key: page.oembed[input_key]
         for output_key, input_key in fields.items()
         if page.oembed.get(input_key) is not None
     }
+    width = page.oembed.get("width")
+    if type(width) is int or (
+        isinstance(width, str) and re.fullmatch(r"[0-9]+%", width)
+    ):
+        embed["width"] = width
     player_url = _player_url(_string(page.oembed.get("html")))
     if player_url:
         embed["player_url"] = player_url
