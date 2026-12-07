@@ -12,50 +12,47 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  release-pr:
+    name: Open or update release draft PR
+    if: vars.FOUNDLY_AUTO_RELEASE_PR == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 .github/scripts/upsert-staging-pr.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   verify:
     name: Validate release candidate
     uses: ./.github/workflows/ci.yml
 
-  deploy:
-    name: Deploy staging server
+  scrapper:
+    name: Verify Scrapper Preview
     needs: verify
-    # A skipped required check can count as passing. Emit a failure instead
-    # of skipping this job when CI did not succeed.
     if: ${{ always() }}
     runs-on: ubuntu-latest
     environment: staging
     outputs:
       scrapper-report: ${{ steps.scrapper-report.outputs.body }}
     steps:
-      - name: Require successful CI and enabled staging
+      - name: Require successful CI
         env:
           VERIFY_RESULT: ${{ needs.verify.result }}
-          STAGING_ENABLED: ${{ vars.FOUNDLY_STAGING_DEPLOY }}
         run: |
           if [ "$VERIFY_RESULT" != success ]; then
-            echo "Staging blocked: CI did not pass ($VERIFY_RESULT)."
+            echo "Preview verification blocked: CI did not pass ($VERIFY_RESULT)."
             exit 1
           fi
-          test "$STAGING_ENABLED" = true
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile
-      - name: Install Doppler CLI
-        uses: dopplerhq/cli-action@014df23b1329b615816a38eb5f473bb9000700b1 # v3
-      - name: Confirm this is the latest dev candidate
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dev" --jq .object.sha)"
-          test "$current" = "$GITHUB_SHA"
       - name: Detect Scrapper changes against main
         id: scrapper-changes
         run: |
@@ -73,6 +70,9 @@ jobs:
             fi
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Install Doppler CLI
+        if: steps.scrapper-changes.outputs.run == 'true'
+        uses: dopplerhq/cli-action@014df23b1329b615816a38eb5f473bb9000700b1 # v3
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         if: steps.scrapper-changes.outputs.run == 'true'
         with:
@@ -104,8 +104,39 @@ jobs:
           PREVIEW_OUTCOME: ${{ steps.scrapper-preview.outcome }}
           LIVE_OUTCOME: ${{ steps.scrapper-live.outcome }}
         run: python3 .github/scripts/report-scrapper-tests.py
-      - name: Reconfirm this is the latest dev candidate
-        if: steps.scrapper-changes.outputs.run == 'true'
+
+  deploy:
+    name: Deploy staging server
+    needs: verify
+    # A skipped required check can count as passing. Emit a failure instead
+    # of skipping this job when CI did not succeed.
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Require successful CI and enabled staging
+        env:
+          VERIFY_RESULT: ${{ needs.verify.result }}
+          STAGING_ENABLED: ${{ vars.FOUNDLY_STAGING_DEPLOY }}
+        run: |
+          if [ "$VERIFY_RESULT" != success ]; then
+            echo "Staging blocked: CI did not pass ($VERIFY_RESULT)."
+            exit 1
+          fi
+          test "$STAGING_ENABLED" = true
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - name: Install Doppler CLI
+        uses: dopplerhq/cli-action@014df23b1329b615816a38eb5f473bb9000700b1 # v3
+      - name: Confirm this is the latest dev candidate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -123,27 +154,10 @@ jobs:
       # Public HTTPS and provider redirects are checked during human staging
       # review. The zone currently rejects the hosted runner's HTTPS requests.
 
-  release-pr:
-    name: Prepare staging review PR
-    needs: deploy
-    if: vars.FOUNDLY_AUTO_RELEASE_PR == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - run: python3 .github/scripts/upsert-staging-pr.py
-        env:
-          GH_TOKEN: ${{ github.token }}
-
   scrapper-test-comment:
     name: Comment Scrapper results on release PR
-    needs: [deploy, release-pr]
-    if: always() && needs.deploy.outputs.scrapper-report != ''
+    needs: [scrapper, release-pr]
+    if: always() && needs.scrapper.outputs.scrapper-report != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -155,5 +169,5 @@ jobs:
       - name: Update Scrapper result table
         env:
           GH_TOKEN: ${{ github.token }}
-          SCRAPPER_TEST_REPORT: ${{ needs.deploy.outputs.scrapper-report }}
+          SCRAPPER_TEST_REPORT: ${{ needs.scrapper.outputs.scrapper-report }}
         run: python3 .github/scripts/upsert-scrapper-test-comment.py

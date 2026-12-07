@@ -77,7 +77,7 @@ def generated(base, head):
         section = section.replace(f"<!-- {key} -->", value)
     run_url = f"https://github.com/{REPO}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
     section = (
-        f"{BEGIN}\n[스테이징 배포 성공]({run_url}): `{head}` · 기본 브랜치: `{base}`\n\n"
+        f"{BEGIN}\n[스테이징 검사·배포 실행]({run_url}): `{head}` · 기본 브랜치: `{base}`\n\n"
         + section.rstrip()
         + f"\n{END}"
     )
