@@ -87,9 +87,7 @@ function CropSurface({
       data-bento-item-drag-cancel="true"
       className={cn(
         "pointer-events-auto absolute inset-0 z-20 flex size-full cursor-move! touch-none items-center justify-center overflow-visible bg-transparent text-sm font-medium text-muted-foreground",
-        shape === "circle"
-          ? "rounded-full"
-          : "rounded-(--bento-compact-radius) page-wide:rounded-(--bento-wide-radius)",
+        shape === "circle" ? "rounded-full" : "rounded-[inherit]",
       )}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -106,10 +104,10 @@ function CropSurface({
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute inset-0 z-20 border-[3px] border-black",
+          "pointer-events-none absolute inset-0 z-20",
           shape === "circle"
-            ? "rounded-full"
-            : "rounded-(--bento-compact-radius) page-wide:rounded-(--bento-wide-radius)",
+            ? "rounded-full border-[3px] border-black"
+            : "rounded-[inherit] inset-ring-3 inset-ring-black",
         )}
       />
     </Button>
@@ -274,7 +272,7 @@ export function ImageCropEditor({
     <div
       ref={editorRef}
       className={cn(
-        `pointer-events-none absolute inset-0`,
+        "pointer-events-none absolute inset-0 rounded-[inherit]",
         editor.isOpen ? "z-10000" : "",
       )}
     >

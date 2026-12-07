@@ -29,6 +29,13 @@ def test_twitch_profile_live_response_matches_contract(
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "twitch"
     provider_data = response["provider_data"]
+    assert set(provider_data).isdisjoint(
+        {
+            "broadcaster_type",
+            "created_at",
+            "offline_image_url",
+        }
+    )
     assert "follower_count" in provider_data
     assert "image_url" in provider_data
     assert "login" in provider_data
