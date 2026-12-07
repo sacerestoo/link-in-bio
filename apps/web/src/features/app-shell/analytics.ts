@@ -9,6 +9,22 @@ const consentCookie = "foundly_analytics_consent";
 const consentMaxAge = 180 * 24 * 60 * 60;
 const legacyConsentKey = "foundly:analytics-consent:v1";
 const productionOrigin = "https://foundly.cc";
+const consentBannerHosts = new Set([
+  "foundly.cc",
+  "staging.foundly.cc",
+  "localhost",
+  "127.0.0.1",
+]);
+
+export const openAnalyticsPreferences = "foundly:open-analytics-preferences";
+
+export const isAnalyticsConsentAvailable = (): boolean => {
+  return (
+    typeof window !== "undefined" &&
+    consentBannerHosts.has(window.location.hostname)
+  );
+};
+
 const staticPages = new Set([
   "/",
   "/blog",

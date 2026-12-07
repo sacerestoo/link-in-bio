@@ -1,5 +1,13 @@
 import AuthDialogLink from "@/lib/auth-dialog-link";
 import { Link } from "@tanstack/react-router";
+import { useSyncExternalStore } from "react";
+import {
+  isAnalyticsConsentAvailable,
+  openAnalyticsPreferences,
+} from "../analytics";
+
+const footerLink =
+  "transition-colors hover:text-foreground focus-visible:text-foreground";
 
 export function PublicFooter() {
   return (
@@ -22,20 +30,18 @@ export function PublicFooter() {
           <li>
             <Link
               to="/"
-              className="transition-colors hover:text-foreground focus-visible:text-foreground"
+              className={footerLink}
             >
               Home
             </Link>
           </li>
           <li>
-            <AuthDialogLink className="transition-colors hover:text-foreground focus-visible:text-foreground">
-              Sign in
-            </AuthDialogLink>
+            <AuthDialogLink className={footerLink}>Sign in</AuthDialogLink>
           </li>
           <li>
             <Link
               to="/privacy"
-              className="transition-colors hover:text-foreground focus-visible:text-foreground"
+              className={footerLink}
             >
               Privacy
             </Link>
@@ -43,15 +49,16 @@ export function PublicFooter() {
           <li>
             <Link
               to="/terms"
-              className="transition-colors hover:text-foreground focus-visible:text-foreground"
+              className={footerLink}
             >
               Terms
             </Link>
           </li>
+          <ManageCookieItem />
           <li>
             <a
               href="mailto:support@foundly.cc"
-              className="transition-colors hover:text-foreground focus-visible:text-foreground"
+              className={footerLink}
             >
               Contact
             </a>
@@ -59,7 +66,7 @@ export function PublicFooter() {
           <li>
             <Link
               to="/blog"
-              className="transition-colors hover:text-foreground focus-visible:text-foreground"
+              className={footerLink}
             >
               Blog
             </Link>
@@ -67,7 +74,7 @@ export function PublicFooter() {
           <li>
             <Link
               to="/changelog"
-              className="transition-colors hover:text-foreground focus-visible:text-foreground"
+              className={footerLink}
             >
               Changelog
             </Link>
@@ -99,5 +106,33 @@ export function PublicFooter() {
         </p>
       </div>
     </footer>
+  );
+}
+
+const subscribeToHost = () => () => {};
+const readServerHostAvailability = () => false;
+
+function ManageCookieItem() {
+  const available = useSyncExternalStore(
+    subscribeToHost,
+    isAnalyticsConsentAvailable,
+    readServerHostAvailability,
+  );
+  if (!available) return null;
+
+  return (
+    <li>
+      <button
+        type="button"
+        className={`cursor-pointer ${footerLink}`}
+        onClick={(event) => {
+          event.currentTarget.dispatchEvent(
+            new Event(openAnalyticsPreferences, { bubbles: true }),
+          );
+        }}
+      >
+        Manage cookie
+      </button>
+    </li>
   );
 }

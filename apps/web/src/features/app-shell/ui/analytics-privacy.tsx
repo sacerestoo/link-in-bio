@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouterState } from "@tanstack/react-router";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
+  isAnalyticsConsentAvailable,
   migrateLegacyAnalyticsConsent,
+  openAnalyticsPreferences,
   readAnalyticsConsent,
   storeAnalyticsConsent,
   updateGoogleAnalytics,
@@ -12,19 +14,12 @@ import { AnalyticsConsentDrawer } from "./analytics-consent-drawer";
 
 const measurementId = "G-PJVJFC2WN6";
 const consentChanged = "foundly:analytics-consent-changed";
-const previewAndProductionHosts = new Set([
-  "foundly.cc",
-  "staging.foundly.cc",
-  "localhost",
-  "127.0.0.1",
-]);
 type Choice = NonNullable<ReturnType<typeof readAnalyticsConsent>>;
 type Snapshot = Choice | "undecided" | "unavailable";
 let consentChannel: BroadcastChannel | undefined;
 
 function readBrowserSnapshot(): Snapshot {
-  const { hostname } = window.location;
-  if (!previewAndProductionHosts.has(hostname)) {
+  if (!isAnalyticsConsentAvailable()) {
     return "unavailable";
   }
   return readAnalyticsConsent() ?? "undecided";
@@ -60,6 +55,19 @@ export function AnalyticsPrivacy() {
     readServerSnapshot,
   );
   const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const preferenceTrigger = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    function handleOpen(event: Event) {
+      if (!(event.target instanceof HTMLButtonElement)) return;
+      preferenceTrigger.current = event.target;
+      setPreferencesOpen(true);
+    }
+
+    window.addEventListener(openAnalyticsPreferences, handleOpen);
+    return () => {
+      window.removeEventListener(openAnalyticsPreferences, handleOpen);
+    };
+  }, []);
 
   useEffect(() => {
     if (readBrowserSnapshot() !== "unavailable")
@@ -75,8 +83,6 @@ export function AnalyticsPrivacy() {
     );
   }, [snapshot, pathname]);
 
-  if (snapshot === "unavailable") return null;
-
   function selectChoice(next: Choice) {
     storeAnalyticsConsent(next);
     window.dispatchEvent(new Event(consentChanged));
@@ -84,19 +90,21 @@ export function AnalyticsPrivacy() {
     // oxlint-disable-next-line unicorn/require-post-message-target-origin
     consentChannel?.postMessage(null);
     setPreferencesOpen(false);
+    preferenceTrigger.current?.focus({ preventScroll: true });
+    preferenceTrigger.current = null;
   }
+
+  if (snapshot === "unavailable") return null;
 
   return (
     <AnalyticsConsentDrawer
       open={snapshot === "undecided" || preferencesOpen}
+      focusOnOpen={preferencesOpen}
       onAllow={() => {
         selectChoice("allow");
       }}
       onDeny={() => {
         selectChoice("deny");
-      }}
-      onOpen={() => {
-        setPreferencesOpen(true);
       }}
     />
   );
