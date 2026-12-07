@@ -1,28 +1,25 @@
 "use client";
 
-import { useRouterState } from "@tanstack/react-router";
-import { useEffect, useState, useSyncExternalStore } from "react";
 import {
+  isAnalyticsConsentAvailable,
+  migrateLegacyAnalyticsConsent,
+  openAnalyticsPreferences,
   readAnalyticsConsent,
   storeAnalyticsConsent,
   updateGoogleAnalytics,
-} from "../analytics";
-import { AnalyticsConsentDrawer } from "./analytics-consent-drawer";
+} from "@foundly/analytics";
+import { Button } from "@foundly/ui/components/button";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 
 const measurementId = "G-PJVJFC2WN6";
 const consentChanged = "foundly:analytics-consent-changed";
-const previewAndProductionHosts = new Set([
-  "foundly.cc",
-  "staging.foundly.cc",
-  "localhost",
-  "127.0.0.1",
-]);
 type Choice = NonNullable<ReturnType<typeof readAnalyticsConsent>>;
 type Snapshot = Choice | "undecided" | "unavailable";
+let consentChannel: BroadcastChannel | undefined;
 
 function readBrowserSnapshot(): Snapshot {
-  const { hostname } = window.location;
-  if (!previewAndProductionHosts.has(hostname)) {
+  if (!isAnalyticsConsentAvailable()) {
     return "unavailable";
   }
   return readAnalyticsConsent() ?? "undecided";
@@ -33,11 +30,31 @@ function readServerSnapshot(): Snapshot {
 }
 
 function subscribe(onChange: () => void): () => void {
+  if (typeof BroadcastChannel !== "undefined") {
+    consentChannel ??= new BroadcastChannel(consentChanged);
+    consentChannel.addEventListener("message", onChange);
+  }
+  window.addEventListener("focus", onChange);
   window.addEventListener("storage", onChange);
   window.addEventListener(consentChanged, onChange);
   return () => {
+    consentChannel?.removeEventListener("message", onChange);
+    window.removeEventListener("focus", onChange);
     window.removeEventListener("storage", onChange);
     window.removeEventListener(consentChanged, onChange);
+  };
+}
+
+function subscribeToPreferenceOpens(
+  onOpen: (trigger: HTMLButtonElement) => void,
+): () => void {
+  function handleOpen(event: Event) {
+    if (event.target instanceof HTMLButtonElement) onOpen(event.target);
+  }
+
+  window.addEventListener(openAnalyticsPreferences, handleOpen);
+  return () => {
+    window.removeEventListener(openAnalyticsPreferences, handleOpen);
   };
 }
 
@@ -50,7 +67,16 @@ export function AnalyticsPrivacy() {
     readBrowserSnapshot,
     readServerSnapshot,
   );
-  const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [preferenceTrigger, setPreferenceTrigger] =
+    useState<HTMLButtonElement | null>(null);
+  const titleId = useId();
+
+  useEffect(() => subscribeToPreferenceOpens(setPreferenceTrigger), []);
+
+  useEffect(() => {
+    if (readBrowserSnapshot() !== "unavailable")
+      migrateLegacyAnalyticsConsent();
+  }, []);
 
   useEffect(() => {
     if (snapshot === "unavailable") return;
@@ -61,26 +87,71 @@ export function AnalyticsPrivacy() {
     );
   }, [snapshot, pathname]);
 
-  if (snapshot === "unavailable") return null;
-
   function selectChoice(next: Choice) {
     storeAnalyticsConsent(next);
     window.dispatchEvent(new Event(consentChanged));
-    setPreferencesOpen(false);
+    // BroadcastChannel is already scoped to the current origin.
+    // oxlint-disable-next-line unicorn/require-post-message-target-origin
+    consentChannel?.postMessage(null);
+    preferenceTrigger?.focus({ preventScroll: true });
+    setPreferenceTrigger(null);
   }
 
+  if (snapshot !== "undecided" && preferenceTrigger === null) return null;
+
   return (
-    <AnalyticsConsentDrawer
-      open={snapshot === "undecided" || preferencesOpen}
-      onAllow={() => {
-        selectChoice("allow");
+    <section
+      ref={(element) => {
+        if (preferenceTrigger !== null) element?.focus({ preventScroll: true });
       }}
-      onDeny={() => {
-        selectChoice("deny");
-      }}
-      onOpen={() => {
-        setPreferencesOpen(true);
-      }}
-    />
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-100007 mx-auto max-h-[calc(100dvh-2rem)] max-w-sm overflow-y-auto rounded-2xl border border-border bg-background px-5 py-4 shadow-xl"
+    >
+      <div
+        aria-hidden="true"
+        className="mx-auto mb-3 h-1 w-8 rounded-full bg-border sm:hidden"
+      />
+      <h2
+        id={titleId}
+        className="text-base font-semibold"
+      >
+        Analytics cookies
+      </h2>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+        Allow Google Analytics cookies to help us measure visits. You can change
+        it anytime under Manage cookie.{" "}
+        <Link
+          to="/privacy"
+          className="text-foreground underline underline-offset-4"
+        >
+          Privacy policy
+        </Link>
+      </p>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <Button
+          type="button"
+          variant="secondary"
+          size="xl"
+          className="text-foreground"
+          onClick={() => {
+            selectChoice("deny");
+          }}
+        >
+          Deny
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          size="xl"
+          className="text-foreground"
+          onClick={() => {
+            selectChoice("allow");
+          }}
+        >
+          Allow
+        </Button>
+      </div>
+    </section>
   );
 }

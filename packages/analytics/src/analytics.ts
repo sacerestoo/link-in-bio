@@ -5,8 +5,26 @@ type AnalyticsWindow = Window & {
   gtag?: GoogleTag;
 };
 
-const consentKey = "foundly:analytics-consent:v1";
+const consentCookie = "foundly_analytics_consent";
+const consentMaxAge = 180 * 24 * 60 * 60;
+const legacyConsentKey = "foundly:analytics-consent:v1";
 const productionOrigin = "https://foundly.cc";
+const consentBannerHosts = new Set([
+  "foundly.cc",
+  "staging.foundly.cc",
+  "localhost",
+  "127.0.0.1",
+]);
+
+export const openAnalyticsPreferences = "foundly:open-analytics-preferences";
+
+export const isAnalyticsConsentAvailable = (): boolean => {
+  return (
+    typeof window !== "undefined" &&
+    consentBannerHosts.has(window.location.hostname)
+  );
+};
+
 const staticPages = new Set([
   "/",
   "/blog",
@@ -32,25 +50,69 @@ const safePageDefaults = {
 let fallbackConsent: AnalyticsConsent | null = null;
 let activeTag: { id: string; lastPath?: string } | undefined;
 
+function parseConsent(
+  value: string | null | undefined,
+): AnalyticsConsent | null {
+  return value === "allow" || value === "deny" ? value : null;
+}
+
+function readConsentCookie(): AnalyticsConsent | null {
+  try {
+    const prefix = `${consentCookie}=`;
+    const entry = document.cookie
+      .split(";")
+      .map((part) => part.trimStart())
+      .find((part) => part.startsWith(prefix));
+    return parseConsent(entry?.slice(prefix.length));
+  } catch {
+    return null;
+  }
+}
+
+function readLegacyConsent(): AnalyticsConsent | null {
+  try {
+    return parseConsent(window.localStorage.getItem(legacyConsentKey));
+  } catch {
+    return null;
+  }
+}
+
+function clearLegacyConsent(): void {
+  try {
+    window.localStorage.removeItem(legacyConsentKey);
+  } catch {
+    // Browser storage can be unavailable.
+  }
+}
+
+function saveConsentCookie(choice: AnalyticsConsent): boolean {
+  try {
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${consentCookie}=${choice}; Max-Age=${consentMaxAge}; Path=/; SameSite=Lax${secure}`;
+    return readConsentCookie() === choice;
+  } catch {
+    return false;
+  }
+}
+
 export const readAnalyticsConsent = (): AnalyticsConsent | null => {
   if (typeof window === "undefined") return null;
-  try {
-    const value = window.localStorage.getItem(consentKey);
-    return value === "allow" || value === "deny" ? value : fallbackConsent;
-  } catch {
-    return fallbackConsent;
-  }
+  return fallbackConsent ?? readConsentCookie() ?? readLegacyConsent();
+};
+
+export const migrateLegacyAnalyticsConsent = (): void => {
+  const legacy = readLegacyConsent();
+  if (
+    legacy !== null &&
+    (readConsentCookie() !== null || saveConsentCookie(legacy))
+  )
+    clearLegacyConsent();
 };
 
 export const storeAnalyticsConsent = (choice: AnalyticsConsent): void => {
   if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(consentKey, choice);
-    fallbackConsent = null;
-  } catch {
-    fallbackConsent = choice;
-    // The current document still honors the choice when persistence is blocked.
-  }
+  fallbackConsent = saveConsentCookie(choice) ? null : choice;
+  clearLegacyConsent();
 };
 
 function analyticsPath(path: string): string | undefined {

@@ -1,14 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-function installBrowser(origin = "https://foundly.cc") {
+function installBrowser(
+  origin = "https://foundly.cc",
+  allowCookieWrites = true,
+) {
   const appended: HTMLScriptElement[] = [];
   const cookies: string[] = [];
+  const storedCookies = new Map<string, string>();
   const storage = new Map<string, string>();
   const browser = {
-    location: { origin },
+    location: { origin, protocol: new URL(origin).protocol },
     localStorage: {
       getItem: (key: string) => storage.get(key) ?? null,
-      setItem: (key: string, value: string) => storage.set(key, value),
+      removeItem: (key: string) => storage.delete(key),
     },
     dataLayer: [] as IArguments[],
     "ga-disable-G-ABC123": undefined as boolean | undefined,
@@ -18,15 +22,20 @@ function installBrowser(origin = "https://foundly.cc") {
     createElement: vi.fn(() => ({})),
     head: { appendChild: (script: HTMLScriptElement) => appended.push(script) },
     get cookie() {
-      return cookies.join("; ");
+      return [...storedCookies.values()].join("; ");
     },
     set cookie(value: string) {
       cookies.push(value);
+      if (!allowCookieWrites) return;
+      const pair = value.split(";", 1)[0] ?? "";
+      const name = pair.split("=", 1)[0] ?? "";
+      if (value.includes("Max-Age=0")) storedCookies.delete(name);
+      else storedCookies.set(name, pair);
     },
   });
-  return { appended, browser, cookies };
+  return { appended, browser, cookies, storage };
 }
-const loadAnalytics = () => import("@/features/app-shell/analytics");
+const loadAnalytics = () => import("../src/analytics");
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -128,6 +137,7 @@ describe("GA4 privacy controls", () => {
     expect(browser["ga-disable-G-ABC123"]).toBe(true);
     expect(browser.dataLayer).toHaveLength(queued);
     expect(cookies).toEqual([
+      "foundly_analytics_consent=deny; Max-Age=15552000; Path=/; SameSite=Lax; Secure",
       "_ga=; Max-Age=0; Path=/; Secure",
       "_ga=; Max-Age=0; Path=/; Secure; Domain=foundly.cc",
       "_ga_ABC123=; Max-Age=0; Path=/; Secure",
@@ -147,8 +157,28 @@ describe("GA4 privacy controls", () => {
     expect(browser.dataLayer).toEqual([]);
   });
 
-  it("honors the current choice when browser storage throws", async () => {
-    const { browser } = installBrowser();
+  it("moves earlier choices into a host-only preference cookie without overriding a newer choice", async () => {
+    const { cookies, storage } = installBrowser();
+    const analytics = await loadAnalytics();
+    const legacy = "foundly:analytics-consent:v1";
+    storage.set(legacy, "allow");
+    expect(analytics.readAnalyticsConsent()).toBe("allow");
+    analytics.migrateLegacyAnalyticsConsent();
+    expect(storage.has(legacy)).toBe(false);
+    expect(cookies).toEqual([
+      "foundly_analytics_consent=allow; Max-Age=15552000; Path=/; SameSite=Lax; Secure",
+    ]);
+
+    analytics.storeAnalyticsConsent("deny");
+    storage.set(legacy, "allow");
+    analytics.migrateLegacyAnalyticsConsent();
+    expect(storage.has(legacy)).toBe(false);
+    expect(analytics.readAnalyticsConsent()).toBe("deny");
+    expect(cookies).toHaveLength(2);
+  });
+
+  it("honors the current choice when cookies and browser storage are unavailable", async () => {
+    const { browser } = installBrowser("https://foundly.cc", false);
     Object.defineProperty(browser, "localStorage", {
       get: () => {
         throw new Error("storage unavailable");

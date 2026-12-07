@@ -83,8 +83,8 @@ sell personal information.
 ### Cookies and similar technologies
 
 We use essential cookies and similar technologies for sign-in, security, and
-account flows. We also store your analytics choice in your browser so we can
-respect it on later visits.
+account flows. A Foundly preference cookie stores only your analytics choice for
+up to 180 days so we can respect it on later visits.
 
 If you allow analytics cookies, we use Google Analytics 4 on foundly.cc to
 measure page visits and understand how the site is used. Google may process
@@ -94,8 +94,8 @@ use it for personalized advertising. See
 [how Google uses data from sites that use its services](https://policies.google.com/technologies/partner-sites).
 
 Google Analytics does not load before you allow it. You can deny analytics or
-change your choice at any time using **Cookie settings**. Denying analytics does
-not affect access to the site. Third-party providers and websites linked or
+change your choice using **Manage cookie** in the site footer. Denying analytics
+does not affect access to the site. Third-party providers and websites linked or
 displayed from a page may use their own cookies or similar technologies under
 their own policies.
 
