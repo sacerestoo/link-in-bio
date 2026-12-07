@@ -1,63 +1,58 @@
 name: Staging
 
 on:
-  push:
-    branches: [dev]
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
 
 permissions:
   contents: read
 
+env:
+  CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+  RELEASE_PR_NUMBER: ${{ github.event.pull_request.number }}
+
 concurrency:
-  group: foundly-staging
+  # A fork or unrelated PR must not replace the queued release run.
+  group: >-
+    ${{ github.head_ref == 'dev' &&
+    github.event.pull_request.head.repo.full_name == github.repository &&
+    'foundly-staging' ||
+    format('foundly-staging-pr-{0}', github.event.pull_request.number) }}
   cancel-in-progress: false
 
 jobs:
-  release-pr:
-    name: Open or update release draft PR
-    if: vars.FOUNDLY_AUTO_RELEASE_PR == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - run: python3 .github/scripts/upsert-staging-pr.py
-        env:
-          GH_TOKEN: ${{ github.token }}
-
   verify:
     name: Validate release candidate
+    if: >-
+      github.repository == 'sacerestoo/link-in-bio' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'dev' && github.base_ref == 'main'
     uses: ./.github/workflows/ci.yml
+    with:
+      checkout-ref: ${{ github.event.pull_request.head.sha }}
 
   scrapper:
-    name: Verify Scrapper Preview
+    name: Run Scrapper Preview tests
     needs: verify
-    if: ${{ always() }}
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-latest
     environment: staging
     outputs:
       scrapper-report: ${{ steps.scrapper-report.outputs.body }}
     steps:
-      - name: Require successful CI
-        env:
-          VERIFY_RESULT: ${{ needs.verify.result }}
-        run: |
-          if [ "$VERIFY_RESULT" != success ]; then
-            echo "Preview verification blocked: CI did not pass ($VERIFY_RESULT)."
-            exit 1
-          fi
       - uses: actions/checkout@v4
         with:
+          ref: ${{ env.CANDIDATE_SHA }}
           fetch-depth: 0
           persist-credentials: false
       - name: Detect Scrapper changes against main
         id: scrapper-changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           echo "SCRAPPER_REPORT_DIR=$RUNNER_TEMP/foundly-scrapper-tests" >> "$GITHUB_ENV"
-          if git diff --quiet origin/main "$GITHUB_SHA" -- \
+          if git diff --quiet --merge-base "$BASE_SHA" "$CANDIDATE_SHA" -- \
             apps/scrapper packages/contracts tooling/sync-provider-data-contract.ts \
             scripts/sync-provider-data-contract.ts .github/scripts/run-scrapper-live.py \
             .github/scripts/report-scrapper-tests.py \
@@ -84,7 +79,8 @@ jobs:
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
           SCRAPPER_LIVE_WORKERS: ${{ vars.SCRAPPER_LIVE_WORKERS || '4' }}
-        run: python3 .github/scripts/run-scrapper-live.py --preview-live
+        # Vercel Preview is built from the PR head, not GitHub's merge ref.
+        run: GITHUB_SHA="$CANDIDATE_SHA" python3 .github/scripts/run-scrapper-live.py --preview-live
       - name: Publish Scrapper test results
         id: scrapper-report
         if: always() && steps.scrapper-changes.outputs.run == 'true'
@@ -93,26 +89,22 @@ jobs:
         run: python3 .github/scripts/report-scrapper-tests.py
 
   deploy:
-    name: Deploy staging server
+    name: Apply migrations and deploy staging Workers
     needs: verify
-    # A skipped required check can count as passing. Emit a failure instead
-    # of skipping this job when CI did not succeed.
-    if: ${{ always() }}
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-latest
     environment: staging
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
-      - name: Require successful CI and enabled staging
+      - name: Require enabled staging
         env:
-          VERIFY_RESULT: ${{ needs.verify.result }}
           STAGING_ENABLED: ${{ vars.FOUNDLY_STAGING_DEPLOY }}
-        run: |
-          if [ "$VERIFY_RESULT" != success ]; then
-            echo "Staging blocked: CI did not pass ($VERIFY_RESULT)."
-            exit 1
-          fi
-          test "$STAGING_ENABLED" = true
+        run: test "$STAGING_ENABLED" = true
       - uses: actions/checkout@v4
         with:
+          ref: ${{ env.CANDIDATE_SHA }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -128,11 +120,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dev" --jq .object.sha)"
-          test "$current" = "$GITHUB_SHA"
+          test "$current" = "$CANDIDATE_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$RELEASE_PR_NUMBER" |
+            jq -e --arg sha "$CANDIDATE_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              .state == "open" and .head.sha == $sha and
+              .head.ref == "dev" and .head.repo.full_name == $repo and
+              .base.ref == "main" and .base.repo.full_name == $repo
+            ' >/dev/null
       - name: Migrate Neon and deploy staging Workers
-        run:
-          doppler run --no-fallback -- bun --no-env-file
-          tooling/deploy-staging.ts
+        run: >-
+          GITHUB_SHA="$CANDIDATE_SHA" doppler run --no-fallback --
+          bun --no-env-file tooling/deploy-staging.ts
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -141,9 +139,37 @@ jobs:
       # Public HTTPS and provider redirects are checked during human staging
       # review. The zone currently rejects the hosted runner's HTTPS requests.
 
+  # Keep the existing required check names, and fail them if a job was
+  # skipped (such as a PR from a fork or from a branch other than dev).
+  deploy-check:
+    name: Deploy staging server
+    needs: [verify, deploy]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a successful staging deployment
+        env:
+          CI_RESULT: ${{ needs.verify.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+        run: |
+          test "$CI_RESULT" = success && test "$DEPLOY_RESULT" = success
+
+  scrapper-check:
+    name: Verify Scrapper Preview
+    needs: [verify, scrapper]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful Scrapper verification
+        env:
+          CI_RESULT: ${{ needs.verify.result }}
+          SCRAPPER_RESULT: ${{ needs.scrapper.result }}
+        run: |
+          test "$CI_RESULT" = success && test "$SCRAPPER_RESULT" = success
+
   scrapper-test-comment:
     name: Comment Scrapper results on release PR
-    needs: [scrapper, release-pr]
+    needs: scrapper
     if: always() && needs.scrapper.outputs.scrapper-report != ''
     runs-on: ubuntu-latest
     permissions:
@@ -152,6 +178,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ env.CANDIDATE_SHA }}
           persist-credentials: false
       - name: Update Scrapper result table
         env:

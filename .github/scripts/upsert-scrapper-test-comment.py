@@ -30,22 +30,32 @@ def write_comment(path, method, body):
 
 
 def main():
-    sha = os.environ["GITHUB_SHA"]
+    sha = os.environ.get("CANDIDATE_SHA", "")
+    pr_number = os.environ.get("RELEASE_PR_NUMBER", "")
     if (
         os.environ.get("GITHUB_REPOSITORY") != REPO
-        or os.environ.get("GITHUB_REF") != "refs/heads/dev"
+        or os.environ.get("GITHUB_EVENT_NAME") != "pull_request"
+        or not re.fullmatch(r"[1-9][0-9]*", pr_number)
+        or os.environ.get("GITHUB_REF") != f"refs/pull/{pr_number}/merge"
         or not re.fullmatch(r"[0-9a-f]{40}", sha)
     ):
-        raise SystemExit("Expected a Foundly dev candidate.")
+        raise SystemExit("Expected a Foundly dev-to-main pull request.")
     if api("git/ref/heads/dev")["object"]["sha"] != sha:
         print("A newer dev candidate superseded this test result.")
         return
-    prs = api("pulls?state=open&base=main&head=sacerestoo%3Adev")
-    matches = [pr for pr in prs if pr["head"]["sha"] == sha]
-    if len(matches) != 1:
-        print("No unique open release PR for this exact candidate.")
+    number = int(pr_number)
+    pr = api(f"pulls/{number}")
+    head, base = pr["head"], pr["base"]
+    if (
+        pr["state"] != "open"
+        or head["sha"] != sha
+        or head["ref"] != "dev"
+        or (head["repo"] or {}).get("full_name") != REPO
+        or base["ref"] != "main"
+        or (base["repo"] or {}).get("full_name") != REPO
+    ):
+        print("This pull request no longer matches the candidate.")
         return
-    number = int(matches[0]["number"])
     comments = api(f"issues/{number}/comments?per_page=100")
     existing = next(
         (

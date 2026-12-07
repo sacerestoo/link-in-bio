@@ -16,14 +16,3 @@ fi
   uv run --extra lint ruff check .
   uv run --extra lint ruff format --check .
 )
-
-vp run -r --concurrency-limit 1 test
-bun run check:fix
-bun run check:tailwind-canonical-classes
-
-if [ -n "$(git status --porcelain)" ]; then
-  echo "Quality fixes changed files. Commit them, then run push again."
-  exit 1
-fi
-
-vp run -r build

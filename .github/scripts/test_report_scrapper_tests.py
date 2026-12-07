@@ -26,7 +26,7 @@ class ReportScrapperTests(unittest.TestCase):
                 "os.environ",
                 {
                     "SCRAPPER_REPORT_DIR": directory,
-                    "GITHUB_SHA": "a" * 40,
+                    "CANDIDATE_SHA": "a" * 40,
                     "GITHUB_RUN_ID": "1",
                     "LIVE_OUTCOME": "failure",
                     "GITHUB_OUTPUT": str(root / "output"),

@@ -79,7 +79,7 @@ def live_lines(path):
 
 def main():
     reports = Path(os.environ["SCRAPPER_REPORT_DIR"])
-    sha = os.environ["GITHUB_SHA"]
+    sha = os.environ["CANDIDATE_SHA"]
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise SystemExit("Invalid candidate revision.")
     run = int(os.environ["GITHUB_RUN_ID"])
