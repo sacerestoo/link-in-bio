@@ -151,7 +151,9 @@ jobs:
         id: plan
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: python3 .github/scripts/production-migration-review.py plan "$BASE_SHA" "$CANDIDATE_SHA"
+        run:
+          python3 .github/scripts/production-migration-review.py plan
+          "$BASE_SHA" "$CANDIDATE_SHA"
 
   migration-review:
     name: Approve destructive production migrations
