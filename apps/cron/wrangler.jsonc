@@ -20,6 +20,6 @@
     },
   ],
   "r2_buckets": [{ "binding": "R2_BUCKET", "bucket_name": "foundly" }],
-  // Local settings and secrets go in .env.local; Deploy loads production
+  // Local settings and secrets come from Doppler; Deploy loads production
   // secrets with `wrangler secret bulk`.
 }

@@ -3,9 +3,10 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, lazyPlugins } from "vite-plus";
+import { localWorkerVars } from "../../tooling/doppler-env.ts";
 import { blogPrerenderPaths } from "./src/features/blog/blog-posts";
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   return {
     server: { host: "localhost", port: 3000, strictPort: true },
     build: {
@@ -34,7 +35,10 @@ export default defineConfig(({ mode }) => {
             cloudflare({
               inspectorPort: 0,
               viteEnvironment: { name: "ssr" },
-              config: { main: "./src/server.ts" },
+              config: {
+                main: "./src/server.ts",
+                vars: localWorkerVars(process.env, command, mode),
+              },
             }),
             tanstackStart({
               srcDirectory: "src",
@@ -49,6 +53,7 @@ export default defineConfig(({ mode }) => {
                 { path: "/privacy", prerender: { enabled: true } },
                 { path: "/changelog", prerender: { enabled: true } },
                 ...blogPrerenderPaths.map((path) => ({
+                  envDir: mode === "development" ? false : undefined,
                   path,
                   prerender: { enabled: true },
                 })),

@@ -98,8 +98,8 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
   `SERVER` service binding.
 - Root `bun run dev` starts web on port 3000, server on port 3001 and the token
   manager on port 3003 as separate local Workers; their bindings connect them.
-- Start the Python Scrapper app separately from the monorepo root with
-  `uv run --env-file apps/scrapper/.env.local -- vercel dev --listen 3002 apps/scrapper`.
+- Start Scrapper separately with `bun run dev:scrapper` and Cron with
+  `bun run dev:cron` from the monorepo root.
 - Put domain Hono routers in `apps/server/src/http/<domain>.ts`. Route handlers
   coordinate domain logic and call `packages/db` repositories directly; focused
   external-integration helpers live directly in `apps/server/src/`. Do not add a
@@ -126,18 +126,18 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
   the root `.env.example`, web settings in `apps/web/.env.example`, server
   settings in `apps/server/.env.example`, token-manager settings in
   `apps/token-manager/.env.example`, and cron settings in
-  `apps/cron/.env.example`. Put real local values in the matching `.env.local`
-  file. Never copy `NEON_API_KEY` into an app env file.
+  `apps/cron/.env.example`. Store real local values in Doppler `foundly/dev`;
+  keep `NEON_API_KEY` under the `ROOT__` prefix only.
 - To add an app setting, update its env schema and matching `.env.example`; for
-  a plain Worker value, also update `wrangler.jsonc` vars. Local settings go in
-  matching `.env.local` files or Doppler `foundly/dev`. Production Worker
-  settings live in Doppler `foundly/prd` under the `WEB__`, `SERVER__`, `CRON__`
-  and `TOKEN_MANAGER__` prefixes. GitHub Actions authenticates with a scoped
-  `DOPPLER_TOKEN` from the GitHub `production` environment and never reads
-  per-app GitHub secrets. It validates Worker settings against the env examples
-  and passes each Worker only its own settings with
-  `wrangler deploy --secrets-file`. `bun run check:env` fails when schemas and
-  examples drift. Never commit a real secret.
+  a plain Worker value, also update `wrangler.jsonc` vars. Use the
+  Doppler-backed Bun commands for local development; no dotenv file is required.
+  Production Worker settings live in Doppler `foundly/prd` under the `WEB__`,
+  `SERVER__`, `CRON__` and `TOKEN_MANAGER__` prefixes. GitHub Actions
+  authenticates with a scoped `DOPPLER_TOKEN` from the GitHub `production`
+  environment and never reads per-app GitHub secrets. It validates Worker
+  settings against the env examples and passes each Worker only its own settings
+  with `wrangler deploy --secrets-file`. `bun run check:env` fails when schemas
+  and examples drift. Never commit a real secret.
 
 ## Database migrations and data preservation
 

@@ -141,22 +141,15 @@ Instagram과 X 프로필 수치는 JSON 숫자로 제공하고, 축약된 원본
 
 ## 로컬 실행
 
-Vercel CLI가 필요합니다. Scrapper 프로젝트의 root directory가
-`apps/scrapper`이므로 monorepo 루트에서 로컬 환경 변수를 전달해 개발 서버를
-시작합니다.
+Doppler에 로그인한 뒤 모노레포 루트에서 실행합니다.
 
-    uv python install 3.12
-    uv venv --python 3.12 apps/scrapper/.venv
-    source apps/scrapper/.venv/bin/activate
-    uv pip install -e apps/scrapper
-    uv run --env-file apps/scrapper/.env.local -- vercel dev --listen 3002 apps/scrapper
+    bun run dev:scrapper
 
-개발 서버는 `http://localhost:3002`에서 실행됩니다.
+개발 서버는 `http://localhost:3002`에서 실행됩니다. Vercel의 로컬 개발 명령과
+같은 Python 서버를 사용하며, 환경 변수는 Doppler `foundly/dev`의 `SCRAPPER__`
+설정에서 가져옵니다.
 
 ## 배포
-
-로컬에서는 루트의 `bun run dev:scrapper:doppler`로 Doppler 값을 주입할 수도
-있습니다. Vercel의 개발 명령은 전달받은 환경 변수를 사용합니다.
 
 Scrapper 전용 `SENTRY_DSN`을 설정하면 예상치 못한 오류만 Sentry Issues와 Logs로
 전송됩니다. 요청 URL, 토큰, 데이터는 수집하지 않습니다. `SENTRY_ENVIRONMENT`을

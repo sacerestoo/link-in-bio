@@ -9,8 +9,8 @@
     "./schema/*": "./src/schema/*.ts"
   },
   "scripts": {
-    "db:generate": "bun --env-file=../../.env.local ./node_modules/drizzle-kit/bin.cjs generate",
-    "db:migrate": "bun --env-file=../../.env.local ./node_modules/drizzle-kit/bin.cjs migrate",
+    "db:generate": "doppler run --project foundly --config dev --no-fallback -- bun --no-env-file ../../tooling/doppler-env.ts root bun --no-env-file ./node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrate": "doppler run --project foundly --config dev --no-fallback -- bun --no-env-file ../../tooling/doppler-env.ts root bun --no-env-file ./node_modules/drizzle-kit/bin.cjs migrate",
     "lint": "vp lint",
     "test": "vp test run",
     "typecheck": "tsc -p tsconfig.json"

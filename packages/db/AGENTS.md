@@ -10,5 +10,5 @@
   Repository functions return the value their callers use, such as an
   availability boolean when a query only checks whether a row exists.
 - `bun run db:generate` / `db:migrate` (from this directory) load `DATABASE_URL`
-  from the repo-root `.env.local`; migrations are applied before merging, never
-  by a deploy.
+  from Doppler `foundly/dev` (the `ROOT__DATABASE_URL` setting); migrations are
+  applied before merging, never by a deploy.

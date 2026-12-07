@@ -1,6 +1,9 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 
+export const dopplerWebDevCommand =
+  "doppler run --project foundly --config dev --no-fallback -- bun --no-env-file ../../tooling/doppler-env.ts web bun --no-env-file run vp dev";
+
 const testFilePattern = /\.(?:test|spec)\.[cm]?[jt]sx?$/u;
 
 const findTestFiles = (directory: string): string[] =>
@@ -77,7 +80,9 @@ export const checkTanStackStartShape = (root: string): string[] => {
     const scripts = getRecord(packageJson, "scripts");
     for (const name of ["dev", "build", "test"]) {
       const script = scripts?.[name];
-      if (typeof script !== "string" || !script.startsWith("vp "))
+      const usesVp = typeof script === "string" && script.startsWith("vp ");
+      const usesDoppler = name === "dev" && script === dopplerWebDevCommand;
+      if (!(usesVp || usesDoppler))
         errors.push(`apps/web ${name} script must use Vite Plus (vp).`);
     }
 

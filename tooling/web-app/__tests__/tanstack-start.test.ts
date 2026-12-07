@@ -2,7 +2,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { checkTanStackStartShape } from "../tanstack-start.ts";
+import {
+  checkTanStackStartShape,
+  dopplerWebDevCommand,
+} from "../tanstack-start.ts";
 
 const roots: string[] = [];
 
@@ -11,7 +14,7 @@ afterEach(() => {
     rmSync(root, { recursive: true, force: true });
 });
 
-const createProject = (): string => {
+const createProject = (dev = "vp dev"): string => {
   const root = mkdtempSync(join(tmpdir(), "tanstack-start-shape-"));
   roots.push(root);
 
@@ -21,7 +24,7 @@ const createProject = (): string => {
     join(app, "package.json"),
     JSON.stringify({
       scripts: {
-        dev: "vp dev",
+        dev,
         build: "vp build",
         test: "vp test run",
       },
@@ -49,6 +52,17 @@ const createProject = (): string => {
 describe("TanStack Start web architecture", () => {
   it("accepts a Vite Plus Cloudflare Worker app", () => {
     expect(checkTanStackStartShape(createProject())).toEqual([]);
+  });
+
+  it("accepts the dev-only Doppler wrapper around Vite Plus", () => {
+    expect(
+      checkTanStackStartShape(createProject(dopplerWebDevCommand)),
+    ).toEqual([]);
+    expect(
+      checkTanStackStartShape(
+        createProject(dopplerWebDevCommand.replace("vp dev", "vite")),
+      ),
+    ).toContain("apps/web dev script must use Vite Plus (vp).");
   });
 
   it("rejects framework adapters and tests left in src", () => {

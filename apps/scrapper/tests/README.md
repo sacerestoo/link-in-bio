@@ -2,10 +2,9 @@
 
 Live tests carry `@pytest.mark.live` and reach real provider sites, so the
 default `uv run --extra test pytest` run (used by the pre-push hook and CI)
-deselects them. Run them with `bun run test:live` from `apps/scrapper`, or
-`uv run --extra test pytest -m live`. Pytest loads the repository root
-`.env.local` before collecting tests, so updated values are picked up on each
-new run.
+deselects them. Run them with `bun run test:live` from `apps/scrapper`. The
+command loads provider credentials from Doppler `foundly/dev`; pytest does not
+load a local dotenv file.
 
 Each implemented provider target must have a real public URL in
 `tests/live_urls.py` and a matching test module under

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "vp build",
-    "dev": "vp dev",
+    "dev": "doppler run --project foundly --config dev --no-fallback -- bun --no-env-file ../../tooling/doppler-env.ts live-visitors bun --no-env-file run vp dev",
     "lint": "vp lint",
     "preview": "vp preview",
     "test": "vp test run",
