@@ -142,10 +142,6 @@ function prepareWorkers(
         join(rootDist, "client", "_headers"),
         "\n/*\n  X-Robots-Tag: noindex, nofollow\n",
       );
-      writeFileSync(
-        join(rootDist, "client", "robots.txt"),
-        "User-agent: *\nDisallow: /\n",
-      );
     }
     const args = ["wrangler", "deploy", "--config", path];
     if (app !== "live-visitors") {
