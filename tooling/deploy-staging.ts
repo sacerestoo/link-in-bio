@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -192,9 +193,18 @@ async function main(): Promise<void> {
     prepareWorkers(temp, server, web);
     if (process.argv[2] === "--check") return;
     await migrateStaging(process.env.ROOT__STAGING_DATABASE_URL);
+    const tag = `staging-${randomUUID()}`;
     for (const [app, output] of workers) {
       const path = join(root, "apps", app, "dist", output, "wrangler.json");
-      const args = ["wrangler", "deploy", "--config", path];
+      const args = [
+        "wrangler",
+        "versions",
+        "upload",
+        "--config",
+        path,
+        "--tag",
+        tag,
+      ];
       if (app !== "live-visitors") {
         args.push(
           "--secrets-file",
@@ -209,6 +219,24 @@ async function main(): Promise<void> {
           );
       }
       run("bunx", args, cloudflare);
+      // The staging custom domain was attached during bootstrap. Keep routing
+      // unchanged during releases so CI needs no zone-wide permission.
+      run(
+        "bunx",
+        [
+          "wrangler",
+          "versions",
+          "deploy",
+          "--config",
+          path,
+          "--version-tag",
+          tag,
+          "--percentage",
+          "100",
+          "--yes",
+        ],
+        cloudflare,
+      );
     }
   } finally {
     rmSync(temp, { force: true, recursive: true });

@@ -44,7 +44,7 @@ def generated(base, head):
         changes.append("\n변경 영역: " + ", ".join(f"`{safe(p)}`" for p in touched))
 
     tests = [
-        f"1. {DOMAIN}와 `/v1/health`를 연다. 기대: 화면이 표시되고 API가 200을 반환한다.",
+        f"1. [스테이징]({DOMAIN})과 `/v1/health`를 연다. 기대: 화면이 표시되고 API가 200을 반환한다.",
         "2. 위 변경점에 해당하는 기능을 PR 작성자가 확인한다. 기대: 변경 의도대로 동작하고 기존 흐름이 유지된다.",
     ]
     if any(p.startswith("apps/web/") for p in paths):
