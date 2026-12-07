@@ -8,7 +8,10 @@ import {
 } from "@foundly/domain/bento-map";
 import { BENTO_MEDIA_CONTENT_TYPES } from "@foundly/domain/bento-media";
 import { Button } from "@foundly/ui/components/button";
-import { Fragment, useRef, type ReactElement } from "react";
+import CircleFadingArrowUp from "lucide-react/icons/circle-fading-arrow-up";
+import Globe from "lucide-react/icons/globe";
+import StickyNote from "lucide-react/icons/sticky-note";
+import { useRef, type ReactElement } from "react";
 import { useBentoLinkAdder } from "../hooks/use-bento-link-adder";
 import { useBentoMediaAdder } from "../hooks/use-bento-media-adder";
 import { reduceBentoItems } from "../reducer";
@@ -91,7 +94,7 @@ export function BentoAddToolbar({
   };
 
   return (
-    <div className="flex flex-row items-center gap-2 rounded-2xl bg-background p-2 shadow-default">
+    <div className="flex flex-row items-center gap-2 rounded-t-2xl bg-foreground p-2 text-primary-foreground!">
       <BentoAddToolbarActions
         onLinkAdd={onLinkAdd}
         onTextAdd={onTextAdd}
@@ -123,32 +126,35 @@ function BentoAddToolbarActions({
   onMediaAdd: () => void;
 }>): ReactElement {
   return (
-    <Fragment>
+    <div className="flex items-center gap-2 [&_button]:text-primary-foreground [&_button:hover]:bg-white/20 [&_button:hover]:text-primary-foreground">
       <BentoLinkAddPopover onLinkAdd={onLinkAdd} />
       <Button
         type="button"
         variant="ghost"
+        size={"icon"}
         aria-label="Add text item"
         onClick={onTextAdd}
       >
-        text
+        <StickyNote className="size-5" />
       </Button>
       <Button
         type="button"
         variant="ghost"
+        size={"icon"}
         aria-label="Add map"
         onClick={onMapAdd}
       >
-        map
+        <Globe className="size-5 rotate-z-45" />
       </Button>
       <Button
         type="button"
         variant="ghost"
+        size={"icon"}
         aria-label="Add media"
         onClick={onMediaAdd}
       >
-        media
+        <CircleFadingArrowUp className="size-5" />
       </Button>
-    </Fragment>
+    </div>
   );
 }
