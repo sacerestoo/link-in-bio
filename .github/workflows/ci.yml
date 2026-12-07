@@ -1,10 +1,11 @@
 name: CI
 
-# Checks only. This workflow never deploys.
+# Verify feature PRs directly and release candidates when called by Staging.
+# The release PR consumes the result for its dev commit, without a second run.
 on:
-  push:
-    branches: [main]
   pull_request:
+    branches: [dev]
+  workflow_call:
 
 permissions:
   contents: read
@@ -18,20 +19,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Test production release versioning
-        run:
-          python3 -m unittest discover -s .github/scripts -p
-          'test_publish_production_release.py'
-      - name: Block unapproved migration column drops
+      - name: Check deployment helpers and migration safety
         env:
-          BASE_SHA:
-            ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || 'origin/main' }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           FOUNDLY_APPROVED_COLUMN_DROP_SHA256:
             ${{ vars.FOUNDLY_APPROVED_COLUMN_DROP_SHA256 }}
         run: |
-          python3 -m unittest discover -s .github/scripts -p 'test_check_migration_column_drops.py'
-          python3 .github/scripts/check-migration-column-drops.py "$BASE_SHA" "$HEAD_SHA"
+          python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+          python3 .github/scripts/check-migration-column-drops.py --merge-base "$BASE_SHA" "$HEAD_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
