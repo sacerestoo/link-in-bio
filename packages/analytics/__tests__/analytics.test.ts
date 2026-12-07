@@ -35,7 +35,7 @@ function installBrowser(
   });
   return { appended, browser, cookies, storage };
 }
-const loadAnalytics = () => import("@/features/app-shell/analytics");
+const loadAnalytics = () => import("../src/analytics");
 
 afterEach(() => {
   vi.unstubAllGlobals();

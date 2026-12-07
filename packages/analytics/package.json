@@ -1,0 +1,17 @@
+{
+  "name": "@foundly/analytics",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/analytics.ts"
+  },
+  "scripts": {
+    "lint": "vp lint",
+    "test": "vp test run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "vite-plus": "catalog:"
+  }
+}

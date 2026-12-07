@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@creem_io/better-auth": "^2.0.5",
+    "@foundly/analytics": "workspace:*",
     "@foundly/contracts": "workspace:*",
     "@foundly/domain": "workspace:*",
     "@foundly/server": "workspace:*",

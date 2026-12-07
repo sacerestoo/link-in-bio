@@ -1,8 +1,5 @@
 "use client";
 
-import { Button } from "@foundly/ui/components/button";
-import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import {
   isAnalyticsConsentAvailable,
   migrateLegacyAnalyticsConsent,
@@ -10,7 +7,10 @@ import {
   readAnalyticsConsent,
   storeAnalyticsConsent,
   updateGoogleAnalytics,
-} from "../analytics";
+} from "@foundly/analytics";
+import { Button } from "@foundly/ui/components/button";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 
 const measurementId = "G-PJVJFC2WN6";
 const consentChanged = "foundly:analytics-consent-changed";
@@ -134,7 +134,9 @@ export function AnalyticsPrivacy() {
           variant="secondary"
           size="xl"
           className="text-foreground"
-          onClick={() => selectChoice("deny")}
+          onClick={() => {
+            selectChoice("deny");
+          }}
         >
           Deny
         </Button>
@@ -143,7 +145,9 @@ export function AnalyticsPrivacy() {
           variant="secondary"
           size="xl"
           className="text-foreground"
-          onClick={() => selectChoice("allow")}
+          onClick={() => {
+            selectChoice("allow");
+          }}
         >
           Allow
         </Button>

@@ -1,6 +1,6 @@
 import AuthDialogLink from "@/lib/auth-dialog-link";
+import { openAnalyticsPreferences } from "@foundly/analytics";
 import { Link } from "@tanstack/react-router";
-import { openAnalyticsPreferences } from "../analytics";
 
 const footerLink =
   "transition-colors hover:text-foreground focus-visible:text-foreground";
