@@ -23,10 +23,10 @@
   default `uv run --extra test pytest` run deselects `live` tests, so the
   pre-push hook and CI never use the external network.
 - Do not add response fixtures or fixture-based tests. Run the live suite with
-  `bun run test:live` (or `uv run --extra test pytest -m live`) when you change
-  a provider handler.
+  `bun run test:live` (which injects credentials from Doppler) when you change a
+  provider handler.
 - Use Ruff for Python linting and formatting. The repository's top-level
   pre-commit hook safely auto-fixes staged Python files with `ruff check --fix`
   and `ruff format`, then stages those fixes. The top-level pre-push hook runs
-  Ruff checks and the offline test suite. Do not enable unsafe fixes
-  automatically or install app-local Git hooks.
+  Ruff lint and format checks. Do not enable unsafe fixes automatically or
+  install app-local Git hooks.

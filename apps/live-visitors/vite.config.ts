@@ -1,7 +1,9 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { defineConfig, lazyPlugins } from "vite-plus";
+import { localWorkerVars } from "../../tooling/doppler-env.ts";
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ command, mode }) => ({
+  envDir: mode === "development" ? false : undefined,
   server: {
     host: "localhost",
     port: 3004,
@@ -14,5 +16,10 @@ export default defineConfig(({ mode }) => ({
   plugins:
     mode === "test"
       ? []
-      : lazyPlugins(() => [cloudflare({ inspectorPort: 0 })]),
+      : lazyPlugins(() => [
+          cloudflare({
+            inspectorPort: 0,
+            config: { vars: localWorkerVars(process.env, command, mode) },
+          }),
+        ]),
 }));

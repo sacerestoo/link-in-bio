@@ -20,7 +20,6 @@ export function PortraitLinkContent({
     >
       <LinkImage
         item={item}
-        metadata={metadata}
         isEditing={isEditing}
         handle={handle}
         onCommand={onCommand}
@@ -42,11 +41,9 @@ export function PortraitLinkContent({
             metadata={metadata}
             url={item.data.url}
             isEditing={isEditing}
-            preset="portrait"
           />
           <LinkTitle
             item={item}
-            metadata={metadata}
             isEditing={isEditing}
             preset="portrait"
             onCommand={onCommand}

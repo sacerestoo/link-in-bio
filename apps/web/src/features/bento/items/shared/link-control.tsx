@@ -15,6 +15,7 @@ import {
   type ComponentProps,
   type ReactElement,
 } from "react";
+import { normalizeBentoLinkUrl } from "../../link-url";
 
 type BentoLinkControlProps = Readonly<{
   label: string;
@@ -22,14 +23,6 @@ type BentoLinkControlProps = Readonly<{
   onKeyboardDismiss?: () => void;
   onCommit: (value: string | undefined) => string | undefined | null;
 }>;
-
-const normalizeLinkUrl = (value: string): string | undefined => {
-  const trimmedValue = value.trim();
-  if (trimmedValue === "") return undefined;
-  return /^https?:\/\//iu.test(trimmedValue)
-    ? trimmedValue
-    : `https://${trimmedValue}`;
-};
 
 export function BentoLinkControl({
   label,
@@ -190,7 +183,11 @@ function BentoLinkInput({
   const invalidRef = useRef(false);
 
   const commitUrl = (valueToCommit: string) => {
-    const nextUrl = onCommit(normalizeLinkUrl(valueToCommit));
+    const normalizedUrl = normalizeBentoLinkUrl(valueToCommit);
+    const nextUrl =
+      normalizedUrl === undefined && valueToCommit.trim() !== ""
+        ? null
+        : onCommit(normalizedUrl);
     if (nextUrl === null) {
       invalidRef.current = true;
       onInvalidChange(true);

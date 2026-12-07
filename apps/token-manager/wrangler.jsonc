@@ -15,5 +15,5 @@
     ],
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TokenManager"] }],
-  // Production secrets are loaded by the Deploy job; local values go in .env.local.
+  // Production secrets are loaded by the Deploy job; local values come from Doppler.
 }

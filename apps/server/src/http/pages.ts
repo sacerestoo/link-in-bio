@@ -11,6 +11,7 @@ import {
   savePageForUser,
 } from "@foundly/db/repositories/page";
 import { getBentoMediaObjectKey, type BentoItem } from "@foundly/domain/bento";
+import { BENTO_MEDIA_OBJECT_KEY_PREFIX } from "@foundly/domain/bento-media";
 import {
   handleSchema,
   pageProfileResponseSchema,
@@ -34,12 +35,27 @@ import {
   isProfileImageKeyOwnedByUser,
 } from "../profile-images";
 
+const ownerLinkMetadataSchema = v.pipe(
+  v.strictObject({
+    title: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1))),
+    image_url: v.optional(
+      v.nullable(
+        v.pipe(v.string(), v.startsWith(BENTO_MEDIA_OBJECT_KEY_PREFIX)),
+      ),
+    ),
+  }),
+  v.check(
+    ({ title, image_url }) => title !== undefined || image_url !== undefined,
+  ),
+);
+
 const assertBentoMetadataIsValid = (items: readonly BentoItem[]): void => {
   for (const item of items) {
     if (
-      "metadata" in item.data &&
+      item.type === "link" &&
       item.data.metadata !== undefined &&
-      !isScrapperMetadataResponse(item.data.metadata)
+      !isScrapperMetadataResponse(item.data.metadata) &&
+      !v.is(ownerLinkMetadataSchema, item.data.metadata)
     )
       throw new HTTPException(400, { message: "Invalid Bento link metadata." });
   }

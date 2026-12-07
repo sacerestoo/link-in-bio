@@ -45,6 +45,24 @@ export function appSettings(
   );
 }
 
+export function localWorkerVars(
+  env: NodeJS.ProcessEnv,
+  command: string,
+  mode: string,
+): Record<string, string> | undefined {
+  if (command !== "serve" || mode !== "development") return undefined;
+  const keys = env["FOUNDLY_DOPPLER_WORKER_KEYS"];
+  if (keys === undefined) return undefined;
+  return Object.fromEntries(
+    keys.split(",").flatMap((key) => {
+      const value = env[key];
+      return /^[A-Z_][A-Z0-9_]*$/u.test(key) && value !== undefined
+        ? [[key, value]]
+        : [];
+    }),
+  );
+}
+
 export function asDotenv(values: Record<string, string>): string {
   return Object.entries(values)
     .map(([key, value]) => {
@@ -75,12 +93,13 @@ function forApp(scope: string): NodeJS.ProcessEnv {
     "CRON",
     "LIVE_VISITORS",
   ].includes(scope);
+  const settings = appSettings(process.env, scope);
   return {
     ...hostEnv(),
-    ...appSettings(process.env, scope),
+    ...settings,
     ...(worker
       ? {
-          CLOUDFLARE_INCLUDE_PROCESS_ENV: "true",
+          FOUNDLY_DOPPLER_WORKER_KEYS: Object.keys(settings).join(","),
           CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false",
         }
       : {}),
@@ -118,7 +137,8 @@ function runParallelDev(): void {
     "token-manager",
     "live-visitors",
   ] as const) {
-    const child = spawn("bun", ["run", "--cwd", `apps/${name}`, "dev"], {
+    const child = spawn("bun", ["--no-env-file", "run", "vp", "dev"], {
+      cwd: `apps/${name}`,
       env: forApp(apps[name]),
       stdio: "inherit",
     });
@@ -180,11 +200,22 @@ function main(): void {
     runParallelDev();
     return;
   }
+  if (target === "scrapper-live" && command) {
+    const tokenManager = appSettings(process.env, apps["token-manager"]);
+    run(command, args, {
+      ...forApp(apps.scrapper),
+      TWITCH_CLIENT_ID: tokenManager["TWITCH_CLIENT_ID"],
+      TWITCH_CLIENT_SECRET: tokenManager["TWITCH_CLIENT_SECRET"],
+    });
+    return;
+  }
   if (target && isApp(target) && command) {
     run(command, args, forApp(apps[target]));
     return;
   }
-  throw new Error("Pass dev, or an app name followed by a command.");
+  throw new Error(
+    "Pass dev, or an app name or scrapper-live followed by a command.",
+  );
 }
 
 if (import.meta.main) main();

@@ -1,4 +1,3 @@
-import type { ScrapperMetadataResponse } from "@foundly/contracts/metadata";
 import type { Handle } from "@foundly/domain/page";
 import type { ReactElement } from "react";
 import { PermissionGate } from "@foundly/ui/components/permission-gate";
@@ -11,7 +10,6 @@ import { ImageControls } from "./image-controls";
 
 type LinkImageProps = Readonly<{
   item: BentoLinkItem;
-  metadata: ScrapperMetadataResponse | undefined;
   isEditing: boolean;
   handle?: Handle;
   onCommand?: (command: BentoCommand) => void;
@@ -20,7 +18,6 @@ type LinkImageProps = Readonly<{
 
 export function LinkImage({
   item,
-  metadata,
   isEditing,
   handle,
   onCommand,
@@ -28,8 +25,8 @@ export function LinkImage({
 }: LinkImageProps): ReactElement {
   const { isUploading, onCancelUpload, onSelectFile, previewUrl } =
     useUploadLinkPreviewImage({ handle, item, onCommand });
-  const imageUrl = previewUrl ?? metadata?.image_url ?? null;
-  const { src, onError } = usePreviewLinkImage(imageUrl);
+  const imageUrl = item.data.metadata?.image_url ?? null;
+  const { src, onError } = usePreviewLinkImage(previewUrl ?? imageUrl);
 
   return (
     <div
@@ -56,16 +53,11 @@ export function LinkImage({
         />
       )}
       <PermissionGate
-        allowed={
-          isEditing &&
-          metadata !== undefined &&
-          handle !== undefined &&
-          onCommand !== undefined
-        }
+        allowed={isEditing && handle !== undefined && onCommand !== undefined}
         whenAllowed={
           <ImageControls
             item={item}
-            metadata={metadata}
+            imageUrl={imageUrl}
             isUploading={isUploading}
             onCancelUpload={onCancelUpload}
             onCommand={onCommand}

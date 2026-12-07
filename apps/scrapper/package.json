@@ -6,7 +6,7 @@
     "build": "uv build",
     "lint": "uv run --extra lint ruff check .",
     "test": "uv run --extra test pytest",
-    "test:live": "uv run --extra test pytest -m live",
+    "test:live": "doppler run --project foundly --config dev --no-fallback -- bun --no-env-file ../../tooling/doppler-env.ts scrapper-live uv run --locked --extra test pytest -m live",
     "typecheck": "uv run --all-extras basedpyright"
   }
 }

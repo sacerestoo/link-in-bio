@@ -8,7 +8,6 @@ import {
   createLinkDataCommand,
   type BentoLinkItem,
 } from "../items/link/commands";
-import { getScrapperMetadata } from "../scrapper-metadata";
 
 type UseBentoLinkPreviewImageOptions = Readonly<{
   handle: Handle | undefined;
@@ -75,12 +74,9 @@ export const useUploadLinkPreviewImage = ({
     }
 
     const selectedItem = itemRef.current;
-    const selectedMetadata = getScrapperMetadata(selectedItem.data.metadata);
-    if (selectedMetadata === undefined) return;
 
     const operationId = crypto.randomUUID();
     const originalUrl = selectedItem.data.url;
-    const originalImageUrl = selectedMetadata.image_url;
     operationIdRef.current = operationId;
     setIsUploading(true);
     let localPreviewUrl: string | undefined;
@@ -99,11 +95,9 @@ export const useUploadLinkPreviewImage = ({
 
       if (operationIdRef.current !== operationId) return;
       const currentItem = itemRef.current;
-      const currentMetadata = getScrapperMetadata(currentItem.data.metadata);
       if (
-        currentMetadata === undefined ||
-        currentItem.data.url !== originalUrl ||
-        currentMetadata.image_url !== originalImageUrl
+        currentItem.id !== selectedItem.id ||
+        currentItem.data.url !== originalUrl
       ) {
         setPreviewUrl(undefined);
         return;
@@ -112,7 +106,10 @@ export const useUploadLinkPreviewImage = ({
       onCommand(
         createLinkDataCommand(currentItem, {
           ...currentItem.data,
-          metadata: { ...currentMetadata, image_url: upload.objectKey },
+          metadata: {
+            ...currentItem.data.metadata,
+            image_url: upload.objectKey,
+          },
         }),
       );
       setPreviewUrl(undefined);

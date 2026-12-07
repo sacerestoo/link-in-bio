@@ -1,24 +1,9 @@
 import json
 import os
-from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 import pytest
-from dotenv import dotenv_values, load_dotenv
-
-load_dotenv(Path(__file__).resolve().parents[1] / ".env.local", override=False)
-
-apps_dir = Path(__file__).resolve().parents[2]
-twitch_local_env = dotenv_values(apps_dir / "token-manager" / ".env.local")
-server_env = dotenv_values(apps_dir / "server" / ".env.local")
-for key in (
-    "TWITCH_CLIENT_ID",
-    "TWITCH_CLIENT_SECRET",
-):
-    value = twitch_local_env.get(key) or server_env.get(key)
-    if value:
-        os.environ.setdefault(key, value)
 
 
 @pytest.fixture(scope="session")

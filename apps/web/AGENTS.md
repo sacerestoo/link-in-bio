@@ -13,9 +13,8 @@
   called only from `.server.ts` modules.
 - `src/lib/env.ts` validates web settings. Server settings are in
   `apps/server/src/env.ts`.
-- Local Start dev: `vp dev` on http://localhost:3000. Put local settings in
-  `apps/web/.env.local` (gitignored), names from `apps/web/.env.example`; server
-  settings go in `apps/server/.env.local`.
+- Local Start dev: `bun run dev` on http://localhost:3000. Use Doppler
+  `foundly/dev` with the `WEB__` prefix for local settings.
 
 ## UI conventions
 

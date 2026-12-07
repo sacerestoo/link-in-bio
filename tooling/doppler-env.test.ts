@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { appSettings, asDotenv } from "./doppler-env.ts";
+import { appSettings, asDotenv, localWorkerVars } from "./doppler-env.ts";
 import { readDotenvEntries } from "./dotenv.ts";
 
 describe("Doppler env", () => {
@@ -10,6 +10,23 @@ describe("Doppler env", () => {
         "WEB",
       ),
     ).toEqual({ SITE: "web" });
+  });
+
+  it("provides only the scoped keys to local Worker bindings", () => {
+    const env = {
+      FOUNDLY_DOPPLER_WORKER_KEYS: "BETTER_AUTH_URL,SAMPLE_SECRET,UNSET",
+      BETTER_AUTH_URL: "http://localhost:3000",
+      SAMPLE_SECRET: "${literal}",
+      DOPPLER_TOKEN: "not-for-this-worker",
+      PATH: "/bin",
+    };
+    expect(localWorkerVars(env, "serve", "development")).toEqual({
+      BETTER_AUTH_URL: "http://localhost:3000",
+      SAMPLE_SECRET: "${literal}",
+    });
+    expect(localWorkerVars(env, "build", "development")).toBeUndefined();
+    expect(localWorkerVars(env, "serve", "production")).toBeUndefined();
+    expect(localWorkerVars({}, "serve", "development")).toBeUndefined();
   });
 
   it("keeps literal hash characters, quotes, and outer spaces", () => {

@@ -25,7 +25,7 @@ it("reports noncanonical Tailwind classes from className attributes", () => {
   ]);
 }, 15_000);
 
-it("runs the check from both Git hooks", () => {
+it("runs the check during commit validation, not on push", () => {
   const packageJson = readFileSync(
     resolve(repositoryRoot, "package.json"),
     "utf8",
@@ -46,5 +46,9 @@ it("runs the check from both Git hooks", () => {
     /"check": "[^"]*bun run check:tailwind-canonical-classes/u,
   );
   expect(preCommitHook).toContain("bun run check");
-  expect(prePushHook).toContain("bun run check:tailwind-canonical-classes");
+  expect(prePushHook).toContain("ruff check .");
+  expect(prePushHook).toContain("ruff format --check .");
+  expect(prePushHook).not.toContain("bun run check:tailwind-canonical-classes");
+  expect(prePushHook).not.toContain("vp run -r --concurrency-limit 1 test");
+  expect(prePushHook).not.toContain("vp run -r build");
 });

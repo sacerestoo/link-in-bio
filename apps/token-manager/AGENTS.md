@@ -12,8 +12,8 @@
   refresh and request-time refresh as the fallback.
 - `src/index.ts` exports the Durable Object class. Its Worker HTTP entrypoint is
   intentionally not a public API.
-- Compose provider setting schemas into `src/env.ts`; put local values in
-  `.env.local` using the names from `.env.example`.
+- Compose provider setting schemas into `src/env.ts`; use Doppler `foundly/dev`
+  with the `TOKEN_MANAGER__` prefix for local settings.
 - Deploy one production Token Manager Worker, `twitch-token-manager`. Its
   `TokenManager` class is a SQLite-backed Durable Object created by migration
   `v1`; keep the class name intact to preserve stored tokens. The staging Server

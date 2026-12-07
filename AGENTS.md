@@ -98,8 +98,8 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
   `SERVER` service binding.
 - Root `bun run dev` starts web on port 3000, server on port 3001 and the token
   manager on port 3003 as separate local Workers; their bindings connect them.
-- Start the Python Scrapper app separately from the monorepo root with
-  `uv run --env-file apps/scrapper/.env.local -- vercel dev --listen 3002 apps/scrapper`.
+- Start Scrapper separately with `bun run dev:scrapper` and Cron with
+  `bun run dev:cron` from the monorepo root.
 - Put domain Hono routers in `apps/server/src/http/<domain>.ts`. Route handlers
   coordinate domain logic and call `packages/db` repositories directly; focused
   external-integration helpers live directly in `apps/server/src/`. Do not add a
@@ -126,18 +126,18 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
   the root `.env.example`, web settings in `apps/web/.env.example`, server
   settings in `apps/server/.env.example`, token-manager settings in
   `apps/token-manager/.env.example`, and cron settings in
-  `apps/cron/.env.example`. Put real local values in the matching `.env.local`
-  file. Never copy `NEON_API_KEY` into an app env file.
+  `apps/cron/.env.example`. Store real local values in Doppler `foundly/dev`;
+  keep `NEON_API_KEY` under the `ROOT__` prefix only.
 - To add an app setting, update its env schema and matching `.env.example`; for
-  a plain Worker value, also update `wrangler.jsonc` vars. Local settings go in
-  matching `.env.local` files or Doppler `foundly/dev`. Production Worker
-  settings live in Doppler `foundly/prd` under the `WEB__`, `SERVER__`, `CRON__`
-  and `TOKEN_MANAGER__` prefixes. GitHub Actions authenticates with a scoped
-  `DOPPLER_TOKEN` from the GitHub `production` environment and never reads
-  per-app GitHub secrets. It validates Worker settings against the env examples
-  and passes each Worker only its own settings with
-  `wrangler deploy --secrets-file`. `bun run check:env` fails when schemas and
-  examples drift. Never commit a real secret.
+  a plain Worker value, also update `wrangler.jsonc` vars. Use the
+  Doppler-backed Bun commands for local development; no dotenv file is required.
+  Production Worker settings live in Doppler `foundly/prd` under the `WEB__`,
+  `SERVER__`, `CRON__` and `TOKEN_MANAGER__` prefixes. GitHub Actions
+  authenticates with a scoped `DOPPLER_TOKEN` from the GitHub `production`
+  environment and never reads per-app GitHub secrets. It validates Worker
+  settings against the env examples and passes each Worker only its own settings
+  with `wrangler deploy --secrets-file`. `bun run check:env` fails when schemas
+  and examples drift. Never commit a real secret.
 
 ## Database migrations and data preservation
 
@@ -170,6 +170,28 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
   and rerun the check. File changes require fresh approval. This check does not
   replace review of dynamic SQL or other destructive operations.
 
+## Release PR writing
+
+- Write the title and body of Foundly `dev -> main` PRs in Korean. Follow
+  `.github/pull_request_template.md` and base the description on the full PR
+  diff.
+- Use four bullets in the migration and recovery section:
+  - **Registered migrations:** List each new migration under
+    `packages/db/src/migrations` that is registered in the Drizzle journal as
+    `filename` followed by what it does. If none were added, say so. Do not list
+    unregistered SQL drafts as applied or deployable migrations.
+  - **Backward compatibility:** Mark ✅ required, ❌ not required, or not
+    applicable, using Korean labels. Give one sentence explaining whether the
+    old app needs a compatibility measure during rollout. Use not applicable
+    when the PR adds no migration.
+  - **Follow-up PR:** State what to verify first and what to change afterward,
+    such as removing the old column after verifying the production backfill and
+    confirming that nothing still uses it. List any SQL draft here. Say none if
+    no follow-up is needed.
+  - **Recovery:** State what to roll back or restore and what to verify first.
+    Mark unverified recovery paths as such; never imply recovery is guaranteed.
+    Say not applicable when this PR has no migration to recover from.
+
 ## Code conventions
 
 - Type aliases, interfaces, and generic type parameters must use PascalCase.
@@ -187,8 +209,8 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 
 ## Static enforcement
 
-Every rule below fails `bun run check` (pre-commit, pre-push and CI). Add a rule
-here only with its enforcer and a test that proves it catches a violation.
+Every rule below fails `bun run check` (pre-commit and CI). Add a rule here only
+with its enforcer and a test that proves it catches a violation.
 
 | Rule                                                                                                | Enforcer                                                                                                 | Test                                                    |
 | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
@@ -212,7 +234,7 @@ here only with its enforcer and a test that proves it catches a violation.
 | Feature `queryOptions` and custom `useQuery` hooks in `features/<domain>/queries.ts`                | `query/canonical-query-*`; architecture `featureSubdirectories`                                          | `query.test.ts`, `check.test.ts`                        |
 | No standalone `*QueryKey` helpers in feature `queries.ts`                                           | `query/no-query-key-helper-functions`                                                                    | `query.test.ts`                                         |
 | No `queryClient.setQueryData` calls in `apps/web/src/routes/**`                                     | `query/no-page-set-query-data`                                                                           | `query.test.ts`                                         |
-| Tailwind class candidates use canonical forms in web and UI sources                                 | `tooling/check-tailwind-canonical-classes.ts`; `bun run check` and pre-push hook                         | `tooling/check-tailwind-canonical-classes.test.ts`      |
+| Tailwind class candidates use canonical forms in web and UI sources                                 | `tooling/check-tailwind-canonical-classes.ts`; `bun run check`                                           | `tooling/check-tailwind-canonical-classes.test.ts`      |
 | Type errors anywhere                                                                                | `vp check` (type-aware lint with `typeCheck`) and `vp run -r typecheck`                                  | —                                                       |
 
 Reviewed by hand: whether a picked field set is right for a contract, whether an

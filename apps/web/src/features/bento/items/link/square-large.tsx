@@ -20,7 +20,6 @@ export function SquareLargeLinkContent({
     >
       <LinkImage
         item={item}
-        metadata={metadata}
         isEditing={isEditing}
         handle={handle}
         onCommand={onCommand}
@@ -42,11 +41,9 @@ export function SquareLargeLinkContent({
             metadata={metadata}
             url={item.data.url}
             isEditing={isEditing}
-            preset="squareLarge"
           />
           <LinkTitle
             item={item}
-            metadata={metadata}
             isEditing={isEditing}
             preset="squareLarge"
             onCommand={onCommand}

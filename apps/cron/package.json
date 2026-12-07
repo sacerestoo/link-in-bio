@@ -6,7 +6,7 @@
   "scripts": {
     "build": "vp build",
     "deploy": "bun ../../tooling/deploy-worker.ts cron",
-    "dev": "vp dev",
+    "dev": "doppler run --project foundly --config dev --no-fallback -- bun --no-env-file ../../tooling/doppler-env.ts cron bun --no-env-file run vp dev",
     "lint": "vp lint",
     "test": "vp test run --passWithNoTests",
     "typecheck": "tsc -p tsconfig.json",
