@@ -158,6 +158,12 @@ def handler(environ: WsgiEnviron, start_response: StartResponse) -> list[bytes]:
     if not authorized:
         return _send_json(start_response, 401, {"error": "Unauthorized."})
 
+    preview_headers: dict[str, str] = {}
+
+    def record_unavailable(status: int, reason: str) -> None:
+        preview_headers["X-Foundly-Upstream-Status"] = str(status)
+        preview_headers["X-Foundly-Upstream-Reason"] = reason
+
     try:
         payload = _read_json_request(environ)
         result = process_metadata_request(
@@ -167,6 +173,9 @@ def handler(environ: WsgiEnviron, start_response: StartResponse) -> list[bytes]:
             payload.get("mode", "fetcher"),
             payload.get("accessToken"),
             payload.get("clientId"),
+            on_unavailable=record_unavailable
+            if os.environ.get("VERCEL_ENV") == "preview"
+            else None,
         )
     except URLNormalizationError as error:
         return _send_json(start_response, 400, {"error": str(error)})
@@ -206,4 +215,4 @@ def handler(environ: WsgiEnviron, start_response: StartResponse) -> list[bytes]:
             },
         )
 
-    return _send_json(start_response, 200, result)
+    return _send_json(start_response, 200, result, response_headers=preview_headers)

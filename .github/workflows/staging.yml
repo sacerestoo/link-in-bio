@@ -86,7 +86,7 @@ jobs:
         run: |
           mkdir -p "$SCRAPPER_REPORT_DIR"
           python3 .github/scripts/run-scrapper-live.py --preview
-      - name: Run Scrapper live provider tests
+      - name: Run full Scrapper live suite over Preview HTTP
         id: scrapper-live
         if: >-
           !cancelled() && steps.scrapper-changes.outputs.run == 'true' &&
@@ -95,7 +95,8 @@ jobs:
         timeout-minutes: 12
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
-        run: python3 .github/scripts/run-scrapper-live.py
+          SCRAPPER_LIVE_WORKERS: ${{ vars.SCRAPPER_LIVE_WORKERS || '4' }}
+        run: python3 .github/scripts/run-scrapper-live.py --preview-live
       - name: Publish Scrapper test results
         id: scrapper-report
         if: always() && steps.scrapper-changes.outputs.run == 'true'

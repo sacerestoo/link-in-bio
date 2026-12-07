@@ -47,3 +47,27 @@ def twitch_credentials() -> tuple[str, str]:
     if not isinstance(token, str) or not token:
         pytest.fail("Twitch did not issue an app access token for live tests.")
     return token, client_id
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    if os.environ.get("SCRAPPER_TEST_TRANSPORT") != "preview":
+        return
+    import application
+    from application import metadata_service
+    from tests.preview_transport import preview_metadata_request
+
+    # Configure before test modules import the function, so their assertions
+    # are unchanged and all live requests go through the deployed HTTP API.
+    setattr(metadata_service, "process_metadata_request", preview_metadata_request)
+    setattr(application, "process_metadata_request", preview_metadata_request)
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    for item in items:
+        if item.get_closest_marker("live") is None:
+            continue
+        parts = item.path.parts
+        if "providers" in parts:
+            provider = parts[parts.index("providers") + 1]
+            group = "youtube" if provider == "youtube_music" else provider
+            item.add_marker(pytest.mark.xdist_group(group))

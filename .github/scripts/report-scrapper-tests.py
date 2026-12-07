@@ -124,7 +124,7 @@ def main():
             "| 단계 | 결과 |",
             "|---|---|",
             f"| Vercel Preview HTTP | **{preview}** |",
-            f"| Provider live 테스트 | **{live}** |",
+            f"| 전체 live 테스트 (Preview HTTP) | **{live}** |",
             "",
             "#### Vercel Preview HTTP",
             "| Provider / URL 유형 | 결과 | 원인 |",
@@ -134,7 +134,7 @@ def main():
                 or ["| 세부 결과 없음 | — | Actions 로그 참조 |"]
             ),
             "",
-            "#### Provider live 테스트",
+            "#### 전체 live 테스트 (Preview HTTP)",
             "| Provider | 통과 | 실패 | 건너뜀 | 예상 실패 |",
             "|---|---:|---:|---:|---:|",
             *(live_rows or ["| 세부 결과 없음 | — | — | — | — |"]),

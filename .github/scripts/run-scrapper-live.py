@@ -46,10 +46,11 @@ def read_credentials(preview=False):
 
 
 def main():
-    preview = sys.argv[1:] == ["--preview"]
-    if len(sys.argv) != 1 and not preview:
-        raise SystemExit("Usage: run-scrapper-live.py [--preview]")
-    credentials = read_credentials(preview)
+    preview_smoke = sys.argv[1:] == ["--preview"]
+    preview_live = sys.argv[1:] == ["--preview-live"]
+    if len(sys.argv) != 1 and not (preview_smoke or preview_live):
+        raise SystemExit("Usage: run-scrapper-live.py [--preview | --preview-live]")
+    credentials = read_credentials(preview_smoke or preview_live)
     if os.environ.get("GITHUB_ACTIONS") == "true":
         for value in credentials.values():
             escaped = (
@@ -65,7 +66,7 @@ def main():
     env["PYTHONPATH"] = str(ROOT / "apps" / "scrapper")
     command = (
         ["python", str(ROOT / ".github/scripts/smoke-scrapper-preview.py")]
-        if preview
+        if preview_smoke
         else [
             "pytest",
             "-m",
@@ -74,7 +75,13 @@ def main():
             "-rsx",
         ]
     )
-    if not preview and (report_dir := os.environ.get("SCRAPPER_REPORT_DIR")):
+    if preview_live:
+        env["SCRAPPER_TEST_TRANSPORT"] = "preview"
+        workers = int(env.get("SCRAPPER_LIVE_WORKERS", "4"))
+        if not 1 <= workers <= 12:
+            raise SystemExit("SCRAPPER_LIVE_WORKERS must be between 1 and 12.")
+        command.extend(["-n", str(workers), "--dist", "loadgroup"])
+    if not preview_smoke and (report_dir := os.environ.get("SCRAPPER_REPORT_DIR")):
         command.extend(["--junitxml", str(Path(report_dir) / "live.xml")])
     return subprocess.run(
         ["uv", "run", "--locked", "--extra", "test", *command],
