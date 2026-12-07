@@ -75,7 +75,12 @@ def generated(base, head):
         "{{MIGRATIONS}}": "\n".join(migration),
     }.items():
         section = section.replace(f"<!-- {key} -->", value)
-    section = f"{BEGIN}\n배포 후보: `{head}` · 기본 브랜치: `{base}`\n\n" + section.rstrip() + f"\n{END}"
+    run_url = f"https://github.com/{REPO}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+    section = (
+        f"{BEGIN}\n[스테이징 배포 성공]({run_url}): `{head}` · 기본 브랜치: `{base}`\n\n"
+        + section.rstrip()
+        + f"\n{END}"
+    )
     return section, "\n\n## 수동 검증 기록" + manual
 
 
@@ -88,7 +93,7 @@ def main():
         print("A newer dev push superseded this candidate.")
         return
     base = run("git", "rev-parse", "origin/main").strip()
-    if run("git", "diff", "--name-only", f"{base}...{head}").strip() == "":
+    if run("git", "diff", "--name-only", base, head).strip() == "":
         print("No release changes.")
         return
     section, manual = generated(base, head)
@@ -109,7 +114,7 @@ def main():
             pr = api("PATCH", f"repos/{REPO}/pulls/{pr['number']}", {"body": body})
     else:
         pr = api("POST", f"repos/{REPO}/pulls", {
-            "title": "Foundly: dev → main", "head": "dev", "base": "main",
+            "title": "Foundly: dev → main", "head": "dev", "base": "main", "draft": True,
             "body": section + manual,
         })
     print(pr["html_url"])

@@ -1,0 +1,99 @@
+name: Deploy production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      validate_only:
+        description:
+          Verify the Neon journal without deploying or applying changes
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  statuses: read
+
+concurrency:
+  group: foundly-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: deploy production
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name ==
+      'workflow_dispatch' || vars.FOUNDLY_PRODUCTION_AUTO_DEPLOY == 'true')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+      - run: bun install --frozen-lockfile
+      - run: bun run verify
+      - name: Install Doppler CLI
+        uses: dopplerhq/cli-action@014df23b1329b615816a38eb5f473bb9000700b1 # v3
+      - name: Validate production migration journal (read only)
+        if: github.event_name == 'workflow_dispatch' && inputs.validate_only
+        run:
+          doppler run --no-fallback -- bun --no-env-file
+          tooling/migrate-production.ts --validate-only
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+          FOUNDLY_APPROVED_PRODUCTION_MIGRATION_SHA256:
+            ${{ vars.FOUNDLY_APPROVED_PRODUCTION_MIGRATION_SHA256 }}
+      - name: Check production settings from Doppler
+        if: github.event_name == 'push' || inputs.validate_only == false
+        run:
+          doppler run --no-fallback -- bun tooling/doppler-env.ts production bun
+          run check:prod-keys
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Confirm this is the current production candidate
+        if: github.event_name == 'push' || inputs.validate_only == false
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          test "$current" = "$GITHUB_SHA"
+      - name: Apply pending Neon production migrations
+        if: github.event_name == 'push' || inputs.validate_only == false
+        run:
+          doppler run --no-fallback -- bun --no-env-file
+          tooling/migrate-production.ts
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+          FOUNDLY_APPROVED_PRODUCTION_MIGRATION_SHA256:
+            ${{ vars.FOUNDLY_APPROVED_PRODUCTION_MIGRATION_SHA256 }}
+      - name: Deploy Workers from Doppler
+        if: github.event_name == 'push' || inputs.validate_only == false
+        run:
+          doppler run --no-fallback -- bun tooling/doppler-env.ts production bun
+          run deploy:production
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Register the deployed Scrapper release
+        if: github.event_name == 'push' || inputs.validate_only == false
+        run:
+          doppler run --no-fallback -- bun tooling/register-scrapper-release.ts
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+      - name: Check production API
+        if: github.event_name == 'push' || inputs.validate_only == false
+        run:
+          curl --fail --silent --show-error --retry 3 --retry-all-errors
+          --max-time 15 https://foundly.cc/v1/health --output /dev/null
