@@ -12,6 +12,7 @@ from contracts.response import MetadataResponse
 from sources.fetcher import FetchMode
 
 _HTTP_RESTRICTIONS = {
+    "linkedin": 429,
     "patreon": 403,
     "substack": 403,
     "threads": 429,

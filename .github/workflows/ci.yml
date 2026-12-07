@@ -1,4 +1,4 @@
-name: CI
+name: Code quality
 
 # Verify feature PRs directly and release candidates when called by Staging.
 # The release PR consumes the result for its dev commit, without a second run.
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   verify:
-    name: verify
+    name: Tests, types and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

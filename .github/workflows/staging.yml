@@ -13,16 +13,19 @@ concurrency:
 
 jobs:
   verify:
+    name: Validate release candidate
     uses: ./.github/workflows/ci.yml
 
   deploy:
-    name: staging-deployed
+    name: Deploy staging server
     needs: verify
     # A skipped required check can count as passing. Emit a failure instead
     # of skipping this job when CI did not succeed.
     if: ${{ always() }}
     runs-on: ubuntu-latest
     environment: staging
+    outputs:
+      scrapper-report: ${{ steps.scrapper-report.outputs.body }}
     steps:
       - name: Require successful CI and enabled staging
         env:
@@ -56,10 +59,12 @@ jobs:
       - name: Detect Scrapper changes against main
         id: scrapper-changes
         run: |
+          echo "SCRAPPER_REPORT_DIR=$RUNNER_TEMP/foundly-scrapper-tests" >> "$GITHUB_ENV"
           if git diff --quiet origin/main "$GITHUB_SHA" -- \
             apps/scrapper packages/contracts tooling/sync-provider-data-contract.ts \
             scripts/sync-provider-data-contract.ts .github/scripts/run-scrapper-live.py \
-            .github/scripts/smoke-scrapper-preview.py .github/workflows/staging.yml; then
+            .github/scripts/smoke-scrapper-preview.py .github/scripts/report-scrapper-tests.py \
+            .github/scripts/upsert-scrapper-test-comment.py .github/workflows/staging.yml; then
             echo "run=false" >> "$GITHUB_OUTPUT"
           else
             status=$?
@@ -73,17 +78,31 @@ jobs:
         with:
           version: "0.13.10"
       - name: Verify deployed Scrapper Preview over HTTP
+        id: scrapper-preview
         if: steps.scrapper-changes.outputs.run == 'true'
         timeout-minutes: 10
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
-        run: python3 .github/scripts/run-scrapper-live.py --preview
+        run: |
+          mkdir -p "$SCRAPPER_REPORT_DIR"
+          python3 .github/scripts/run-scrapper-live.py --preview
       - name: Run Scrapper live provider tests
-        if: steps.scrapper-changes.outputs.run == 'true'
+        id: scrapper-live
+        if: >-
+          !cancelled() && steps.scrapper-changes.outputs.run == 'true' &&
+          (steps.scrapper-preview.outcome == 'success' ||
+          steps.scrapper-preview.outcome == 'failure')
         timeout-minutes: 12
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
         run: python3 .github/scripts/run-scrapper-live.py
+      - name: Publish Scrapper test results
+        id: scrapper-report
+        if: always() && steps.scrapper-changes.outputs.run == 'true'
+        env:
+          PREVIEW_OUTCOME: ${{ steps.scrapper-preview.outcome }}
+          LIVE_OUTCOME: ${{ steps.scrapper-live.outcome }}
+        run: python3 .github/scripts/report-scrapper-tests.py
       - name: Reconfirm this is the latest dev candidate
         if: steps.scrapper-changes.outputs.run == 'true'
         env:
@@ -104,7 +123,7 @@ jobs:
       # review. The zone currently rejects the hosted runner's HTTPS requests.
 
   release-pr:
-    name: Prepare release PR
+    name: Prepare staging review PR
     needs: deploy
     if: vars.FOUNDLY_AUTO_RELEASE_PR == 'true'
     runs-on: ubuntu-latest
@@ -119,3 +138,21 @@ jobs:
       - run: python3 .github/scripts/upsert-staging-pr.py
         env:
           GH_TOKEN: ${{ github.token }}
+
+  scrapper-test-comment:
+    name: Comment Scrapper results on release PR
+    needs: [deploy, release-pr]
+    if: always() && needs.deploy.outputs.scrapper-report != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Update Scrapper result table
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCRAPPER_TEST_REPORT: ${{ needs.deploy.outputs.scrapper-report }}
+        run: python3 .github/scripts/upsert-scrapper-test-comment.py

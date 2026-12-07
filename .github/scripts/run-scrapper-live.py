@@ -62,6 +62,7 @@ def main():
         if not key.startswith("DOPPLER_")
     }
     env.update(credentials)
+    env["PYTHONPATH"] = str(ROOT / "apps" / "scrapper")
     command = (
         ["python", str(ROOT / ".github/scripts/smoke-scrapper-preview.py")]
         if preview
@@ -73,6 +74,8 @@ def main():
             "-rsx",
         ]
     )
+    if not preview and (report_dir := os.environ.get("SCRAPPER_REPORT_DIR")):
+        command.extend(["--junitxml", str(Path(report_dir) / "live.xml")])
     return subprocess.run(
         ["uv", "run", "--locked", "--extra", "test", *command],
         cwd=ROOT / "apps" / "scrapper",

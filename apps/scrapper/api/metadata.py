@@ -11,6 +11,7 @@ from urllib.parse import parse_qs
 from api.monitoring import configure_sentry, report_failure
 from application import process_metadata_request
 from contracts.errors import MetadataRequestError, UpstreamResponseError
+from contracts.response import ProviderDataContractError
 from contracts.settings import MAX_HTML_BYTES, MAX_REDIRECTS, REQUEST_TIMEOUT
 from routing import URLNormalizationError
 
@@ -183,6 +184,17 @@ def handler(environ: WsgiEnviron, start_response: StartResponse) -> list[bytes]:
             },
             response_headers={"X-Upstream-Status": str(error.status)},
         )
+    except ProviderDataContractError as error:
+        logger.error("Metadata response contract failed.")
+        report_failure(error)
+        payload: dict[str, object] = {
+            "error": "Metadata response did not match its contract."
+        }
+        if os.environ.get("VERCEL_ENV") == "preview":
+            payload.update(
+                code="PROVIDER_DATA_CONTRACT_MISMATCH", diagnostic=str(error)
+            )
+        return _send_json(start_response, 502, payload)
     except Exception as error:
         logger.error("Metadata request failed.")
         report_failure(error)

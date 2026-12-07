@@ -4,15 +4,17 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 from time import sleep
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from contracts.response import validate_provider_data
+from contracts.response import ProviderDataContractError, validate_provider_data
 
 PREVIEW_URL = "https://scrapper-git-dev-kinmongsang.vercel.app/api/metadata"
 REVISION_HEADER = "X-Foundly-Scrapper-Revision"
+SAFE_DIAGNOSTIC = re.compile(r"[a-zA-Z0-9_ .,:;/()+-]{1,400}")
 CASES = (
     ("youtube", "channel", "https://www.youtube.com/@ukitivi", "channel_id", str),
     (
@@ -109,7 +111,7 @@ def twitch_auth():
     )
 
 
-def request_case(payload, token):
+def request_case(payload, token, sha):
     request = Request(
         PREVIEW_URL,
         data=json.dumps(payload).encode(),
@@ -123,6 +125,24 @@ def request_case(payload, token):
         try:
             return request_json(request)
         except HTTPError as error:
+            if error.headers.get(REVISION_HEADER) != sha:
+                raise RuntimeError(
+                    f"HTTP {error.code}; unexpected deployment revision"
+                ) from None
+            if error.code == 502:
+                try:
+                    detail = json.loads(error.read(4096))
+                except ValueError:
+                    detail = None
+                if (
+                    isinstance(detail, dict)
+                    and detail.get("code") == "PROVIDER_DATA_CONTRACT_MISMATCH"
+                ):
+                    diagnostic = detail.get("diagnostic")
+                    if isinstance(diagnostic, str) and SAFE_DIAGNOSTIC.fullmatch(
+                        diagnostic
+                    ):
+                        raise RuntimeError(f"HTTP 502; {diagnostic}") from None
             if attempt or error.code not in (429, 503, 504):
                 raise RuntimeError(f"HTTP {error.code}") from None
         except (URLError, TimeoutError):
@@ -139,7 +159,7 @@ def check_case(case, sha, token, twitch):
     if provider == "twitch":
         payload.update(twitch)
     try:
-        status, revision, body = request_case(payload, token)
+        status, revision, body = request_case(payload, token, sha)
     except (RuntimeError, ValueError) as error:
         raise SystemExit(f"{label}: {error}") from None
     if status != 200 or revision != sha:
@@ -153,15 +173,21 @@ def check_case(case, sha, token, twitch):
     ):
         raise SystemExit(f"{label}: Preview did not return complete metadata.")
     data = body.get("provider_data")
-    value = data.get(key) if isinstance(data, dict) else None
-    if not isinstance(data, dict) or type(value) is not field_type or value == "":
-        raise SystemExit(f"{label}: missing or invalid {key}.")
+    if not isinstance(data, dict):
+        raise SystemExit(f"{label}: provider_data must be an object.")
+    if key not in data:
+        raise SystemExit(f"{label}: missing field {key}.")
+    value = data[key]
+    if type(value) is not field_type:
+        raise SystemExit(
+            f"{label}: {key}: expected {field_type.__name__}, got {type(value).__name__}."
+        )
+    if value == "":
+        raise SystemExit(f"{label}: empty field {key}.")
     try:
         validate_provider_data(provider, data)
-    except ValueError:
-        raise SystemExit(
-            f"{label}: provider data violates the shared contract."
-        ) from None
+    except ProviderDataContractError as error:
+        raise SystemExit(f"{label}: {error}") from None
     print(f"{label}: HTTP 200, expected revision and metadata.", flush=True)
 
 
@@ -170,11 +196,26 @@ def main():
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise SystemExit("Missing candidate commit SHA.")
     token = os.environ["SCRAPPER_PREVIEW_API_TOKEN"]
-    wait_for_preview(sha)
-    twitch = twitch_auth()
-    for case in CASES:
-        check_case(case, sha, token, twitch)
-    return 0
+    rows = []
+    try:
+        wait_for_preview(sha)
+        twitch = twitch_auth()
+        for case in CASES:
+            provider, target = case[:2]
+            try:
+                check_case(case, sha, token, twitch)
+            except SystemExit as error:
+                rows.append([provider, target, "fail", str(error)])
+                print(str(error), flush=True)
+            else:
+                rows.append([provider, target, "pass", "HTTP 200"])
+    except SystemExit as error:
+        rows.append(["preview", "deployment", "fail", str(error)])
+        raise
+    finally:
+        if report_dir := os.environ.get("SCRAPPER_REPORT_DIR"):
+            Path(report_dir, "preview.json").write_text(json.dumps(rows) + "\n")
+    return int(any(result == "fail" for _, _, result in rows))
 
 
 if __name__ == "__main__":
