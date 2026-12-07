@@ -170,6 +170,28 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
   and rerun the check. File changes require fresh approval. This check does not
   replace review of dynamic SQL or other destructive operations.
 
+## Release PR writing
+
+- Write the title and body of Foundly `dev -> main` PRs in Korean. Follow
+  `.github/pull_request_template.md` and base the description on the full PR
+  diff.
+- Use four bullets in the migration and recovery section:
+  - **Registered migrations:** List each new migration under
+    `packages/db/src/migrations` that is registered in the Drizzle journal as
+    `filename` followed by what it does. If none were added, say so. Do not list
+    unregistered SQL drafts as applied or deployable migrations.
+  - **Backward compatibility:** Mark ✅ required, ❌ not required, or not
+    applicable, using Korean labels. Give one sentence explaining whether the
+    old app needs a compatibility measure during rollout. Use not applicable
+    when the PR adds no migration.
+  - **Follow-up PR:** State what to verify first and what to change afterward,
+    such as removing the old column after verifying the production backfill and
+    confirming that nothing still uses it. List any SQL draft here. Say none if
+    no follow-up is needed.
+  - **Recovery:** State what to roll back or restore and what to verify first.
+    Mark unverified recovery paths as such; never imply recovery is guaranteed.
+    Say not applicable when this PR has no migration to recover from.
+
 ## Code conventions
 
 - Type aliases, interfaces, and generic type parameters must use PascalCase.
