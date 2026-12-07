@@ -7,12 +7,14 @@ matching Preview of `foundly-server-staging`. The web proxies browser and SSR
 API calls to it, so cookies remain on the web origin. The API Preview uses its
 own Neon connection string; production keeps its existing Hyperdrive.
 
-The preview workflow verifies the migrated database through a normal Better Auth
-session and a server-rendered page. A PR from a fork cannot provision resources.
-Preview web pages and the test account are public. Use synthetic data only. The
-API accepts traffic from the matching Preview web proxy. The automatic test
-login does not validate provider OAuth. Preview deployments do not receive
-production OAuth, mail, billing, R2, or Token Manager credentials.
+CI verifies the API Preview through a normal Better Auth session and a Neon page
+lookup. Validate the public Web Preview and server rendering using the PR link;
+GitHub-hosted requests to the public hostname can receive an edge 403. A PR from
+a fork cannot provision resources. Preview web pages and the test account are
+public. Use synthetic data only. The API accepts traffic from the matching
+Preview web proxy. The automatic test login does not validate provider OAuth.
+Preview deployments do not receive production OAuth, mail, billing, R2, or Token
+Manager credentials.
 
 ## One-time setup
 
