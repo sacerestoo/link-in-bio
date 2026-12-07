@@ -76,8 +76,6 @@ jobs:
           bun --no-env-file tooling/deploy-preview.ts bootstrap-181
         env:
           SCRAPPER_PREVIEW_URL: ${{ steps.scrapper.outputs.url }}
-          PREVIEW_MAPBOX_PUBLIC_TOKEN:
-            ${{ secrets.PREVIEW_MAPBOX_PUBLIC_TOKEN }}
           RELEASE_PR_NUMBER: "181"
           PREVIEW_ARTIFACT_ROOT: ${{ runner.temp }}/foundly-pr-preview
           PREVIEW_PILOT_DATABASE_URL: ${{ secrets.PREVIEW_PILOT_DATABASE_URL }}
