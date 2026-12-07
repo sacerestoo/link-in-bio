@@ -215,7 +215,7 @@ def main():
     finally:
         if report_dir := os.environ.get("SCRAPPER_REPORT_DIR"):
             Path(report_dir, "preview.json").write_text(json.dumps(rows) + "\n")
-    return int(any(result == "fail" for _, _, result in rows))
+    return int(any(result == "fail" for _, _, result, _ in rows))
 
 
 if __name__ == "__main__":
