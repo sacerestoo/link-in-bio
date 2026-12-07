@@ -12,15 +12,6 @@ env:
   CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
   RELEASE_PR_NUMBER: ${{ github.event.pull_request.number }}
 
-concurrency:
-  # A fork or unrelated PR must not replace the queued release run.
-  group: >-
-    ${{ github.head_ref == 'dev' &&
-    github.event.pull_request.head.repo.full_name == github.repository &&
-    'foundly-staging' || format('foundly-staging-pr-{0}',
-    github.event.pull_request.number) }}
-  cancel-in-progress: false
-
 jobs:
   verify:
     name: Validate release candidate
@@ -92,6 +83,9 @@ jobs:
 
   deploy:
     name: Apply migrations and deploy staging Workers
+    concurrency:
+      group: foundly-staging
+      cancel-in-progress: false
     needs: verify
     if: needs.verify.result == 'success'
     runs-on: ubuntu-latest
@@ -141,20 +135,59 @@ jobs:
       # Public HTTPS and provider redirects are checked during human staging
       # review. The zone currently rejects the hosted runner's HTTPS requests.
 
+  migration-review-plan:
+    name: Identify production migrations requiring approval
+    needs: verify
+    runs-on: ubuntu-latest
+    outputs:
+      required: ${{ steps.plan.outputs.required }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: List the exact SQL files for review
+        id: plan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run:
+          python3 .github/scripts/production-migration-review.py plan
+          "$BASE_SHA" "$CANDIDATE_SHA"
+
+  migration-review:
+    name: Approve destructive production migrations
+    concurrency:
+      group: foundly-migration-review-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    needs: [deploy, migration-review-plan]
+    if: needs.migration-review-plan.outputs.required == 'true'
+    runs-on: ubuntu-latest
+    environment: production-migration-review
+    permissions: {}
+    steps:
+      - run: echo "Production migration review approved for this PR commit."
+
   # Keep the existing required check names, and fail them if a job was
   # skipped (such as a PR from a fork or from a branch other than dev).
   deploy-check:
     name: Deploy staging server
-    needs: [verify, deploy]
+    needs: [verify, deploy, migration-review-plan, migration-review]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - name: Require a successful staging deployment
+      - name: Require successful staging and any migration approval
         env:
           CI_RESULT: ${{ needs.verify.result }}
           DEPLOY_RESULT: ${{ needs.deploy.result }}
+          REVIEW_REQUIRED: ${{ needs.migration-review-plan.outputs.required }}
+          REVIEW_RESULT: ${{ needs.migration-review.result }}
         run: |
           test "$CI_RESULT" = success && test "$DEPLOY_RESULT" = success
+          case "$REVIEW_REQUIRED:$REVIEW_RESULT" in
+            true:success|false:skipped) ;;
+            *) echo "Production migration approval is required or the review plan failed."; exit 1 ;;
+          esac
 
   scrapper-check:
     name: Verify Scrapper Preview

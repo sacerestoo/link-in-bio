@@ -15,7 +15,7 @@ if (
   );
 }
 
-const hashes = (process.env.FOUNDLY_APPROVED_PRODUCTION_MIGRATION_SHA256 ?? "")
+const hashes = (process.env.FOUNDLY_VERIFIED_PRODUCTION_MIGRATION_SHA256 ?? "")
   .trim()
   .split(/\s+/u)
   .filter(Boolean);
