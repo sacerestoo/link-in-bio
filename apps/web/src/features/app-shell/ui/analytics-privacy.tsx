@@ -106,19 +106,15 @@ export function AnalyticsPrivacy() {
       }}
       aria-labelledby={titleId}
       tabIndex={-1}
-      className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-100007 mx-auto max-h-[calc(100dvh-2rem)] max-w-sm overflow-y-auto rounded-2xl border border-border bg-background px-5 py-4 shadow-xl"
+      className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-100007 mx-auto max-h-[calc(100dvh-2rem)] max-w-96 overflow-y-auto rounded-2xl bg-background px-3 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-default sm:pb-3"
     >
-      <div
-        aria-hidden="true"
-        className="mx-auto mb-3 h-1 w-8 rounded-full bg-border sm:hidden"
-      />
       <h2
         id={titleId}
-        className="text-base font-semibold"
+        className="text-base font-medium"
       >
         Analytics cookies
       </h2>
-      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+      <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
         Allow Google Analytics cookies to help us measure visits. You can change
         it anytime under Manage cookie.{" "}
         <Link
@@ -133,7 +129,7 @@ export function AnalyticsPrivacy() {
           type="button"
           variant="secondary"
           size="xl"
-          className="text-foreground"
+          className="text-muted-foreground"
           onClick={() => {
             selectChoice("deny");
           }}
@@ -144,7 +140,7 @@ export function AnalyticsPrivacy() {
           type="button"
           variant="secondary"
           size="xl"
-          className="text-foreground"
+          className="bg-brand-green text-background hover:bg-brand-green/90"
           onClick={() => {
             selectChoice("allow");
           }}

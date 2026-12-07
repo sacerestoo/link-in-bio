@@ -22,7 +22,7 @@ export function PublicFooter() {
           />
           <span>Buy me a coffee</span>
         </a>
-        <ul className="m-0 flex w-full list-none flex-wrap items-center justify-center gap-x-5 gap-y-3 p-0 text-[13px] font-semimedium text-muted-foreground sm:justify-between">
+        <ul className="m-0 flex w-full list-none flex-wrap items-center justify-center gap-x-5 gap-y-3 p-0 text-[13px] font-semimedium text-muted-foreground sm:justify-center">
           <li>
             <Link
               to="/"
