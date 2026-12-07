@@ -237,6 +237,8 @@ async function main(): Promise<void> {
     "TWITTER_CLIENT_ID",
     "TWITTER_CLIENT_SECRET",
     "SENTRY_DSN",
+    "RESEND_API_KEY",
+    "RESEND_FROM_EMAIL",
     "CREEM_PRO_MONTHLY_PRODUCT_ID",
     "CREEM_PRO_YEARLY_PRODUCT_ID",
     "R2_ACCOUNT_ID",
@@ -249,6 +251,9 @@ async function main(): Promise<void> {
     (server.BETTER_AUTH_SECRET?.length ?? 0) < 32
   ) {
     throw new Error("Staging Better Auth URL or secret is invalid.");
+  }
+  if (!server.RESEND_API_KEY?.trim() || !server.RESEND_FROM_EMAIL?.trim()) {
+    throw new Error("Staging Resend sending settings are missing.");
   }
   const web = settings("WEB", [
     "VITE_SENTRY_DSN",
