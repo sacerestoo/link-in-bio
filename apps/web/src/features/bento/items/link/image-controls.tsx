@@ -1,4 +1,3 @@
-import type { ScrapperMetadataResponse } from "@foundly/contracts/metadata";
 import { BENTO_MEDIA_CONTENT_TYPES } from "@foundly/domain/bento-media";
 import { Button } from "@foundly/ui/components/button";
 import { Trash } from "@foundly/ui/components/trash";
@@ -9,7 +8,7 @@ import { createLinkDataCommand, type BentoLinkItem } from "./commands";
 
 type ImageControlsProps = Readonly<{
   item: BentoLinkItem;
-  metadata: ScrapperMetadataResponse | undefined;
+  imageUrl: string | null;
   isUploading: boolean;
   onCancelUpload: () => void;
   onCommand: ((command: BentoCommand) => void) | undefined;
@@ -22,17 +21,14 @@ const IMAGE_ACCEPT = BENTO_MEDIA_CONTENT_TYPES.filter((type) =>
 
 export function ImageControls({
   item,
-  metadata,
+  imageUrl,
   isUploading,
   onCancelUpload,
   onCommand,
   onSelectFile,
 }: ImageControlsProps): ReactElement {
   const inputRef = useRef<HTMLInputElement>(null);
-  const hasImage =
-    metadata !== undefined &&
-    metadata.image_url !== null &&
-    metadata.image_url !== "";
+  const hasImage = imageUrl !== null && imageUrl !== "";
 
   const onFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
@@ -41,13 +37,13 @@ export function ImageControls({
     if (file !== undefined) void onSelectFile(file);
   };
   const onRemoveImage = () => {
-    if (metadata === undefined || onCommand === undefined) return;
+    if (onCommand === undefined) return;
 
     onCancelUpload();
     onCommand(
       createLinkDataCommand(item, {
         ...item.data,
-        metadata: { ...metadata, image_url: null },
+        metadata: { ...item.data.metadata, image_url: null },
       }),
     );
   };

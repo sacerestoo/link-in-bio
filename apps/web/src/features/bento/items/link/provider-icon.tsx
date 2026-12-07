@@ -4,13 +4,11 @@ import { Link } from "@foundly/ui/components/link";
 import { PermissionGate } from "@foundly/ui/components/permission-gate";
 import { cn } from "@foundly/ui/lib/utils";
 import { useState, type ReactElement } from "react";
-import type { LinkCardPreset } from "./types";
 
 type ProviderIconProps = Readonly<{
   metadata: ScrapperMetadataResponse | undefined;
   url: string;
   isEditing: boolean;
-  preset: LinkCardPreset;
 }>;
 
 type IconSource = "provider" | "favicon" | "fallback";
@@ -20,7 +18,6 @@ export function ProviderIcon({
   metadata,
   url,
   isEditing,
-  preset,
 }: ProviderIconProps): ReactElement {
   const providerIconUrl =
     metadata === undefined ? undefined : getProviderIconUrl(metadata.provider);
@@ -51,7 +48,7 @@ export function ProviderIcon({
         : undefined;
   const fallbackClassName = cn(
     "shrink-0",
-    metadata === undefined && preset === "squareSmall" ? "size-4" : "size-6",
+    metadata === undefined ? "size-5" : undefined,
   );
   const icon =
     src === undefined || src === null || src === "" ? (

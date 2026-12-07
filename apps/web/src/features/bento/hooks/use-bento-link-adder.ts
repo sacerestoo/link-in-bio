@@ -1,12 +1,12 @@
 import type { ScrapperMetadataResponse } from "@foundly/contracts/metadata";
 import { parseBentoItem, type BentoItem } from "@foundly/domain/bento";
-import { toast } from "@foundly/ui/components/toast";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
-import * as v from "valibot";
 import { createLinkDataCommand } from "../items/link/commands";
 import { bentoMutations } from "../mutations";
 import { reduceBentoItems } from "../reducer";
+
+export type BentoLinkAddHandler = (url: string) => void;
 
 type UseBentoLinkAdderOptions = Readonly<{
   items: readonly BentoItem[];
@@ -26,30 +26,11 @@ type ApplyFetchedLinkMetadataOptions = AddBentoLinkItemOptions &
     fetchMetadata: (url: string) => Promise<ScrapperMetadataResponse>;
   }>;
 
-const httpsLinkUrlSchema = v.pipe(
-  v.string(),
-  v.trim(),
-  v.maxLength(2048),
-  v.url(),
-  v.check((value) => value.toLowerCase().startsWith("https://")),
-);
-
-const normalizeLinkUrl = (value: string): string => {
-  const trimmedValue = value.trim();
-  const url = /^https?:\/\//iu.test(trimmedValue)
-    ? trimmedValue
-    : `https://${trimmedValue}`;
-  if (!v.safeParse(httpsLinkUrlSchema, url).success)
-    throw new Error("Enter a valid HTTPS URL.");
-  return url;
-};
-
 const addBentoLinkItem = ({
   url,
   itemsRef,
   onItemsChange,
 }: AddBentoLinkItemOptions): Extract<BentoItem, { type: "link" }> => {
-  const normalizedUrl = normalizeLinkUrl(url);
   const linkItem = parseBentoItem({
     id: crypto.randomUUID(),
     type: "link",
@@ -57,7 +38,7 @@ const addBentoLinkItem = ({
       wide: { x: 0, y: 0, preset: "squareSmall" },
       compact: { x: 0, y: 0, preset: "squareSmall" },
     },
-    data: { url: normalizedUrl },
+    data: { url },
     style: {},
   });
   if (linkItem.type !== "link") throw new Error("Could not create link item.");
@@ -81,7 +62,7 @@ const applyFetchedLinkMetadata = async ({
   isActiveRef,
   fetchMetadata,
   onItemsChange,
-}: ApplyFetchedLinkMetadataOptions) => {
+}: ApplyFetchedLinkMetadataOptions): Promise<void> => {
   try {
     const metadata = await fetchMetadata(url);
     if (!isActiveRef.current) return;
@@ -93,20 +74,13 @@ const applyFetchedLinkMetadata = async ({
       currentItems,
       createLinkDataCommand(currentItem, {
         ...currentItem.data,
-        metadata,
+        metadata: { ...metadata, ...currentItem.data.metadata },
       }),
     );
     itemsRef.current = nextItems;
     onItemsChange(nextItems);
-  } catch (cause: unknown) {
-    if (!isActiveRef.current) return;
-    const currentItem = itemsRef.current.find((item) => item.id === itemId);
-    if (currentItem?.type !== "link" || currentItem.data.url !== url) return;
-    toast.add({
-      title: "Unable to refresh link metadata.",
-      description: cause instanceof Error ? cause.message : "Please try again.",
-      type: "error",
-    });
+  } catch {
+    // Preview extraction is optional; the link has already been added.
   }
 };
 
@@ -129,7 +103,7 @@ export const useBentoLinkAdder = ({
     };
   }, []);
 
-  const onLinkAdd = (url: string) => {
+  const onLinkAdd: BentoLinkAddHandler = (url) => {
     const linkItem = addBentoLinkItem({
       url,
       itemsRef,

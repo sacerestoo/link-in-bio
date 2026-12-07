@@ -12,7 +12,10 @@ import CircleFadingArrowUp from "lucide-react/icons/circle-fading-arrow-up";
 import Globe from "lucide-react/icons/globe";
 import StickyNote from "lucide-react/icons/sticky-note";
 import { useRef, type ReactElement } from "react";
-import { useBentoLinkAdder } from "../hooks/use-bento-link-adder";
+import {
+  useBentoLinkAdder,
+  type BentoLinkAddHandler,
+} from "../hooks/use-bento-link-adder";
 import { useBentoMediaAdder } from "../hooks/use-bento-media-adder";
 import { reduceBentoItems } from "../reducer";
 import { BentoLinkAddPopover } from "./bento-link-add-popover";
@@ -120,13 +123,13 @@ function BentoAddToolbarActions({
   onMapAdd,
   onMediaAdd,
 }: Readonly<{
-  onLinkAdd: (url: string) => void | Promise<void>;
+  onLinkAdd: BentoLinkAddHandler;
   onTextAdd: () => void;
   onMapAdd: () => void;
   onMediaAdd: () => void;
 }>): ReactElement {
   return (
-    <div className="flex items-center gap-2 [&_button]:text-primary-foreground [&_button:hover]:bg-white/20 [&_button:hover]:text-primary-foreground">
+    <div className="[&_button:] flex items-center gap-2 [&_button]:text-primary-foreground [&_button:hover]:bg-white/20 [&_button:hover]:text-primary-foreground">
       <BentoLinkAddPopover onLinkAdd={onLinkAdd} />
       <Button
         type="button"

@@ -20,7 +20,6 @@ export function LandscapeLinkContent({
     >
       <LinkImage
         item={item}
-        metadata={metadata}
         isEditing={isEditing}
         handle={handle}
         onCommand={onCommand}
@@ -42,11 +41,9 @@ export function LandscapeLinkContent({
             metadata={metadata}
             url={item.data.url}
             isEditing={isEditing}
-            preset="landscape"
           />
           <LinkTitle
             item={item}
-            metadata={metadata}
             isEditing={isEditing}
             preset="landscape"
             onCommand={onCommand}

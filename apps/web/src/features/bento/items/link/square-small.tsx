@@ -15,12 +15,10 @@ export function SquareSmallLinkContent({
           metadata={metadata}
           url={item.data.url}
           isEditing={isEditing}
-          preset="squareSmall"
         />
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <LinkTitle
             item={item}
-            metadata={metadata}
             isEditing={isEditing}
             preset="squareSmall"
             onCommand={onCommand}
