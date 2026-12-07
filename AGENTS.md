@@ -209,8 +209,8 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 
 ## Static enforcement
 
-Every rule below fails `bun run check` (pre-commit, pre-push and CI). Add a rule
-here only with its enforcer and a test that proves it catches a violation.
+Every rule below fails `bun run check` (pre-commit and CI). Add a rule here only
+with its enforcer and a test that proves it catches a violation.
 
 | Rule                                                                                                | Enforcer                                                                                                 | Test                                                    |
 | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
@@ -234,7 +234,7 @@ here only with its enforcer and a test that proves it catches a violation.
 | Feature `queryOptions` and custom `useQuery` hooks in `features/<domain>/queries.ts`                | `query/canonical-query-*`; architecture `featureSubdirectories`                                          | `query.test.ts`, `check.test.ts`                        |
 | No standalone `*QueryKey` helpers in feature `queries.ts`                                           | `query/no-query-key-helper-functions`                                                                    | `query.test.ts`                                         |
 | No `queryClient.setQueryData` calls in `apps/web/src/routes/**`                                     | `query/no-page-set-query-data`                                                                           | `query.test.ts`                                         |
-| Tailwind class candidates use canonical forms in web and UI sources                                 | `tooling/check-tailwind-canonical-classes.ts`; `bun run check` and pre-push hook                         | `tooling/check-tailwind-canonical-classes.test.ts`      |
+| Tailwind class candidates use canonical forms in web and UI sources                                 | `tooling/check-tailwind-canonical-classes.ts`; `bun run check`                                           | `tooling/check-tailwind-canonical-classes.test.ts`      |
 | Type errors anywhere                                                                                | `vp check` (type-aware lint with `typeCheck`) and `vp run -r typecheck`                                  | —                                                       |
 
 Reviewed by hand: whether a picked field set is right for a contract, whether an

@@ -16,5 +16,3 @@ fi
   uv run --extra lint ruff check .
   uv run --extra lint ruff format --check .
 )
-
-bun run check:tailwind-canonical-classes

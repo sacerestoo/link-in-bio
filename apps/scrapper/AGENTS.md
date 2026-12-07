@@ -28,5 +28,5 @@
 - Use Ruff for Python linting and formatting. The repository's top-level
   pre-commit hook safely auto-fixes staged Python files with `ruff check --fix`
   and `ruff format`, then stages those fixes. The top-level pre-push hook runs
-  Ruff checks and the offline test suite. Do not enable unsafe fixes
-  automatically or install app-local Git hooks.
+  Ruff lint and format checks. Do not enable unsafe fixes automatically or
+  install app-local Git hooks.
