@@ -4,7 +4,6 @@ import * as authSchema from "./schema/auth";
 import * as bentoItemsSchema from "./schema/bento-items";
 import * as bentoMediaAssetsSchema from "./schema/bento-media-assets";
 import * as pagesSchema from "./schema/pages";
-import * as providerTokensLegacySchema from "./schema/provider-tokens-legacy";
 
 // One entry per src/schema/<domain>.ts file; check:architecture fails when a
 // domain file is missing here.
@@ -13,7 +12,6 @@ export const schema = {
   ...bentoItemsSchema,
   ...bentoMediaAssetsSchema,
   ...pagesSchema,
-  ...providerTokensLegacySchema,
 };
 
 export type Database = NodePgDatabase<typeof schema>;
