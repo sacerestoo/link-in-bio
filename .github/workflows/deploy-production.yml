@@ -14,6 +14,8 @@ on:
 permissions:
   contents: read
   statuses: read
+  actions: read
+  pull-requests: read
 
 concurrency:
   group: foundly-production
@@ -29,6 +31,9 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -49,8 +54,6 @@ jobs:
           tooling/migrate-production.ts --validate-only
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
-          FOUNDLY_APPROVED_PRODUCTION_MIGRATION_SHA256:
-            ${{ vars.FOUNDLY_APPROVED_PRODUCTION_MIGRATION_SHA256 }}
       - name: Check production settings from Doppler
         if: github.event_name == 'push' || inputs.validate_only == false
         run:
@@ -67,6 +70,13 @@ jobs:
         run: |
           current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
           test "$current" = "$GITHUB_SHA"
+      - name: Verify GitHub approval for destructive production migrations
+        if: github.event_name == 'push' || inputs.validate_only == false
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 .github/scripts/production-migration-review.py authorize
+          "$(git rev-parse HEAD^1)" "$GITHUB_SHA"
       - name: Apply pending Neon production migrations
         if: github.event_name == 'push' || inputs.validate_only == false
         run:
@@ -74,8 +84,6 @@ jobs:
           tooling/migrate-production.ts
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
-          FOUNDLY_APPROVED_PRODUCTION_MIGRATION_SHA256:
-            ${{ vars.FOUNDLY_APPROVED_PRODUCTION_MIGRATION_SHA256 }}
       - name: Deploy Workers from Doppler
         if: github.event_name == 'push' || inputs.validate_only == false
         run:

@@ -277,5 +277,6 @@ needed.
 - The production workflow runs pending migrations before any Worker deployment.
   Use Doppler `foundly/prd` with `ROOT__PRODUCTION_DATABASE_URL` for the scoped
   `foundly_production_ddl` role. Never substitute the app account or the staging
-  connection. Review recovery and record approval for risky SQL with the exact
-  hash in `FOUNDLY_APPROVED_PRODUCTION_MIGRATION_SHA256` before deploying.
+  connection. Review recovery and approve risky SQL in the release PR's Staging
+  Actions run. Production verifies the GitHub review and exact SQL; never enter
+  a hash manually or bypass the approval.
