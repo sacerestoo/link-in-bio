@@ -123,8 +123,8 @@ def extract_provider_data(
         "profileImage": _string(station.get("profileImage")),
     }
     station_no = station.get("stationNo")
-    if isinstance(station_no, int) and not isinstance(station_no, bool):
-        provider_data["stationNo"] = station_no
+    if isinstance(station_no, (int, str)) and not isinstance(station_no, bool):
+        provider_data["stationNo"] = str(station_no)
     favorite_count = update_data.get("fanCnt")
     if isinstance(favorite_count, int) and not isinstance(favorite_count, bool):
         provider_data["favoriteCount"] = favorite_count

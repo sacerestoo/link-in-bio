@@ -328,8 +328,11 @@ def _post_provider_data(
                 }
             )
 
+    post_id = post.get("id")
     return {
-        "post_id": post.get("id"),
+        "post_id": str(post_id)
+        if isinstance(post_id, (str, int)) and not isinstance(post_id, bool)
+        else None,
         "slug": slug,
         "permalink": permalink or requested,
         "subtitle": _as_string(post.get("subtitle")) or metadata["description"],

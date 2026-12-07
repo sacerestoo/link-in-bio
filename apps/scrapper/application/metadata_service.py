@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Callable
 from urllib.parse import urlsplit
 
 from contracts.errors import MetadataRequestError, UpstreamResponseError
@@ -52,6 +53,8 @@ def process_metadata_request(
     mode: object = "fetcher",
     access_token: object = None,
     client_id: object = None,
+    *,
+    on_unavailable: Callable[[int, str], None] | None = None,
 ) -> MetadataResponse:
     if not isinstance(mode, str) or mode not in ("fetcher", "session"):
         raise MetadataRequestError("mode must be either fetcher or session.")
@@ -79,7 +82,12 @@ def process_metadata_request(
 
     try:
         page = source.fetch(normalized_url, fetch_mode, **fetch_options)
-    except Exception:
+    except Exception as error:
+        if on_unavailable is not None and isinstance(error, MetadataRequestError):
+            if provider == "instagram" and target == "profile" and error.status == 403:
+                on_unavailable(403, "login_required")
+            elif provider == "twitch" and target == "video" and error.status == 404:
+                on_unavailable(404, "resource_unavailable")
         logger.exception(
             "Metadata fetch failed for %s; returning fallback metadata.", provider
         )
@@ -100,6 +108,11 @@ def process_metadata_request(
     if not 200 <= page_status < 300 or challenge_action == "challenge":
         if provider in _TOKEN_PROVIDERS and page_status == 401:
             raise UpstreamResponseError(page_status)
+        if on_unavailable is not None:
+            on_unavailable(
+                page_status,
+                "challenge" if challenge_action == "challenge" else "upstream_status",
+            )
         logger.warning(
             "Metadata source returned status %s for %s; returning fallback metadata.",
             page_status,

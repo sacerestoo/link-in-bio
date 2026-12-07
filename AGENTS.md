@@ -237,6 +237,9 @@ needed.
 
 ## Commit checks
 
+- Run only the full Scrapper live suite against the exact commit’s deployed
+  Vercel Preview. Do not add a separate subset smoke test or PR report section.
+
 - Keep commit hooks enabled. Do not use `VP_GIT_HOOKS=0`, `HUSKY=0`, or
   `git commit --no-verify` to get a commit through.
 - Use the repository's top-level `.vite-hooks` for every app. Scrapper's Ruff
@@ -246,8 +249,9 @@ needed.
   retry the commit.
 - Do not push directly to `main`. A verified release PR is the production
   release decision. Automatic production deploys remain off until the required
-  `staging-deployed` check protects `main` and the dedicated production migrator
-  has been validated against the existing journal.
+  `Deploy staging server` and `Verify Scrapper Preview` checks protect `main`
+  and the dedicated production migrator has been validated against the existing
+  journal.
 - The production workflow runs pending migrations before any Worker deployment.
   Use Doppler `foundly/prd` with `ROOT__PRODUCTION_DATABASE_URL` for the scoped
   `foundly_production_ddl` role. Never substitute the app account or the staging

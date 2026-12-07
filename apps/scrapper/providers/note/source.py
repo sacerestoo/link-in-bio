@@ -74,8 +74,11 @@ def extract_creator_data(page, metadata: ExtractedMetadata) -> dict[str, object]
     data = _payload(page)
     external_links = data.get("externalLinks")
     external_links = external_links if isinstance(external_links, list) else []
+    creator_id = data.get("id")
     return {
-        "creator_id": data.get("id", ""),
+        "creator_id": str(creator_id)
+        if isinstance(creator_id, (str, int)) and not isinstance(creator_id, bool)
+        else None,
         "username": data.get("urlname", ""),
         "display_name": data.get("nickname", ""),
         "bio": data.get("profile", ""),

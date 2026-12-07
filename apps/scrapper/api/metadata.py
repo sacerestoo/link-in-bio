@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 import secrets
 from collections.abc import Callable, Mapping
 from http import HTTPStatus
@@ -10,6 +11,7 @@ from urllib.parse import parse_qs
 from api.monitoring import configure_sentry, report_failure
 from application import process_metadata_request
 from contracts.errors import MetadataRequestError, UpstreamResponseError
+from contracts.response import ProviderDataContractError
 from contracts.settings import MAX_HTML_BYTES, MAX_REDIRECTS, REQUEST_TIMEOUT
 from routing import URLNormalizationError
 
@@ -58,6 +60,13 @@ def _send_json(
         ("Access-Control-Allow-Methods", "GET, POST, OPTIONS"),
         ("Access-Control-Allow-Headers", "Authorization, Content-Type"),
     ]
+    revision = os.environ.get("VERCEL_GIT_COMMIT_SHA", "")
+    if re.fullmatch(r"[0-9a-f]{40}", revision):
+        headers.append(("X-Foundly-Scrapper-Revision", revision))
+    if os.environ.get("VERCEL_ENV") == "preview":
+        deployment = os.environ.get("VERCEL_URL", "")
+        if re.fullmatch(r"scrapper-[a-z0-9]+-kinmongsang\.vercel\.app", deployment):
+            headers.append(("X-Foundly-Scrapper-Deployment", deployment))
     if response_headers is not None:
         headers.extend(response_headers.items())
     _ = start_response(
@@ -153,6 +162,12 @@ def handler(environ: WsgiEnviron, start_response: StartResponse) -> list[bytes]:
     if not authorized:
         return _send_json(start_response, 401, {"error": "Unauthorized."})
 
+    preview_headers: dict[str, str] = {}
+
+    def record_unavailable(status: int, reason: str) -> None:
+        preview_headers["X-Foundly-Upstream-Status"] = str(status)
+        preview_headers["X-Foundly-Upstream-Reason"] = reason
+
     try:
         payload = _read_json_request(environ)
         result = process_metadata_request(
@@ -162,6 +177,9 @@ def handler(environ: WsgiEnviron, start_response: StartResponse) -> list[bytes]:
             payload.get("mode", "fetcher"),
             payload.get("accessToken"),
             payload.get("clientId"),
+            on_unavailable=record_unavailable
+            if os.environ.get("VERCEL_ENV") == "preview"
+            else None,
         )
     except URLNormalizationError as error:
         return _send_json(start_response, 400, {"error": str(error)})
@@ -179,6 +197,17 @@ def handler(environ: WsgiEnviron, start_response: StartResponse) -> list[bytes]:
             },
             response_headers={"X-Upstream-Status": str(error.status)},
         )
+    except ProviderDataContractError as error:
+        logger.error("Metadata response contract failed.")
+        report_failure(error)
+        payload: dict[str, object] = {
+            "error": "Metadata response did not match its contract."
+        }
+        if os.environ.get("VERCEL_ENV") == "preview":
+            payload.update(
+                code="PROVIDER_DATA_CONTRACT_MISMATCH", diagnostic=str(error)
+            )
+        return _send_json(start_response, 502, payload)
     except Exception as error:
         logger.error("Metadata request failed.")
         report_failure(error)
@@ -190,4 +219,4 @@ def handler(environ: WsgiEnviron, start_response: StartResponse) -> list[bytes]:
             },
         )
 
-    return _send_json(start_response, 200, result)
+    return _send_json(start_response, 200, result, response_headers=preview_headers)

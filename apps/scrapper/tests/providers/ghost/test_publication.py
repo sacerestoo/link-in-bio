@@ -18,6 +18,7 @@ def test_ghost_publication_live_response_matches_contract():
     assert response["provider"] == "ghost"
     provider_data = response["provider_data"]
     assert "publication_description" in provider_data
+    assert "favicon_url" in provider_data
     assert "publication_name" in provider_data
     assert response["target_type"] == "publication"
     assert provider_data["publication_name"] == "Cawstonotes"

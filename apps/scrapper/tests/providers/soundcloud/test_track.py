@@ -41,6 +41,7 @@ def test_soundcloud_track_live_response_contains_track_details(mode, expected_fe
     assert type(provider_data["comment_count"]) is int
     embed = provider_data["embed"]
     assert isinstance(embed, dict)
+    assert embed.get("width") == "100%"
     assert "author_url" in embed
     assert "player_url" in embed
     assert as_str(embed["author_url"]).startswith("https://soundcloud.com/")

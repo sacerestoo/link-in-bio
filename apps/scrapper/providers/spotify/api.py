@@ -187,6 +187,21 @@ def _script_entity(page: Selector) -> dict[str, object] | None:
     return None
 
 
+def _fetch_embed_page(
+    resource_type: str,
+    resource_id: str,
+    mode: FetchMode,
+    headers: Mapping[str, str] | None,
+):
+    resource = quote(resource_id, safe="")
+    primary = f"https://embed.spotify.com/?uri=spotify:{resource_type}:{resource}"
+    page = fetch_page(primary, mode, headers)
+    if page.status in (502, 503, 504):
+        alternate = f"https://open.spotify.com/embed/{resource_type}/{resource}"
+        return fetch_page(alternate, mode, headers, timeout=5.0)
+    return page
+
+
 def fetch_spotify_page(
     url: str,
     mode: FetchMode,
@@ -197,20 +212,20 @@ def fetch_spotify_page(
         raise MetadataRequestError("The Spotify URL is invalid.")
 
     resource_type, resource_id = identity
-    spotify_uri = f"spotify:{resource_type}:{resource_id}"
-    embed_url = f"https://embed.spotify.com/?uri={spotify_uri}"
     artist_description = None
     monthly_listeners = None
     if resource_type == "artist":
         with ThreadPoolExecutor(max_workers=2) as executor:
-            embed_future = executor.submit(fetch_page, embed_url, mode, headers)
+            embed_future = executor.submit(
+                _fetch_embed_page, resource_type, resource_id, mode, headers
+            )
             artist_future = executor.submit(
                 _fetch_artist_share_metadata, resource_id, mode
             )
             page = embed_future.result()
             artist_description, monthly_listeners = artist_future.result()
     else:
-        page = fetch_page(embed_url, mode, headers)
+        page = _fetch_embed_page(resource_type, resource_id, mode, headers)
 
     body = page.body or b""
     entity = None

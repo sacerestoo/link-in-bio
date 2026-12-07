@@ -1162,6 +1162,16 @@
         "provider_data": {
           "type": "object",
           "properties": {
+            "favicon_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "author_name": {
               "anyOf": [
                 {
@@ -2166,6 +2176,18 @@
         "provider_data": {
           "type": "object",
           "properties": {
+            "comment_count_approximate": {
+              "type": "boolean"
+            },
+            "follower_count_approximate": {
+              "type": "boolean"
+            },
+            "like_count_approximate": {
+              "type": "boolean"
+            },
+            "post_count_approximate": {
+              "type": "boolean"
+            },
             "caption": {
               "anyOf": [
                 {
@@ -3554,6 +3576,36 @@
         "provider_data": {
           "type": "object",
           "properties": {
+            "author_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "permalink": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "subreddit": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "author_name": {
               "anyOf": [
                 {
@@ -3889,7 +3941,15 @@
                   ]
                 },
                 "width": {
-                  "type": "integer"
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9]+%$"
+                    }
+                  ]
                 }
               },
               "additionalProperties": false
@@ -4445,6 +4505,26 @@
         "provider_data": {
           "type": "object",
           "properties": {
+            "bio": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "profile_image_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "audience": {
               "anyOf": [
                 {
@@ -4846,6 +4926,106 @@
         "provider_data": {
           "type": "object",
           "properties": {
+            "channel_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "comment_count": {
+              "type": "integer"
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "display_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "duration": {
+              "type": "number"
+            },
+            "following_count": {
+              "type": "integer"
+            },
+            "heart_count": {
+              "type": "integer"
+            },
+            "like_count": {
+              "type": "integer"
+            },
+            "private_account": {
+              "type": "boolean"
+            },
+            "share_count": {
+              "type": "integer"
+            },
+            "thumbnail_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "timestamp": {
+              "type": "number"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "upload_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "user_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "verified": {
+              "type": "boolean"
+            },
+            "video_count": {
+              "type": "integer"
+            },
             "avatar_url": {
               "anyOf": [
                 {
@@ -6101,6 +6281,35 @@
         "provider_data": {
           "type": "object",
           "properties": {
+            "category_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "comment_count": {
+              "type": "integer"
+            },
+            "like_count": {
+              "type": "integer"
+            },
+            "published_at": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "video_count": {
+              "type": "integer"
+            },
             "channel_id": {
               "anyOf": [
                 {
@@ -6169,6 +6378,48 @@
         "provider_data": {
           "type": "object",
           "properties": {
+            "category_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "channel_title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "comment_count": {
+              "type": "integer"
+            },
+            "published_at": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "recent_video_thumbnail_urls": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "video_count": {
+              "type": "integer"
+            },
             "album_id": {
               "anyOf": [
                 {
@@ -6325,14 +6576,7 @@
               "type": "boolean"
             },
             "total_duration_approximate": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "boolean"
             },
             "total_duration_seconds": {
               "type": "integer"

@@ -11,25 +11,77 @@ from contracts.provider_data_types import ProviderData
 from contracts.provider_response_types import MetadataResponse
 
 _PROVIDER_DATA_CONTRACT = files("contracts").joinpath("provider_data.schema.json")
-_PROVIDER_DATA_VALIDATOR = Draft202012Validator(
-    json.loads(_PROVIDER_DATA_CONTRACT.read_text())
-)
+_PROVIDER_DATA_SCHEMAS = {
+    provider["properties"]["provider"]["const"]: provider["properties"]["provider_data"]
+    for provider in json.loads(_PROVIDER_DATA_CONTRACT.read_text())["oneOf"]
+}
+_PROVIDER_DATA_VALIDATORS = {
+    provider: Draft202012Validator(schema)
+    for provider, schema in _PROVIDER_DATA_SCHEMAS.items()
+}
 
 
 class ProviderDataContractError(ValueError):
     """Raised when a provider returns fields outside its shared contract."""
 
 
+def _safe_field(value: object) -> str:
+    name = str(value)
+    return name if re.fullmatch(r"[a-zA-Z0-9_]{1,64}", name) else "unknown"
+
+
+def _validation_detail(error: ValidationError) -> str:
+    path = (
+        ".".join(_safe_field(part) for part in error.absolute_path) or "provider_data"
+    )
+    if isinstance(error.instance, Mapping):
+        if error.validator == "required" and isinstance(error.validator_value, list):
+            missing = [
+                _safe_field(key)
+                for key in error.validator_value
+                if key not in error.instance
+            ]
+            return f"{path}: missing field {', '.join(missing[:8])}"
+        if error.validator == "additionalProperties" and isinstance(
+            error.schema, Mapping
+        ):
+            allowed = error.schema.get("properties", {})
+            extra = sorted(
+                _safe_field(key) for key in error.instance if key not in allowed
+            )
+            return f"{path}: unsupported field {', '.join(extra[:8])}"
+    checks = error.context or [error]
+    for check in error.context:
+        if check.validator in {"pattern", "required", "additionalProperties"}:
+            return _validation_detail(check)
+    expected = sorted(
+        {
+            item.validator_value
+            for item in checks
+            if item.validator == "type"
+            and isinstance(item.validator_value, str)
+            and item.validator_value
+            in {"array", "boolean", "integer", "null", "number", "object", "string"}
+        }
+    )
+    if expected:
+        actual = type(error.instance).__name__
+        return f"{path}: expected {' or '.join(expected)}, got {_safe_field(actual)}"
+    return f"{path}: {_safe_field(error.validator)} constraint failed"
+
+
 def validate_provider_data(
     provider: str,
     value: Mapping[str, object],
 ) -> ProviderData:
-    response_data = {"provider": provider, "provider_data": dict(value)}
+    validator = _PROVIDER_DATA_VALIDATORS.get(provider)
+    if validator is None:
+        raise ProviderDataContractError("Unregistered metadata provider.")
     try:
-        _PROVIDER_DATA_VALIDATOR.validate(response_data)
+        validator.validate(dict(value))
     except ValidationError as error:
         raise ProviderDataContractError(
-            f"Invalid provider_data for {provider}: {error.message}"
+            f"Invalid provider_data for {provider}: {_validation_detail(error)}"
         ) from error
     return cast(ProviderData, dict(value))
 

@@ -283,7 +283,9 @@ def _fetch_video(
             and not isinstance(value, bool)
             and value >= 0
         ):
-            extracted[result_key] = value
+            extracted[result_key] = (
+                value if result_key in {"duration", "timestamp"} else int(value)
+            )
     upload_date = _as_string(video.get("upload_date"))
     if upload_date:
         extracted["upload_date"] = upload_date

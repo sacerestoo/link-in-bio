@@ -7,6 +7,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@foundly/ui/components/input-group";
+import { Link } from "@foundly/ui/components/link";
 import {
   Popover,
   PopoverContent,
@@ -56,9 +57,10 @@ export function BentoLinkAddPopover({
           <Button
             type="button"
             variant="ghost"
+            size={"icon"}
             aria-label="Add link"
           >
-            link
+            <Link className="size-5" />
           </Button>
         }
       />

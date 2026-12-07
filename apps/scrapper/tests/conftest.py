@@ -7,18 +7,18 @@ from urllib.request import Request, urlopen
 import pytest
 from dotenv import dotenv_values, load_dotenv
 
-load_dotenv(Path(__file__).resolve().parents[1] / ".env.local", override=True)
+load_dotenv(Path(__file__).resolve().parents[1] / ".env.local", override=False)
 
-server_env = dotenv_values(
-    Path(__file__).resolve().parents[2] / "server" / ".env.local"
-)
+apps_dir = Path(__file__).resolve().parents[2]
+twitch_local_env = dotenv_values(apps_dir / "token-manager" / ".env.local")
+server_env = dotenv_values(apps_dir / "server" / ".env.local")
 for key in (
     "TWITCH_CLIENT_ID",
     "TWITCH_CLIENT_SECRET",
 ):
-    value = server_env.get(key)
+    value = twitch_local_env.get(key) or server_env.get(key)
     if value:
-        os.environ[key] = value
+        os.environ.setdefault(key, value)
 
 
 @pytest.fixture(scope="session")
@@ -47,3 +47,28 @@ def twitch_credentials() -> tuple[str, str]:
     if not isinstance(token, str) or not token:
         pytest.fail("Twitch did not issue an app access token for live tests.")
     return token, client_id
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    if os.environ.get("SCRAPPER_TEST_TRANSPORT") != "preview":
+        return
+    import application
+    from application import metadata_service
+    from tests.preview_transport import preview_metadata_request
+
+    # Configure before test modules import the function, so their assertions
+    # are unchanged and all live requests go through the deployed HTTP API.
+    setattr(metadata_service, "process_metadata_request", preview_metadata_request)
+    setattr(application, "process_metadata_request", preview_metadata_request)
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    for item in items:
+        if item.get_closest_marker("live") is None:
+            continue
+        parts = item.path.parts
+        if "providers" in parts:
+            provider = parts[parts.index("providers") + 1]
+            group = "youtube" if provider == "youtube_music" else provider
+            item.add_marker(pytest.mark.xdist_group(group))

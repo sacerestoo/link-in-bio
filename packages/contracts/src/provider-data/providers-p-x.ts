@@ -9,7 +9,6 @@ import {
   nullableString,
   number,
   string,
-  stringArray,
   productHuntMakerSchema,
   productHuntThumbnailSchema,
   soundCloudEmbedSchema,
@@ -26,7 +25,7 @@ import {
   xProviderUserSchema,
 } from "./shared";
 
-export const providerDataSchemasSY = {
+export const providerDataSchemasPX = {
   product_hunt: Type.Object(
     {
       comments_count: nullableInteger,
@@ -61,6 +60,9 @@ export const providerDataSchemasSY = {
 
   reddit: Type.Object(
     {
+      author_url: string,
+      permalink: string,
+      subreddit: string,
       author_name: string,
       embed_html: string,
       height: integer,
@@ -155,6 +157,8 @@ export const providerDataSchemasSY = {
 
   substack: Type.Object(
     {
+      bio: string,
+      profile_image_url: string,
       audience: string,
       authors: Type.Optional(Type.Array(substackAuthorSchema)),
       display_name: string,
@@ -196,6 +200,23 @@ export const providerDataSchemasSY = {
 
   tiktok: Type.Object(
     {
+      channel_id: string,
+      comment_count: integer,
+      description: string,
+      display_name: string,
+      duration: number,
+      following_count: integer,
+      heart_count: integer,
+      like_count: integer,
+      private_account: boolean,
+      share_count: integer,
+      thumbnail_url: string,
+      timestamp: number,
+      title: string,
+      upload_date: string,
+      user_id: string,
+      verified: boolean,
+      video_count: integer,
       avatar_url: string,
       bio: string,
       follower_count: integer,
@@ -239,51 +260,6 @@ export const providerDataSchemasSY = {
       quoted_tweet: Type.Optional(xQuotedTweetSchema),
       text: string,
       user: Type.Optional(xProviderUserSchema),
-    },
-    { additionalProperties: false },
-  ),
-
-  youtube: Type.Object(
-    {
-      channel_id: string,
-      channel_image_url: string,
-      channel_title: string,
-      recent_video_thumbnail_urls: stringArray,
-      subscriber_count: integer,
-      view_count: integer,
-      video_id: string,
-    },
-    { additionalProperties: false },
-  ),
-
-  youtube_music: Type.Object(
-    {
-      album_id: string,
-      album_image_url: string,
-      artist_id: string,
-      artist_image_url: string,
-      artist_name: string,
-      channel_avatar_url: string,
-      channel_id: string,
-      channel_image_url: string,
-      like_count: integer,
-      monthly_audience_count: integer,
-      monthly_audience_count_approximate: boolean,
-      monthly_audience_text: string,
-      owner_image_url: string,
-      owner_name: string,
-      playlist_id: string,
-      playlist_image_url: string,
-      playlist_title: string,
-      subscriber_count: integer,
-      subscriber_count_approximate: boolean,
-      total_duration_approximate: string,
-      total_duration_seconds: integer,
-      track_count: integer,
-      video_id: string,
-      video_image_url: string,
-      view_count: integer,
-      year: integer,
     },
     { additionalProperties: false },
   ),

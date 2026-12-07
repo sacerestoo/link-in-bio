@@ -27,6 +27,8 @@ def test_youtube_video_live_response_matches_contract(mode, expected_fetcher):
     assert response["target_type"] == "video"
     assert response["fetcher"] == expected_fetcher
     assert provider_data["video_id"] == VIDEO_ID
+    assert provider_data.get("published_at")
+    assert type(provider_data.get("like_count")) is int
     assert type(provider_data["view_count"]) is int
     assert provider_data["view_count"] >= 0
     assert isinstance(provider_data["channel_id"], str)

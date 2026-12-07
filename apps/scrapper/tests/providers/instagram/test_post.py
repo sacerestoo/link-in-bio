@@ -15,6 +15,8 @@ def test_instagram_post_live_response_matches_contract():
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "instagram"
     provider_data = response["provider_data"]
+    if "like_count_approximate" in provider_data:
+        assert type(provider_data["like_count_approximate"]) is bool
     assert "caption" in provider_data
     assert "comment_count" in provider_data
     assert "like_count" in provider_data

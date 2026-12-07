@@ -104,6 +104,7 @@ LIVE_TARGET_URLS = {
     },
     "youtube": {
         "channel": "https://www.youtube.com/@OpenAI",
+        "reported_channel": "https://www.youtube.com/@ukitivi",
         "video": "https://www.youtube.com/watch?v=jfKfPfyJRdk",
     },
     "youtube_music": {
@@ -121,12 +122,21 @@ LIVE_TARGET_URLS = {
     },
     "pinterest": {
         "profile": "https://www.pinterest.com/pinterest/",
+        "profile_created": "https://www.pinterest.com/pinterest/_created/",
+        "profile_saved": "https://www.pinterest.com/pinterest/_saved/",
+        "profile_pins": "https://www.pinterest.com/pinterest/pins/",
         "board": "https://www.pinterest.com/pinterest/fashion/",
         "pin": "https://www.pinterest.com/pin/99360735500167749/",
         "short_link": "https://pin.it/764fu9hET",
     },
+    "rss": {
+        "feed": "https://xkcd.com/rss.xml",
+        "rss_path": "https://blog.cloudflare.com/rss/",
+        "feed_path": "https://www.joelonsoftware.com/feed/",
+        "atom_feed": "https://simonwillison.net/atom/everything/",
+    },
     "reddit": {
-        "post": "https://www.reddit.com/r/Rate_My_Nipples/comments/1g8s7n7/tell_me_what_you_think_of_them/",
+        "post": "https://www.reddit.com/r/reddit/comments/145bram/addressing_the_community_about_changes_to_our_api/",
     },
     "spotify": {
         "artist": "https://open.spotify.com/artist/5a2w2tgpLwv26BYJf2qYwu",
@@ -138,6 +148,7 @@ LIVE_TARGET_URLS = {
     },
     "twitch": {
         "profile": "https://www.twitch.tv/twitch",
+        "reported_profile": "https://www.twitch.tv/auddk_77",
         "video": "https://www.twitch.tv/videos/2844385157",
     },
     "tiktok": {

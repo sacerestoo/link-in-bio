@@ -15,6 +15,13 @@ def test_facebook_post_live_response_matches_contract():
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "facebook"
     provider_data = response["provider_data"]
+    assert response["target_type"] == "post"
+    assert "available" in provider_data
+    assert type(provider_data["available"]) is bool
+    if not provider_data["available"]:
+        assert provider_data == {"available": False, "permalink": LIVE_URL}
+        assert response["title"] == "Facebook post"
+        return
     assert "author_image_url" in provider_data
     assert "author_name" in provider_data
     assert "author_url" in provider_data

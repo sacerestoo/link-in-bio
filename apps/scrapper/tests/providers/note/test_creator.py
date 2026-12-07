@@ -22,6 +22,7 @@ def test_note_creator_live_response_matches_contract():
     assert "profile_image_url" in provider_data
     assert "username" in provider_data
     assert response["target_type"] == "creator"
+    assert as_str(provider_data.get("creator_id")).isdigit()
     assert provider_data["username"] == "info"
     assert provider_data["display_name"]
     assert provider_data["bio"]

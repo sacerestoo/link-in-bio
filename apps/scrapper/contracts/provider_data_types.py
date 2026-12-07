@@ -159,6 +159,7 @@ class GhostProviderDataAuthorsItem(TypedDict, total=False):
 
 
 class GhostProviderData(TypedDict, total=False):
+    favicon_url: str | None
     author_name: str | None
     author_url: str | None
     authors: list[GhostProviderDataAuthorsItem]
@@ -283,6 +284,10 @@ class InstagramProviderDataRecentPostsItem(TypedDict, total=False):
 
 
 class InstagramProviderData(TypedDict, total=False):
+    comment_count_approximate: bool
+    follower_count_approximate: bool
+    like_count_approximate: bool
+    post_count_approximate: bool
     caption: str | None
     comment_count: int
     follower_count: int
@@ -456,6 +461,9 @@ class ProductHuntProviderData(TypedDict, total=False):
 
 
 class RedditProviderData(TypedDict, total=False):
+    author_url: str | None
+    permalink: str | None
+    subreddit: str | None
     author_name: str | None
     embed_html: str | None
     height: int
@@ -486,7 +494,7 @@ class SoundcloudProviderDataEmbed(TypedDict, total=False):
     height: int
     player_url: str | None
     thumbnail_url: str | None
-    width: int
+    width: int | str
 
 
 class SoundcloudProviderDataTracksItem(TypedDict, total=False):
@@ -603,6 +611,8 @@ class SubstackProviderDataPublicationsItem(TypedDict, total=False):
 
 
 class SubstackProviderData(TypedDict, total=False):
+    bio: str | None
+    profile_image_url: str | None
     audience: str | None
     authors: list[SubstackProviderDataAuthorsItem]
     display_name: str | None
@@ -638,6 +648,23 @@ class ThreadsProviderData(TypedDict, total=False):
 
 
 class TiktokProviderData(TypedDict, total=False):
+    channel_id: str | None
+    comment_count: int
+    description: str | None
+    display_name: str | None
+    duration: float
+    following_count: int
+    heart_count: int
+    like_count: int
+    private_account: bool
+    share_count: int
+    thumbnail_url: str | None
+    timestamp: float
+    title: str | None
+    upload_date: str | None
+    user_id: str | None
+    verified: bool
+    video_count: int
     avatar_url: str | None
     bio: str | None
     follower_count: int
@@ -878,6 +905,11 @@ class XProviderData(TypedDict, total=False):
 
 
 class YoutubeProviderData(TypedDict, total=False):
+    category_id: str | None
+    comment_count: int
+    like_count: int
+    published_at: str | None
+    video_count: int
     channel_id: str | None
     channel_image_url: str | None
     channel_title: str | None
@@ -888,6 +920,12 @@ class YoutubeProviderData(TypedDict, total=False):
 
 
 class YoutubeMusicProviderData(TypedDict, total=False):
+    category_id: str | None
+    channel_title: str | None
+    comment_count: int
+    published_at: str | None
+    recent_video_thumbnail_urls: list[str]
+    video_count: int
     album_id: str | None
     album_image_url: str | None
     artist_id: str | None
@@ -907,7 +945,7 @@ class YoutubeMusicProviderData(TypedDict, total=False):
     playlist_title: str | None
     subscriber_count: int
     subscriber_count_approximate: bool
-    total_duration_approximate: str | None
+    total_duration_approximate: bool
     total_duration_seconds: int
     track_count: int
     video_id: str | None

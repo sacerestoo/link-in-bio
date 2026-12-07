@@ -37,6 +37,7 @@ def test_soundcloud_playlist_live_response_contains_track_list(mode, expected_fe
     assert provider_data["tracks"][0]["title"]
     embed = provider_data["embed"]
     assert isinstance(embed, dict)
+    assert embed.get("width") == "100%"
     assert "author_name" in embed
     assert "player_url" in embed
     assert embed["author_name"] == "Forss"
