@@ -62,6 +62,7 @@ def pytest_configure(config: pytest.Config) -> None:
     setattr(application, "process_metadata_request", preview_metadata_request)
 
 
+@pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     for item in items:
         if item.get_closest_marker("live") is None:

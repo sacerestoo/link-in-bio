@@ -63,6 +63,10 @@ def _send_json(
     revision = os.environ.get("VERCEL_GIT_COMMIT_SHA", "")
     if re.fullmatch(r"[0-9a-f]{40}", revision):
         headers.append(("X-Foundly-Scrapper-Revision", revision))
+    if os.environ.get("VERCEL_ENV") == "preview":
+        deployment = os.environ.get("VERCEL_URL", "")
+        if re.fullmatch(r"scrapper-[a-z0-9]+-kinmongsang\.vercel\.app", deployment):
+            headers.append(("X-Foundly-Scrapper-Deployment", deployment))
     if response_headers is not None:
         headers.extend(response_headers.items())
     _ = start_response(

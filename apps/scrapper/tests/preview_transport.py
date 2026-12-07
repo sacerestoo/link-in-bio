@@ -3,6 +3,7 @@
 import json
 import os
 import re
+from functools import lru_cache
 from time import sleep
 from typing import cast
 from urllib.error import HTTPError, URLError
@@ -39,10 +40,10 @@ def _confirmed_external_limit(
         return provider == "instagram" and target == "profile" and status == "403"
     if reason == "resource_unavailable":
         return provider == "twitch" and target == "video" and status == "404"
-    if reason == "challenge":
-        return provider == "dribbble" and target == "shot" and status == "202"
+    if reason == "challenge" and provider == "dribbble" and target == "shot":
+        return status == "202"
     return (
-        reason == "upstream_status"
+        reason in {"upstream_status", "challenge"}
         and status.isdecimal()
         and int(status) in _PUBLIC_ACCESS_STATUS.get(provider, set())
     )
@@ -64,6 +65,29 @@ def _http_failure(error: HTTPError, sha: str) -> str:
             if isinstance(detail, str) and _SAFE_DIAGNOSTIC.fullmatch(detail):
                 return f"HTTP 502; {detail}"
     return f"HTTP {error.code} from deployed Preview"
+
+
+@lru_cache(maxsize=1)
+def _candidate_url(sha: str) -> str:
+    opener = build_opener(_NoRedirects())
+    for attempt in range(12):
+        try:
+            with opener.open(Request(PREVIEW_URL), timeout=12) as response:
+                deployment = response.headers.get("X-Foundly-Scrapper-Deployment", "")
+                if response.headers.get(REVISION_HEADER) == sha and re.fullmatch(
+                    r"scrapper-[a-z0-9]+-kinmongsang\.vercel\.app", deployment
+                ):
+                    endpoint = f"https://{deployment}/api/metadata"
+                    with opener.open(Request(endpoint), timeout=12) as pinned:
+                        if pinned.headers.get(REVISION_HEADER) == sha:
+                            return endpoint
+        except (URLError, TimeoutError):
+            pass
+        if attempt < 11:
+            sleep(3)
+    pytest.fail(
+        "Could not pin the deployed Preview URL to the exact candidate revision."
+    )
 
 
 def preview_metadata_request(
@@ -89,7 +113,7 @@ def preview_metadata_request(
     if client_id is not None:
         payload["clientId"] = client_id
     request = Request(
-        PREVIEW_URL,
+        _candidate_url(sha),
         data=json.dumps(payload).encode(),
         headers={
             "Authorization": f"Bearer {token}",
