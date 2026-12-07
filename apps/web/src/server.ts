@@ -3,6 +3,7 @@ import { sentryPrivacyOptions } from "@foundly/shared/observability";
 import * as Sentry from "@sentry/cloudflare";
 import handler from "@tanstack/react-start/server-entry";
 import { LIVE_VISITORS_WS_PATH } from "./features/live-visitors/ws-path";
+import { robotsResponse, sitemapResponse } from "./lib/seo";
 
 type WorkerEnv = Env & {
   VITE_SENTRY_DSN?: string;
@@ -12,7 +13,12 @@ type WorkerEnv = Env & {
 
 const appWorker = {
   async fetch(request: Request, env: WorkerEnv) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const path = url.pathname;
+    if (request.method === "GET" || request.method === "HEAD") {
+      if (path === "/robots.txt") return robotsResponse(url);
+      if (path === "/sitemap.xml") return sitemapResponse(url, env.SERVER);
+    }
     if (path === LIVE_VISITORS_WS_PATH) {
       if (request.headers.get("Upgrade") !== "websocket") {
         return new Response("Expected Upgrade: websocket", { status: 426 });
@@ -27,6 +33,8 @@ const appWorker = {
       Sentry.logger.error("Foundly web returned a server error");
     const headers = new Headers(response.headers);
     headers.set("x-worker-version", env.CF_VERSION_METADATA.id);
+    if (url.hostname === "staging.foundly.cc")
+      headers.set("X-Robots-Tag", "noindex");
     return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,

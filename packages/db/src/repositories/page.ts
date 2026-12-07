@@ -3,7 +3,15 @@ import {
   HANDLE_UNAVAILABLE_MESSAGE,
   type PageSaveRequest,
 } from "@foundly/domain/page";
-import { and, eq, type InferSelectModel } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  isNull,
+  notIlike,
+  or,
+  type InferSelectModel,
+} from "drizzle-orm";
 import type { Database } from "../client";
 import { bentoItems } from "../schema/bento-items";
 import { pages } from "../schema/pages";
@@ -145,6 +153,14 @@ export const findPageInfoByHandle = async (
     ),
   };
 };
+
+export const listSitemapPages = (database: Database) =>
+  database
+    .select({ handle: pages.handle, updatedAt: pages.updatedAt })
+    .from(pages)
+    .where(or(isNull(pages.bio), notIlike(pages.bio, "%lorem ipsum%")))
+    .orderBy(asc(pages.handle))
+    .limit(49_000);
 
 export const findOwnedPageImageKey = async (
   database: Database,

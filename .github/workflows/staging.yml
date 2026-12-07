@@ -58,14 +58,6 @@ jobs:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Verify staging over HTTPS
-        run: |
-          curl --fail --silent --show-error --retry 8 --retry-all-errors --max-time 15 https://staging.foundly.cc/ --output /dev/null
-          curl --fail --silent --show-error --retry 8 --retry-all-errors --max-time 15 https://staging.foundly.cc/v1/health
-      - name: Verify staging Google login starts
-        run: |
-          curl --fail --silent --show-error --max-time 15 \
-            -H 'Content-Type: application/json' -H 'Origin: https://staging.foundly.cc' \
-            --data '{"provider":"google","disableRedirect":true}' \
-            https://staging.foundly.cc/v1/auth/sign-in/social |
-            jq -e '.url | type == "string" and startswith("https://accounts.google.com/")' > /dev/null
+      # deploy-staging verifies the active version on each scoped Worker.
+      # Public HTTPS and provider redirects are checked during human staging
+      # review. The zone currently rejects the hosted runner's HTTPS requests.

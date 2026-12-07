@@ -1,6 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +13,7 @@ import * as v from "valibot";
 import { migrateStaging } from "./migrate-staging.ts";
 import { assertNoSourceMaps } from "./sentry-artifacts.ts";
 import { prepareSentryArtifact } from "./sentry-upload.ts";
+import { verifyActiveVersion } from "./verify-staging-version.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const stagingUrl = "https://staging.foundly.cc";
@@ -140,11 +146,16 @@ function prepareWorkers(
     assertStagingConfig(app, name, path);
     if (app === "web") keepExistingImagesSettings(path);
     prepareSentryArtifact(rootDist, path, undefined, host, run);
-    if (app === "web")
+    if (app === "web") {
+      appendFileSync(
+        join(rootDist, "client", "_headers"),
+        "\n/*\n  X-Robots-Tag: noindex, nofollow\n",
+      );
       writeFileSync(
         join(rootDist, "client", "robots.txt"),
         "User-agent: *\nDisallow: /\n",
       );
+    }
     const args = ["wrangler", "deploy", "--config", path];
     if (app !== "live-visitors") {
       const values =
@@ -213,8 +224,8 @@ async function main(): Promise<void> {
     prepareWorkers(temp, server, web);
     if (process.argv[2] === "--check") return;
     await migrateStaging(process.env.ROOT__STAGING_DATABASE_URL);
-    const tag = `staging-${randomUUID()}`;
-    for (const [app, output] of workers) {
+    const tag = `staging-${crypto.randomUUID()}`;
+    for (const [app, output, name] of workers) {
       const path = join(root, "apps", app, "dist", output, "wrangler.json");
       const args = [
         "wrangler",
@@ -257,6 +268,7 @@ async function main(): Promise<void> {
         ],
         cloudflare,
       );
+      verifyActiveVersion(name, tag, root, cloudflare);
     }
   } finally {
     rmSync(temp, { force: true, recursive: true });
