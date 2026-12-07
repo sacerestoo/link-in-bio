@@ -1,7 +1,8 @@
 "use client";
 
-import { useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Button } from "@foundly/ui/components/button";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import {
   isAnalyticsConsentAvailable,
   migrateLegacyAnalyticsConsent,
@@ -10,7 +11,6 @@ import {
   storeAnalyticsConsent,
   updateGoogleAnalytics,
 } from "../analytics";
-import { AnalyticsConsentDrawer } from "./analytics-consent-drawer";
 
 const measurementId = "G-PJVJFC2WN6";
 const consentChanged = "foundly:analytics-consent-changed";
@@ -45,6 +45,19 @@ function subscribe(onChange: () => void): () => void {
   };
 }
 
+function subscribeToPreferenceOpens(
+  onOpen: (trigger: HTMLButtonElement) => void,
+): () => void {
+  function handleOpen(event: Event) {
+    if (event.target instanceof HTMLButtonElement) onOpen(event.target);
+  }
+
+  window.addEventListener(openAnalyticsPreferences, handleOpen);
+  return () => {
+    window.removeEventListener(openAnalyticsPreferences, handleOpen);
+  };
+}
+
 export function AnalyticsPrivacy() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
@@ -54,20 +67,11 @@ export function AnalyticsPrivacy() {
     readBrowserSnapshot,
     readServerSnapshot,
   );
-  const [preferencesOpen, setPreferencesOpen] = useState(false);
-  const preferenceTrigger = useRef<HTMLButtonElement | null>(null);
-  useEffect(() => {
-    function handleOpen(event: Event) {
-      if (!(event.target instanceof HTMLButtonElement)) return;
-      preferenceTrigger.current = event.target;
-      setPreferencesOpen(true);
-    }
+  const [preferenceTrigger, setPreferenceTrigger] =
+    useState<HTMLButtonElement | null>(null);
+  const titleId = useId();
 
-    window.addEventListener(openAnalyticsPreferences, handleOpen);
-    return () => {
-      window.removeEventListener(openAnalyticsPreferences, handleOpen);
-    };
-  }, []);
+  useEffect(() => subscribeToPreferenceOpens(setPreferenceTrigger), []);
 
   useEffect(() => {
     if (readBrowserSnapshot() !== "unavailable")
@@ -89,21 +93,61 @@ export function AnalyticsPrivacy() {
     // BroadcastChannel is already scoped to the current origin.
     // oxlint-disable-next-line unicorn/require-post-message-target-origin
     consentChannel?.postMessage(null);
-    setPreferencesOpen(false);
-    preferenceTrigger.current?.focus({ preventScroll: true });
-    preferenceTrigger.current = null;
+    preferenceTrigger?.focus({ preventScroll: true });
+    setPreferenceTrigger(null);
   }
 
+  if (snapshot !== "undecided" && preferenceTrigger === null) return null;
+
   return (
-    <AnalyticsConsentDrawer
-      open={snapshot === "undecided" || preferencesOpen}
-      focusOnOpen={preferencesOpen}
-      onAllow={() => {
-        selectChoice("allow");
+    <section
+      ref={(element) => {
+        if (preferenceTrigger !== null) element?.focus({ preventScroll: true });
       }}
-      onDeny={() => {
-        selectChoice("deny");
-      }}
-    />
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-100007 mx-auto max-h-[calc(100dvh-2rem)] max-w-sm overflow-y-auto rounded-2xl border border-border bg-background px-5 py-4 shadow-xl"
+    >
+      <div
+        aria-hidden="true"
+        className="mx-auto mb-3 h-1 w-8 rounded-full bg-border sm:hidden"
+      />
+      <h2
+        id={titleId}
+        className="text-base font-semibold"
+      >
+        Analytics cookies
+      </h2>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+        Allow Google Analytics cookies to help us measure visits. You can change
+        it anytime under Manage cookie.{" "}
+        <Link
+          to="/privacy"
+          className="text-foreground underline underline-offset-4"
+        >
+          Privacy policy
+        </Link>
+      </p>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <Button
+          type="button"
+          variant="secondary"
+          size="xl"
+          className="text-foreground"
+          onClick={() => selectChoice("deny")}
+        >
+          Deny
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          size="xl"
+          className="text-foreground"
+          onClick={() => selectChoice("allow")}
+        >
+          Allow
+        </Button>
+      </div>
+    </section>
   );
 }
