@@ -17,8 +17,8 @@ concurrency:
   group: >-
     ${{ github.head_ref == 'dev' &&
     github.event.pull_request.head.repo.full_name == github.repository &&
-    'foundly-staging' ||
-    format('foundly-staging-pr-{0}', github.event.pull_request.number) }}
+    'foundly-staging' || format('foundly-staging-pr-{0}',
+    github.event.pull_request.number) }}
   cancel-in-progress: false
 
 jobs:
@@ -80,7 +80,9 @@ jobs:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
           SCRAPPER_LIVE_WORKERS: ${{ vars.SCRAPPER_LIVE_WORKERS || '4' }}
         # Vercel Preview is built from the PR head, not GitHub's merge ref.
-        run: GITHUB_SHA="$CANDIDATE_SHA" python3 .github/scripts/run-scrapper-live.py --preview-live
+        run:
+          GITHUB_SHA="$CANDIDATE_SHA" python3
+          .github/scripts/run-scrapper-live.py --preview-live
       - name: Publish Scrapper test results
         id: scrapper-report
         if: always() && steps.scrapper-changes.outputs.run == 'true'
@@ -129,8 +131,8 @@ jobs:
             ' >/dev/null
       - name: Migrate Neon and deploy staging Workers
         run: >-
-          GITHUB_SHA="$CANDIDATE_SHA" doppler run --no-fallback --
-          bun --no-env-file tooling/deploy-staging.ts
+          GITHUB_SHA="$CANDIDATE_SHA" doppler run --no-fallback -- bun
+          --no-env-file tooling/deploy-staging.ts
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
