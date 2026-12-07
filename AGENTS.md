@@ -153,6 +153,12 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
   replacing a column, add the replacement, backfill and verify the data, then
   switch the app. Remove the old column in a later release. Do not delete or
   overwrite existing values or remove a column without prior approval.
+- Keep column drops out of the first PR. Prepare and push a separate
+  `cleanup/...` branch based on that PR, with only the cleanup changes, and
+  record the branch name in the first PR. Open the cleanup PR as a draft
+  targeting `dev` only after the first PR deploys to production. Verify the
+  migration and confirm nothing uses the old column before approving deletion.
+  Never auto-approve or auto-merge the cleanup.
 - Before applying an approved destructive migration to production, test it
   against a production-like copy and confirm a recovery point. Staging success
   alone does not prove that production data will migrate safely.
