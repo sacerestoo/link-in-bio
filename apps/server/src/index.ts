@@ -3,7 +3,6 @@ import { sentryPrivacyOptions } from "@foundly/shared/observability";
 import * as Sentry from "@sentry/cloudflare";
 import type { ServerBindings } from "./env";
 import app from "./app";
-import { hasPreviewProxyAccess } from "./preview-access";
 
 const worker = {
   fetch: async (
@@ -11,11 +10,6 @@ const worker = {
     env: ServerBindings,
     ctx: Parameters<typeof app.fetch>[2],
   ) => {
-    if (
-      env.PREVIEW_PROXY_TOKEN !== undefined &&
-      !hasPreviewProxyAccess(request.headers, env.PREVIEW_PROXY_TOKEN)
-    )
-      return new Response(null, { status: 404 });
     const url = new URL(request.url);
     if (url.pathname === "/api/auth/creem/webhook") {
       url.pathname = `/${API_VERSION}/auth/creem/webhook`;

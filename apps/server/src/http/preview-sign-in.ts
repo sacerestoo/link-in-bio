@@ -2,12 +2,7 @@ import { createDatabase } from "@foundly/db";
 import { createPageForUser } from "@foundly/db/repositories/page";
 import { betterAuth } from "better-auth";
 import { createCoreAuthOptions } from "../core-options";
-import {
-  getDatabaseConnection,
-  readServerEnv,
-  type ServerBindings,
-} from "../env";
-import { hasPreviewProxyAccess, isPreviewOrigin } from "../preview-access";
+import { readServerEnv, type ServerBindings } from "../env";
 
 const testEmail = "preview-test@example.invalid";
 const testHandle = "preview-test";
@@ -16,18 +11,16 @@ export const signInPreviewAccount = async (
   headers: Headers,
   bindings: Readonly<ServerBindings>,
 ) => {
-  const proxyToken = bindings.PREVIEW_PROXY_TOKEN;
   const password = bindings.PREVIEW_TEST_PASSWORD;
   if (
-    proxyToken === undefined ||
+    bindings.PREVIEW_PROXY_TOKEN === undefined ||
     password === undefined ||
     password.length < 32 ||
-    !hasPreviewProxyAccess(headers, proxyToken) ||
-    !isPreviewOrigin(headers, bindings)
+    headers.get("origin") !== new URL(bindings.BETTER_AUTH_URL).origin
   )
     return new Response(null, { status: 404 });
 
-  const db = createDatabase(getDatabaseConnection(bindings));
+  const db = createDatabase(bindings.HYPERDRIVE.connectionString);
   const auth = betterAuth({
     ...createCoreAuthOptions(readServerEnv(bindings), db),
     emailAndPassword: { enabled: true, autoSignIn: false },

@@ -3,7 +3,7 @@ import { sentryPrivacyOptions } from "@foundly/shared/observability";
 import * as Sentry from "@sentry/cloudflare";
 import handler from "@tanstack/react-start/server-entry";
 import { LIVE_VISITORS_WS_PATH } from "./features/live-visitors/ws-path";
-import { createWorkerApiFetch } from "./lib/preview-api.server";
+import { createWorkerApiFetch } from "./lib/env.server";
 import { isPreviewHostname } from "./lib/preview-host";
 
 type WorkerEnv = Env & {

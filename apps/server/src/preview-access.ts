@@ -1,7 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
-import type { ServerBindings } from "./env";
 
-export const hasPreviewProxyAccess = (
+export const matchesPreviewProxyToken = (
   headers: Headers,
   secret: string,
 ): boolean => {
@@ -12,11 +11,3 @@ export const hasPreviewProxyAccess = (
   const b = encoder.encode(secret);
   return a.length === b.length && timingSafeEqual(a, b);
 };
-
-export const isPreview = (env: Readonly<ServerBindings>): boolean =>
-  env.PREVIEW_PROXY_TOKEN !== undefined;
-
-export const isPreviewOrigin = (
-  headers: Headers,
-  env: Readonly<ServerBindings>,
-) => headers.get("origin") === new URL(env.BETTER_AUTH_URL).origin;

@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { createWorkerApiFetch } from "../src/lib/preview-api.server";
+import { createWorkerApiFetch } from "../src/lib/env.server";
 import { isPreviewHostname } from "../src/lib/preview-host";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -37,6 +37,8 @@ describe("PR Preview routing", () => {
         headers: {
           cookie: "session=test; CF_Authorization=not-forwarded",
           "cf-access-jwt-assertion": "not-forwarded",
+          "cf-access-client-id": "not-forwarded",
+          "cf-access-client-secret": "not-forwarded",
         },
       },
     );
@@ -50,6 +52,12 @@ describe("PR Preview routing", () => {
       token,
     );
     expect(new Headers(options?.headers).has("cf-access-jwt-assertion")).toBe(
+      false,
+    );
+    expect(new Headers(options?.headers).has("cf-access-client-id")).toBe(
+      false,
+    );
+    expect(new Headers(options?.headers).has("cf-access-client-secret")).toBe(
       false,
     );
     expect(options?.redirect).toBe("manual");

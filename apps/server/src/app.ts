@@ -12,6 +12,7 @@ import { healthRoute } from "./http/health";
 import { metadataRoute } from "./http/metadata";
 import { pagesRoute } from "./http/pages";
 import { sitemapRoute } from "./http/sitemap";
+import { matchesPreviewProxyToken } from "./preview-access";
 
 initLogger({ env: { service: "foundly-server" } });
 
@@ -20,6 +21,16 @@ const app = new Hono<{
   Variables: EvlogVariables["Variables"];
 }>()
   .basePath(`/${API_VERSION}`)
+  .use("*", async (c, next) => {
+    const token = c.env?.PREVIEW_PROXY_TOKEN;
+    if (
+      token !== undefined &&
+      !matchesPreviewProxyToken(c.req.raw.headers, token)
+    )
+      return c.body(null, 404);
+    await next();
+    return c.res;
+  })
   .use("*", trimTrailingSlash())
   .use("*", evlog())
   .use("*", timing())

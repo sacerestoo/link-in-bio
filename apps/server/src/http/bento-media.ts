@@ -17,7 +17,7 @@ import { HTTPException } from "hono/http-exception";
 import * as v from "valibot";
 import { inspectBentoMediaObject } from "../bento-media";
 import { withDomainErrors } from "../domain-error";
-import { getDatabaseConnection, type ServerBindings } from "../env";
+import { type ServerBindings } from "../env";
 import { requireSession } from "../middleware";
 import { signR2Request } from "../r2";
 
@@ -42,7 +42,7 @@ export const bentoMediaRoute = new Hono<{
     withDomainErrors(async () => {
       const { handle } = c.req.valid("param");
       const userId = c.get("session").user.id;
-      const database = createDatabase(getDatabaseConnection(c.env));
+      const database = createDatabase(c.env.HYPERDRIVE.connectionString);
       const pageId = await findOwnedPageId(database, userId, handle);
       if (pageId === undefined)
         throw new PageError("not-found", "Page not found");
