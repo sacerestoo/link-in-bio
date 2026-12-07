@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from scrapper_preview import pin_preview
+
 ROOT = Path(__file__).resolve().parents[2]
 PROVIDER_KEYS = {
     "SCRAPPER__CHZZK_CLIENT_ID": "CHZZK_CLIENT_ID",
@@ -50,6 +52,18 @@ def main():
     preview_live = sys.argv[1:] == ["--preview-live"]
     if len(sys.argv) != 1 and not preview_live:
         raise SystemExit("Usage: run-scrapper-live.py [--preview-live]")
+    endpoint = ""
+    if preview_live:
+        try:
+            endpoint = pin_preview(
+                os.environ.get("GITHUB_REPOSITORY", ""),
+                os.environ.get("RELEASE_PR_NUMBER", ""),
+                os.environ.get("GITHUB_SHA", ""),
+                os.environ.get("GH_TOKEN", ""),
+            )
+        except RuntimeError as error:
+            raise SystemExit(str(error)) from None
+        print("Exact Scrapper Preview deployment verified.", flush=True)
     credentials = read_credentials(preview_live)
     if os.environ.get("GITHUB_ACTIONS") == "true":
         for value in credentials.values():
@@ -60,13 +74,14 @@ def main():
     env = {
         key: value
         for key, value in os.environ.items()
-        if not key.startswith("DOPPLER_")
+        if not key.startswith("DOPPLER_") and key != "GH_TOKEN"
     }
     env.update(credentials)
     env["PYTHONPATH"] = str(ROOT / "apps" / "scrapper")
     command = ["pytest", "-m", "live", "--tb=short", "-rsx"]
     if preview_live:
         env["SCRAPPER_TEST_TRANSPORT"] = "preview"
+        env["SCRAPPER_PREVIEW_URL"] = endpoint
         workers = int(env.get("SCRAPPER_LIVE_WORKERS", "4"))
         if not 1 <= workers <= 12:
             raise SystemExit("SCRAPPER_LIVE_WORKERS must be between 1 and 12.")

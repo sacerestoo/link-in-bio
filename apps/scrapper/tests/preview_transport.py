@@ -3,7 +3,6 @@
 import json
 import os
 import re
-from functools import lru_cache
 from time import sleep
 from typing import cast
 from urllib.error import HTTPError, URLError
@@ -13,7 +12,9 @@ import pytest
 
 from contracts.response import MetadataResponse, validate_provider_data
 
-PREVIEW_URL = "https://scrapper-git-dev-kinmongsang.vercel.app/api/metadata"
+_PINNED_PREVIEW_URL = re.compile(
+    r"https://scrapper-[a-z0-9]+-kinmongsang\.vercel\.app/api/metadata"
+)
 REVISION_HEADER = "X-Foundly-Scrapper-Revision"
 _SAFE_DIAGNOSTIC = re.compile(r"[a-zA-Z0-9_ .,:;/()+-]{1,400}")
 _PUBLIC_ACCESS_STATUS = {
@@ -67,29 +68,6 @@ def _http_failure(error: HTTPError, sha: str) -> str:
     return f"HTTP {error.code} from deployed Preview"
 
 
-@lru_cache(maxsize=1)
-def _candidate_url(sha: str) -> str:
-    opener = build_opener(_NoRedirects())
-    for attempt in range(25):
-        try:
-            with opener.open(Request(PREVIEW_URL), timeout=12) as response:
-                deployment = response.headers.get("X-Foundly-Scrapper-Deployment", "")
-                if response.headers.get(REVISION_HEADER) == sha and re.fullmatch(
-                    r"scrapper-[a-z0-9]+-kinmongsang\.vercel\.app", deployment
-                ):
-                    endpoint = f"https://{deployment}/api/metadata"
-                    with opener.open(Request(endpoint), timeout=12) as pinned:
-                        if pinned.headers.get(REVISION_HEADER) == sha:
-                            return endpoint
-        except (URLError, TimeoutError):
-            pass
-        if attempt < 24:
-            sleep(6)
-    pytest.fail(
-        "Could not pin the deployed Preview URL to the exact candidate revision."
-    )
-
-
 def preview_metadata_request(
     url: object,
     provider: object,
@@ -100,6 +78,9 @@ def preview_metadata_request(
 ) -> MetadataResponse:
     sha = os.environ.get("GITHUB_SHA", "")
     token = os.environ.get("SCRAPPER_PREVIEW_API_TOKEN", "")
+    endpoint = os.environ.get("SCRAPPER_PREVIEW_URL", "")
+    if not _PINNED_PREVIEW_URL.fullmatch(endpoint):
+        pytest.fail("Missing or invalid preflight-verified Preview endpoint.")
     if not re.fullmatch(r"[0-9a-f]{40}", sha) or not token:
         pytest.fail("Missing candidate revision or Preview credentials.")
     payload = {
@@ -113,7 +94,7 @@ def preview_metadata_request(
     if client_id is not None:
         payload["clientId"] = client_id
     request = Request(
-        _candidate_url(sha),
+        endpoint,
         data=json.dumps(payload).encode(),
         headers={
             "Authorization": f"Bearer {token}",
