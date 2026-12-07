@@ -44,7 +44,7 @@
         ],
       },
       "vars": {
-        "R2_BUCKET_NAME": "foundly",
+        "R2_BUCKET_NAME": "foundly-staging",
         "BETTER_AUTH_URL": "https://staging.foundly.cc",
         "CREEM_TEST_MODE": "true",
       },

@@ -13,7 +13,10 @@ import * as v from "valibot";
 import { migrateStaging } from "./migrate-staging.ts";
 import { assertNoSourceMaps } from "./sentry-artifacts.ts";
 import { prepareSentryArtifact } from "./sentry-upload.ts";
-import { verifyActiveVersion } from "./verify-staging-version.ts";
+import {
+  keepExistingImagesSettings,
+  verifyActiveVersion,
+} from "./verify-staging-version.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const stagingUrl = "https://staging.foundly.cc";
@@ -75,6 +78,10 @@ function assertStagingConfig(app: StageApp, name: string, path: string): void {
         ),
       ),
       hyperdrive: v.optional(v.array(v.object({ id: v.string() }))),
+      r2_buckets: v.optional(
+        v.array(v.object({ binding: v.string(), bucket_name: v.string() })),
+      ),
+      vars: v.optional(v.object({ R2_BUCKET_NAME: v.optional(v.string()) })),
       services: v.optional(
         v.array(v.object({ binding: v.string(), service: v.string() })),
       ),
@@ -89,33 +96,17 @@ function assertStagingConfig(app: StageApp, name: string, path: string): void {
         routes[0]?.pattern !== "staging.foundly.cc" ||
         routes[0].custom_domain !== true ||
         config.services?.find((s) => s.binding === "SERVER")?.service !==
-          "foundly-server-staging"
+          "foundly-server-staging" ||
+        config.r2_buckets?.find((b) => b.binding === "R2_BUCKET")
+          ?.bucket_name !== "foundly-staging"
       : routes.length > 0) ||
     (app === "server" &&
       (config.hyperdrive?.length !== 1 ||
-        config.hyperdrive[0]?.id !== hyperdrive))
+        config.hyperdrive[0]?.id !== hyperdrive ||
+        config.vars?.R2_BUCKET_NAME !== "foundly-staging"))
   ) {
     throw new Error(`Unsafe generated staging target: ${app}.`);
   }
-}
-
-// The bootstrap configured Images URL transformations for this Worker. Omit
-// these account settings from version releases; keep the IMAGES binding intact.
-function keepExistingImagesSettings(path: string): void {
-  const config: unknown = JSON.parse(readFileSync(path, "utf8"));
-  if (
-    typeof config !== "object" ||
-    config === null ||
-    !("images" in config) ||
-    typeof config.images !== "object" ||
-    config.images === null ||
-    !("binding" in config.images) ||
-    config.images.binding !== "IMAGES"
-  ) {
-    throw new Error("Staging Web config must retain the IMAGES binding.");
-  }
-  Reflect.deleteProperty(config.images, "url_transformations");
-  writeFileSync(path, JSON.stringify(config));
 }
 
 function prepareWorkers(
@@ -184,6 +175,55 @@ function prepareWorkers(
   }
 }
 
+function publishWorkers(temp: string): void {
+  const tag = `staging-${crypto.randomUUID()}`;
+  for (const [app, output, name] of workers) {
+    const path = join(root, "apps", app, "dist", output, "wrangler.json");
+    const args = [
+      "wrangler",
+      "versions",
+      "upload",
+      "--config",
+      path,
+      "--tag",
+      tag,
+    ];
+    if (app !== "live-visitors") {
+      args.push(
+        "--secrets-file",
+        join(temp, `${app}.json`),
+        "--var",
+        "SENTRY_ENVIRONMENT:staging",
+      );
+      if (process.env.GITHUB_SHA !== undefined)
+        args.push(
+          "--var",
+          `SENTRY_RELEASE:foundly-${app}-staging@${process.env.GITHUB_SHA}`,
+        );
+    }
+    run("bunx", args, cloudflare);
+    // The staging custom domain was attached during bootstrap. Keep routing
+    // unchanged during releases so CI needs no zone-wide permission.
+    run(
+      "bunx",
+      [
+        "wrangler",
+        "versions",
+        "deploy",
+        "--config",
+        path,
+        "--version-tag",
+        tag,
+        "--percentage",
+        "100",
+        "--yes",
+      ],
+      cloudflare,
+    );
+    verifyActiveVersion(name, tag, root, cloudflare);
+  }
+}
+
 async function main(): Promise<void> {
   if (
     process.env.DOPPLER_PROJECT !== "foundly" ||
@@ -204,6 +244,8 @@ async function main(): Promise<void> {
     "CREEM_PRO_MONTHLY_PRODUCT_ID",
     "CREEM_PRO_YEARLY_PRODUCT_ID",
     "R2_ACCOUNT_ID",
+    "R2_ACCESS_KEY_ID",
+    "R2_SECRET_ACCESS_KEY",
     "R2_BUCKET_NAME",
   ]);
   if (
@@ -219,57 +261,23 @@ async function main(): Promise<void> {
     "CREEM_PRO_MONTHLY_PRODUCT_ID",
     "CREEM_PRO_YEARLY_PRODUCT_ID",
   ]);
+  if (
+    server.R2_BUCKET_NAME !== "foundly-staging" ||
+    server.R2_ACCESS_KEY_ID === undefined ||
+    server.R2_SECRET_ACCESS_KEY === undefined ||
+    server.R2_ACCOUNT_ID === undefined ||
+    web.VITE_R2_PUBLIC_URL !== "https://staging-cdn.foundly.cc"
+  ) {
+    throw new Error(
+      "The staging-only R2 bucket, credentials, or public URL are missing.",
+    );
+  }
   const temp = mkdtempSync(join(tmpdir(), "foundly-staging-"));
   try {
     prepareWorkers(temp, server, web);
     if (process.argv[2] === "--check") return;
     await migrateStaging(process.env.ROOT__STAGING_DATABASE_URL);
-    const tag = `staging-${crypto.randomUUID()}`;
-    for (const [app, output, name] of workers) {
-      const path = join(root, "apps", app, "dist", output, "wrangler.json");
-      const args = [
-        "wrangler",
-        "versions",
-        "upload",
-        "--config",
-        path,
-        "--tag",
-        tag,
-      ];
-      if (app !== "live-visitors") {
-        args.push(
-          "--secrets-file",
-          join(temp, `${app}.json`),
-          "--var",
-          "SENTRY_ENVIRONMENT:staging",
-        );
-        if (process.env.GITHUB_SHA !== undefined)
-          args.push(
-            "--var",
-            `SENTRY_RELEASE:foundly-${app}-staging@${process.env.GITHUB_SHA}`,
-          );
-      }
-      run("bunx", args, cloudflare);
-      // The staging custom domain was attached during bootstrap. Keep routing
-      // unchanged during releases so CI needs no zone-wide permission.
-      run(
-        "bunx",
-        [
-          "wrangler",
-          "versions",
-          "deploy",
-          "--config",
-          path,
-          "--version-tag",
-          tag,
-          "--percentage",
-          "100",
-          "--yes",
-        ],
-        cloudflare,
-      );
-      verifyActiveVersion(name, tag, root, cloudflare);
-    }
+    publishWorkers(temp);
   } finally {
     rmSync(temp, { force: true, recursive: true });
   }
