@@ -11,6 +11,9 @@ on:
         description: Exact release candidate commit to verify
         type: string
         required: true
+      publish-preview:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,3 +50,13 @@ jobs:
           version: "0.13.10"
       - run: bun install --frozen-lockfile
       - run: bun run verify
+      - name: Prepare source-map-free Preview artifact
+        if: inputs.publish-preview
+        run: bun --no-env-file tooling/prepare-preview-artifact.ts
+      - uses: actions/upload-artifact@v4
+        if: inputs.publish-preview
+        with:
+          name: foundly-pr-preview
+          path: preview-artifact/
+          if-no-files-found: error
+          retention-days: 1

@@ -1,0 +1,160 @@
+name: Deploy PR Preview
+on:
+  workflow_run:
+    workflows: [Build PR Preview]
+    types: [completed]
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+  statuses: write
+concurrency:
+  group: foundly-preview-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+jobs:
+  candidate:
+    if: >-
+      github.repository == 'sacerestoo/link-in-bio' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+      && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      pr: ${{ steps.candidate.outputs.pr }}
+    steps:
+      - id: candidate
+        name: Resolve the latest same-repository PR commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REF: ${{ github.event.workflow_run.head_branch }}
+          SOURCE_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ && "$SOURCE_ID" =~ ^[0-9]+$ ]]
+          test "$REF" != main
+          repo="repos/$GITHUB_REPOSITORY"
+          path="$(gh api "$repo/actions/runs/$SOURCE_ID" --jq .path)"
+          test "$path" = .github/workflows/preview-build.yml
+          matches="$(gh api --method GET "$repo/pulls" -f state=open -f base=main -f "head=${GITHUB_REPOSITORY_OWNER}:$REF")"
+          pr="$(jq -er --arg sha "$SHA" --arg repo "$GITHUB_REPOSITORY" '
+            [.[] | select(.head.sha == $sha and .head.repo.full_name == $repo and .base.repo.full_name == $repo)] |
+            if length == 1 then .[0].number else empty end
+          ' <<< "$matches")" || exit 0
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+      - name: Record build failure on the PR
+        if:
+          steps.candidate.outputs.pr != '' &&
+          github.event.workflow_run.conclusion != 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          SOURCE_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent \
+            -f context='Deploy staging server' -f state=failure \
+            -f description='PR Preview build did not pass' -f target_url="$SOURCE_URL"
+
+  deploy:
+    name: Deploy isolated Web, API and Neon
+    needs: candidate
+    if: >-
+      needs.candidate.outputs.pr != '' && github.event.workflow_run.conclusion
+      == 'success'
+    runs-on: ubuntu-latest
+    environment: preview-provision
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      statuses: write
+    env:
+      CANDIDATE_SHA: ${{ github.event.workflow_run.head_sha }}
+      RELEASE_PR_NUMBER: ${{ needs.candidate.outputs.pr }}
+    steps:
+      - name: Verify the PR still targets current main
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          gh api "$repo/pulls/$RELEASE_PR_NUMBER" | jq -e --arg sha "$CANDIDATE_SHA" --arg repo "$GITHUB_REPOSITORY" '
+            .state == "open" and .head.sha == $sha and .head.repo.full_name == $repo and .base.ref == "main" and .base.repo.full_name == $repo
+          ' >/dev/null
+          base="$(gh api "$repo/git/ref/heads/main" --jq .object.sha)"
+          gh api "$repo/compare/$base...$CANDIDATE_SHA" | jq -e --arg base "$base" '.merge_base_commit.sha == $base' >/dev/null
+      - uses: actions/checkout@v4
+        with:
+          # Never check out or execute PR code with the infrastructure secrets.
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: foundly-pr-preview
+          path: ${{ runner.temp }}/foundly-pr-preview
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Set the branch expiry fallback
+        id: expiry
+        run: echo "at=$(date -u -d '+7 days' +%FT%TZ)" >> "$GITHUB_OUTPUT"
+      - name: Verify secrets before creating resources
+        env:
+          NEON_PREVIEW_API_KEY: ${{ secrets.NEON_PREVIEW_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_HYPERDRIVE_TOKEN:
+            ${{ secrets.CLOUDFLARE_HYPERDRIVE_TOKEN }}
+          PREVIEW_SEED_KEY: ${{ secrets.PREVIEW_SEED_KEY }}
+        run: |
+          for key in NEON_PREVIEW_API_KEY CLOUDFLARE_API_TOKEN CLOUDFLARE_HYPERDRIVE_TOKEN PREVIEW_SEED_KEY; do
+            if [[ -z "${!key}" ]]; then
+              echo "::error::Missing preview-provision secret: $key"
+              exit 1
+            fi
+          done
+      - name: Create the PR branch in Foundly
+        id: neon
+        uses: neondatabase/create-branch-action@72ed4f69a12b6be9c16aebfad893f6a21e9aba8b # v6.4.0
+        with:
+          api_key: ${{ secrets.NEON_PREVIEW_API_KEY }}
+          project_id: curly-mountain-64463700
+          parent_branch: br-round-dream-aoz9v0vi
+          branch_name: pr-${{ needs.candidate.outputs.pr }}
+          database: foundly_preview
+          role: foundly_preview_owner
+          expires_at: ${{ steps.expiry.outputs.at }}
+          ssl: verify-full
+      - name: Migrate and deploy the verified PR artifact
+        id: preview
+        run: bun --no-env-file tooling/deploy-preview.ts
+        env:
+          PREVIEW_ARTIFACT_ROOT: ${{ runner.temp }}/foundly-pr-preview
+          NEON_PREVIEW_API_KEY: ${{ secrets.NEON_PREVIEW_API_KEY }}
+          NEON_PREVIEW_BRANCH_ID: ${{ steps.neon.outputs.branch_id }}
+          NEON_PREVIEW_DATABASE_URL: ${{ steps.neon.outputs.db_url }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_HYPERDRIVE_TOKEN:
+            ${{ secrets.CLOUDFLARE_HYPERDRIVE_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_SEED_KEY: ${{ secrets.PREVIEW_SEED_KEY }}
+      - name: Link the verified Web Preview in its PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        run: bash .github/scripts/upsert-web-preview-comment.sh
+      - name: Record the Preview result on the PR
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ job.status }}
+        run: |
+          state=failure
+          if [[ "$OUTCOME" == success ]]; then state=success; fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$CANDIDATE_SHA" --silent \
+            -f context='Deploy staging server' -f state="$state" \
+            -f description='Isolated Foundly PR Preview' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

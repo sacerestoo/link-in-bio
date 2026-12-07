@@ -1,0 +1,139 @@
+name: Release checks
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+
+env:
+  CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+  RELEASE_PR_NUMBER: ${{ github.event.pull_request.number }}
+
+jobs:
+  scrapper:
+    permissions:
+      contents: read
+      pull-requests: read
+    name: Run Scrapper Preview tests
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: staging
+    outputs:
+      scrapper-report: ${{ steps.scrapper-report.outputs.body }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect Scrapper changes against main
+        id: scrapper-changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          echo "SCRAPPER_REPORT_DIR=$RUNNER_TEMP/foundly-scrapper-tests" >> "$GITHUB_ENV"
+          if git diff --quiet --merge-base "$BASE_SHA" "$CANDIDATE_SHA" -- \
+            apps/scrapper packages/contracts tooling/sync-provider-data-contract.ts \
+            scripts/sync-provider-data-contract.ts .github/scripts/run-scrapper-live.py \
+            .github/scripts/report-scrapper-tests.py .github/scripts/scrapper_preview.py \
+            .github/scripts/upsert-scrapper-test-comment.py .github/workflows/release-checks.yml; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            if [ "$status" -ne 1 ]; then
+              exit "$status"
+            fi
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install Doppler CLI
+        if: steps.scrapper-changes.outputs.run == 'true'
+        uses: dopplerhq/cli-action@014df23b1329b615816a38eb5f473bb9000700b1 # v3
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        if: steps.scrapper-changes.outputs.run == 'true'
+        with:
+          version: "0.13.10"
+      - name: Run full Scrapper live suite over Preview HTTP
+        id: scrapper-live
+        if: steps.scrapper-changes.outputs.run == 'true'
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+          SCRAPPER_LIVE_WORKERS: ${{ vars.SCRAPPER_LIVE_WORKERS || '4' }}
+        # Vercel Preview is built from the PR head, not GitHub's merge ref.
+        run:
+          GITHUB_SHA="$CANDIDATE_SHA" python3
+          .github/scripts/run-scrapper-live.py --preview-live
+      - name: Publish Scrapper test results
+        id: scrapper-report
+        if: always() && steps.scrapper-changes.outputs.run == 'true'
+        env:
+          LIVE_OUTCOME: ${{ steps.scrapper-live.outcome }}
+        run: python3 .github/scripts/report-scrapper-tests.py
+
+  migration-review-plan:
+    name: Identify production migrations requiring approval
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    outputs:
+      required: ${{ steps.plan.outputs.required }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: List the exact SQL files for review
+        id: plan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run:
+          python3 .github/scripts/production-migration-review.py plan
+          "$BASE_SHA" "$CANDIDATE_SHA"
+
+  migration-review:
+    name: Approve destructive production migrations
+    concurrency:
+      group: foundly-migration-review-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    needs: migration-review-plan
+    if: needs.migration-review-plan.outputs.required == 'true'
+    runs-on: ubuntu-latest
+    environment: production-migration-review
+    permissions: {}
+    steps:
+      - run: echo "Production migration review approved for this PR commit."
+
+  scrapper-check:
+    name: Verify Scrapper Preview
+    needs: scrapper
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful Scrapper verification
+        env:
+          SCRAPPER_RESULT: ${{ needs.scrapper.result }}
+        run: |
+          test "$SCRAPPER_RESULT" = success
+
+  scrapper-test-comment:
+    name: Comment Scrapper results on release PR
+    needs: scrapper
+    if: always() && needs.scrapper.outputs.scrapper-report != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          persist-credentials: false
+      - name: Update Scrapper result table
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCRAPPER_TEST_REPORT: ${{ needs.scrapper.outputs.scrapper-report }}
+        run: python3 .github/scripts/upsert-scrapper-test-comment.py

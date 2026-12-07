@@ -95,7 +95,7 @@ def authorize(base, merge, expected):
     if plan(base, candidate) != expected:
         raise ValueError("The approved migration files do not match this release")
     runs = api(
-        f"{prefix}/actions/workflows/staging.yml/runs"
+        f"{prefix}/actions/workflows/release-checks.yml/runs"
         f"?event=pull_request&head_sha={candidate}&status=success&per_page=30"
     )["workflow_runs"]
     for run in runs:

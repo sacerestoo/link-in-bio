@@ -4,12 +4,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as v from "valibot";
 import { migratePreview, previewConnection } from "./migrate-database";
+import { bootstrapPreviewPilot } from "./preview-bootstrap";
+import { previewHyperdrive } from "./preview-hyperdrive";
 import { verifyApiPreview } from "./preview-smoke";
 import { deployPreviewWorker } from "./preview-worker-build";
 
 const serverWorker = "foundly-server-staging";
 const webWorker = "foundly-staging";
-const existingNeonProject = "curly-mountain-64463700";
+const neonProject = "curly-mountain-64463700";
+const previewParent = "br-round-dream-aoz9v0vi";
+const previewDatabaseName = "foundly_preview";
+const previewRole = "foundly_preview_owner";
 
 function required(name: string): string {
   const value = process.env[name];
@@ -23,6 +28,14 @@ if (!/^[1-9][0-9]*$/u.test(pr)) throw new Error("Expected a numeric PR number");
 const name = `pr-${pr}`;
 const account = required("CLOUDFLARE_ACCOUNT_ID");
 const cfToken = required("CLOUDFLARE_API_TOKEN");
+
+if (!/^[a-f0-9]{32}$/u.test(account))
+  throw new Error("Invalid Cloudflare account ID");
+const cfBase = `https://api.cloudflare.com/client/v4/accounts/${account}`;
+const neonBase = `https://console.neon.tech/api/v2/projects/${neonProject}/branches`;
+const hyperdriveName = `foundly-preview-${name}`;
+const hyperdriveApi = (url: string, method?: string, body?: object) =>
+  jsonApi(url, required("CLOUDFLARE_HYPERDRIVE_TOKEN"), method, body);
 
 async function jsonApi(
   url: string,
@@ -50,27 +63,22 @@ const neonBranch = v.object({
   default: v.boolean(),
 });
 async function previewDatabase() {
-  const project = required("NEON_PREVIEW_PROJECT_ID");
-  const parent = required("NEON_PREVIEW_PARENT_ID");
   const branch = required("NEON_PREVIEW_BRANCH_ID");
   const neonToken = required("NEON_PREVIEW_API_KEY");
-  if (
-    project === existingNeonProject ||
-    branch === parent ||
-    !/^br-[a-z0-9-]+$/u.test(branch) ||
-    !/^br-[a-z0-9-]+$/u.test(parent)
-  ) {
-    throw new Error(
-      "Preview requires a dedicated non-production Neon project and child branch",
-    );
+  if (branch === previewParent || !/^br-[a-z0-9-]+$/u.test(branch)) {
+    throw new Error("Preview requires a dedicated non-production child branch");
   }
 
-  const context = `https://console.neon.tech/api/v2/projects/${encodeURIComponent(project)}/branches/${branch}`;
+  const context = `${neonBase}/${branch}`;
   const { branch: record } = v.parse(
     v.object({ branch: neonBranch }),
     await jsonApi(context, neonToken),
   );
-  if (record.name !== name || record.parent_id !== parent || record.default) {
+  if (
+    record.name !== name ||
+    record.parent_id !== previewParent ||
+    record.default
+  ) {
     throw new Error("Neon branch is not the expected isolated PR child");
   }
   const { endpoints } = v.parse(
@@ -85,13 +93,42 @@ async function previewDatabase() {
   const connection = previewConnection(
     required("NEON_PREVIEW_DATABASE_URL"),
     host,
+    previewDatabaseName,
   );
   if (host === undefined) throw new Error("Missing Preview database endpoint");
-  return { host, connection };
+  const url = new URL(connection);
+  if (url.username !== previewRole)
+    throw new Error("Preview requires its own database role");
+  return { host, url, context, neonToken };
 }
 
-async function provision() {
-  const { host, connection } = await previewDatabase();
+async function provisionDatabase() {
+  const { host, url, context, neonToken } = await previewDatabase();
+  const hyperdrive = await previewHyperdrive(
+    `${cfBase}/hyperdrive/configs`,
+    hyperdriveName,
+    hyperdriveApi,
+  );
+  if (hyperdrive.existing)
+    return { host, url, hyperdriveId: hyperdrive.verify(url) };
+
+  // A child can inherit the parent's login. Rotate it before the first public deployment.
+  const { role } = v.parse(
+    v.object({
+      role: v.object({ password: v.pipe(v.string(), v.minLength(1)) }),
+    }),
+    await jsonApi(
+      `${context}/roles/${previewRole}/reset_password`,
+      neonToken,
+      "POST",
+    ),
+  );
+  url.password = encodeURIComponent(role.password);
+  return { host, url, hyperdriveId: await hyperdrive.create(url) };
+}
+
+async function provision(bootstrap: boolean) {
+  const artifact = required("PREVIEW_ARTIFACT_ROOT");
   const credentials = {
     CLOUDFLARE_ACCOUNT_ID: account,
     CLOUDFLARE_API_TOKEN: cfToken,
@@ -101,9 +138,25 @@ async function provision() {
   const credential = (kind: string) =>
     createHmac("sha256", seed).update(`${kind}:${name}`).digest("hex");
   const proxy = credential("proxy");
+  const password = credential("test");
   const origin = `https://${name}.preview.foundly.cc`;
-
-  await migratePreview(connection, host);
+  const {
+    host,
+    url: connection,
+    hyperdriveId,
+  } = bootstrap
+    ? await bootstrapPreviewPilot(
+        pr,
+        required("PREVIEW_PILOT_DATABASE_URL"),
+        password,
+      )
+    : await provisionDatabase();
+  await migratePreview(
+    connection.toString(),
+    host,
+    previewDatabaseName,
+    join(artifact, "migrations"),
+  );
   const temp = mkdtempSync(join(tmpdir(), "foundly-preview-"));
   try {
     const apiUrls = deployPreviewWorker(
@@ -111,16 +164,17 @@ async function provision() {
       serverWorker,
       {
         vars: { BETTER_AUTH_URL: origin, SENTRY_ENVIRONMENT: "preview" },
+        hyperdrive: [{ binding: "HYPERDRIVE", id: hyperdriveId }],
       },
       {
         BETTER_AUTH_SECRET: credential("auth"),
         PREVIEW_PROXY_TOKEN: proxy,
-        PREVIEW_DATABASE_URL: connection,
-        PREVIEW_TEST_PASSWORD: credential("test"),
+        PREVIEW_TEST_PASSWORD: password,
       },
       temp,
       name,
       credentials,
+      artifact,
     );
     const api = apiUrls.find((raw) => {
       const url = new URL(raw);
@@ -149,6 +203,7 @@ async function provision() {
       temp,
       name,
       credentials,
+      artifact,
     );
     if (!webUrls.some((url) => new URL(url).origin === origin)) {
       throw new Error(
@@ -179,12 +234,19 @@ async function cleanup() {
     }
   }
 
-  const project = required("NEON_PREVIEW_PROJECT_ID");
-  const parent = required("NEON_PREVIEW_PARENT_ID");
-  if (project === existingNeonProject)
-    throw new Error("Cannot clean up production Neon");
   const neonToken = required("NEON_PREVIEW_API_KEY");
-  const base = `https://console.neon.tech/api/v2/projects/${encodeURIComponent(project)}/branches`;
+  const base = neonBase;
+  const hyperdrive = await previewHyperdrive(
+    `${cfBase}/hyperdrive/configs`,
+    hyperdriveName,
+    hyperdriveApi,
+  );
+  if (hyperdrive.existing) {
+    const { id, origin } = hyperdrive.existing;
+    if (origin.database !== previewDatabaseName || origin.user !== previewRole)
+      throw new Error("Refusing to delete a non-Preview Hyperdrive");
+    await hyperdriveApi(`${cfBase}/hyperdrive/configs/${id}`, "DELETE");
+  }
   const { branches } = v.parse(
     v.object({ branches: v.array(neonBranch) }),
     await jsonApi(`${base}?search=${name}`, neonToken),
@@ -192,7 +254,7 @@ async function cleanup() {
   for (const branch of branches.filter((item) => item.name === name)) {
     if (
       branch.default ||
-      branch.parent_id !== parent ||
+      branch.parent_id !== previewParent ||
       !/^br-[a-z0-9-]+$/u.test(branch.id)
     ) {
       throw new Error("Refusing to delete a Neon branch outside this PR");
@@ -202,4 +264,4 @@ async function cleanup() {
 }
 
 if (process.argv[2] === "delete") await cleanup();
-else await provision();
+else await provision(process.argv[2] === "bootstrap-181");

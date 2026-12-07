@@ -1,24 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import * as v from "valibot";
-import { prepareSentryArtifact } from "./sentry-upload";
+import { stripSourceMaps } from "./sentry-artifacts";
 const root = resolve(import.meta.dirname, "..");
-const wranglerConfig = v.object({
-  main: v.string(),
-  compatibility_date: v.string(),
-  compatibility_flags: v.optional(v.array(v.string())),
-  assets: v.optional(v.unknown()),
-  no_bundle: v.optional(v.boolean()),
-  rules: v.array(
-    v.object({
-      type: v.string(),
-      globs: v.array(v.string()),
-      fallthrough: v.optional(v.boolean()),
-    }),
-  ),
-});
-
 const buildEnv: NodeJS.ProcessEnv = {
   ...Object.fromEntries(
     Object.entries(process.env).filter(([key]) =>
@@ -71,47 +56,34 @@ export function deployPreviewWorker(
   temp: string,
   name: string,
   credentials: NodeJS.ProcessEnv,
+  artifact: string,
 ) {
-  run("bun", ["run", "--cwd", `apps/${app}`, "build"]);
-  const dist = join(root, "apps", app, "dist");
-  const builtPath = join(
-    dist,
-    app === "web" ? "server" : "foundly_server",
-    "wrangler.json",
-  );
-  const built = v.parse(
-    wranglerConfig,
-    JSON.parse(readFileSync(builtPath, "utf8")),
-  );
-  prepareSentryArtifact(
-    dist,
-    builtPath,
-    undefined,
-    buildEnv,
-    (cmd, args, env) => {
-      run(cmd, args, env);
-    },
-  );
-  const cfg = join(dirname(builtPath), "wrangler-preview.json");
+  const parent = join(artifact, app);
+  const workerDir = join(parent, app === "web" ? "server" : "foundly_server");
+  // Do not consume a PR-controlled Wrangler config or execute its build scripts.
+  stripSourceMaps(workerDir);
+  if (app === "web") stripSourceMaps(join(parent, "client"));
+  const cfg = join(workerDir, "wrangler-preview.json");
   writeFileSync(
     cfg,
     JSON.stringify({
       name: worker,
-      main: built["main"],
-      compatibility_date: built["compatibility_date"],
-      compatibility_flags: [
-        ...(built["compatibility_flags"] ?? []),
-        "global_fetch_strictly_public",
-      ],
-      ...(app === "web" ? { assets: built["assets"] } : {}),
-      no_bundle: built["no_bundle"],
-      // Vite emits Worker modules as separate files; preserve its include rules.
-      rules: built.rules,
+      main: "index.js",
+      compatibility_date: "2026-11-13",
+      compatibility_flags: ["nodejs_compat", "global_fetch_strictly_public"],
+      ...(app === "web"
+        ? {
+            assets: {
+              directory: "../client",
+              binding: "ASSETS",
+              not_found_handling: "none",
+            },
+          }
+        : { placement: { region: "aws:ap-southeast-1" } }),
+      no_bundle: true,
+      rules: [{ type: "ESModule", globs: ["**/*.js", "**/*.mjs"] }],
       find_additional_modules: true,
       upload_source_maps: false,
-      ...(app === "server"
-        ? { placement: { region: "aws:ap-southeast-1" } }
-        : {}),
       previews: scope,
     }),
   );

@@ -1,0 +1,55 @@
+name: Build PR Preview
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: >-
+      github.repository == 'sacerestoo/link-in-bio' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref != 'main'
+    uses: ./.github/workflows/ci.yml
+    with:
+      checkout-ref: ${{ github.event.pull_request.head.sha }}
+      publish-preview: true
+  bootstrap:
+    # Only this verified, manually provisioned DB can bootstrap the default-branch workflow.
+    name: Deploy staging server
+    needs: verify
+    if: >-
+      github.event.pull_request.number == 181 &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'codex/production-public-health'
+    runs-on: ubuntu-latest
+    environment: preview
+    concurrency:
+      group: foundly-preview-${{ github.head_ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: foundly-pr-preview
+          path: ${{ runner.temp }}/foundly-pr-preview
+      - name: Redeploy only the pre-provisioned pilot
+        run: bun --no-env-file tooling/deploy-preview.ts bootstrap-181
+        env:
+          RELEASE_PR_NUMBER: "181"
+          PREVIEW_ARTIFACT_ROOT: ${{ runner.temp }}/foundly-pr-preview
+          PREVIEW_PILOT_DATABASE_URL: ${{ secrets.PREVIEW_PILOT_DATABASE_URL }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_SEED_KEY: ${{ secrets.PREVIEW_SEED_KEY }}

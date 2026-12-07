@@ -59,10 +59,10 @@ export function productionConnection(raw: string | undefined): string {
   return migrationConnection(raw, "production");
 }
 
-function migrationFiles() {
+function migrationFiles(directory: string) {
   const { entries } = v.parse(
     journalSchema,
-    JSON.parse(readFileSync(join(root, "meta/_journal.json"), "utf8")),
+    JSON.parse(readFileSync(join(directory, "meta/_journal.json"), "utf8")),
   );
   return entries.map(({ tag, when }, index) => {
     if (
@@ -72,7 +72,7 @@ function migrationFiles() {
     ) {
       throw new Error("Invalid repository migration journal.");
     }
-    const source = readFileSync(join(root, `${tag}.sql`), "utf8");
+    const source = readFileSync(join(directory, `${tag}.sql`), "utf8");
     return {
       tag,
       created_at: String(when),
@@ -109,6 +109,7 @@ async function migrate(
   validateOnly = false,
   expectedPreviewHost?: string,
   previewDatabase: "neondb" | "foundly_preview" = "neondb",
+  directory = root,
 ): Promise<void> {
   const { SQL } = await import("bun");
   const sql = new SQL(
@@ -117,7 +118,7 @@ async function migrate(
       : migrationConnection(raw, target),
   );
   try {
-    const files = migrationFiles();
+    const files = migrationFiles(directory);
     const count = await sql.begin(async (tx) => {
       if (validateOnly) await tx`SET TRANSACTION READ ONLY`;
       else await tx`SELECT pg_advisory_xact_lock(543229974618321)`;
@@ -211,6 +212,15 @@ export function migratePreview(
   raw: string,
   hostname: string,
   database: "neondb" | "foundly_preview" = "neondb",
+  directory = root,
 ): Promise<void> {
-  return migrate(raw, "preview", new Set(), false, hostname, database);
+  return migrate(
+    raw,
+    "preview",
+    new Set(),
+    false,
+    hostname,
+    database,
+    directory,
+  );
 }
