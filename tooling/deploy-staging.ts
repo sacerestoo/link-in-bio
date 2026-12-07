@@ -93,6 +93,25 @@ function assertStagingConfig(app: StageApp, name: string, path: string): void {
   }
 }
 
+// The bootstrap configured Images URL transformations for this Worker. Omit
+// these account settings from version releases; keep the IMAGES binding intact.
+function keepExistingImagesSettings(path: string): void {
+  const config: unknown = JSON.parse(readFileSync(path, "utf8"));
+  if (
+    typeof config !== "object" ||
+    config === null ||
+    !("images" in config) ||
+    typeof config.images !== "object" ||
+    config.images === null ||
+    !("binding" in config.images) ||
+    config.images.binding !== "IMAGES"
+  ) {
+    throw new Error("Staging Web config must retain the IMAGES binding.");
+  }
+  Reflect.deleteProperty(config.images, "url_transformations");
+  writeFileSync(path, JSON.stringify(config));
+}
+
 function prepareWorkers(
   temp: string,
   server: Record<string, string>,
@@ -119,6 +138,7 @@ function prepareWorkers(
         : {}),
     });
     assertStagingConfig(app, name, path);
+    if (app === "web") keepExistingImagesSettings(path);
     prepareSentryArtifact(rootDist, path, undefined, host, run);
     if (app === "web")
       writeFileSync(
