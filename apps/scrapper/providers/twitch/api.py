@@ -219,15 +219,6 @@ def _extract_profile_provider_data(
     follower_count = _as_count(_json_object(page).get("follower_count"))
     if follower_count is not None:
         provider_data["followerCount"] = follower_count
-    for source, target in (
-        ("broadcaster_type", "broadcasterType"),
-        ("created_at", "createdAt"),
-        ("offline_image_url", "offlineImageUrl"),
-    ):
-        value = _as_string(user.get(source))
-        if value:
-            provider_data[target] = value
-
     view_count = _as_count(user.get("view_count"))
     if view_count is not None:
         provider_data["viewCount"] = view_count
@@ -278,14 +269,6 @@ def _extract_video_provider_data(
     for source, target in (
         ("user_id", "userId"),
         ("user_login", "userLogin"),
-        ("user_name", "userName"),
-        ("stream_id", "streamId"),
-        ("type", "videoType"),
-        ("created_at", "createdAt"),
-        ("published_at", "publishedAt"),
-        ("duration", "duration"),
-        ("language", "language"),
-        ("url", "url"),
     ):
         value = _as_string(video.get(source))
         if value:
