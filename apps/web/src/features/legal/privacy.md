@@ -83,8 +83,8 @@ sell personal information.
 ### Cookies and similar technologies
 
 We use essential cookies and similar technologies for sign-in, security, and
-account flows. We also store your analytics choice in your browser so we can
-respect it on later visits.
+account flows. A Foundly preference cookie stores only your analytics choice for
+up to 180 days so we can respect it on later visits.
 
 If you allow analytics cookies, we use Google Analytics 4 on foundly.cc to
 measure page visits and understand how the site is used. Google may process
