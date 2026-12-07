@@ -108,11 +108,12 @@ async function migrate(
   approvals: ReadonlySet<string> = new Set(),
   validateOnly = false,
   expectedPreviewHost?: string,
+  previewDatabase: "neondb" | "foundly_preview" = "neondb",
 ): Promise<void> {
   const { SQL } = await import("bun");
   const sql = new SQL(
     target === "preview"
-      ? previewConnection(raw, expectedPreviewHost)
+      ? previewConnection(raw, expectedPreviewHost, previewDatabase)
       : migrationConnection(raw, target),
   );
   try {
@@ -188,6 +189,7 @@ export function migrateProduction(
 export function previewConnection(
   raw: string | undefined,
   hostname: string | undefined,
+  database: "neondb" | "foundly_preview" = "neondb",
 ): string {
   const url = new URL(raw ?? "");
   if (
@@ -198,13 +200,17 @@ export function previewConnection(
     hostname === productionHost ||
     hostname !== url.hostname ||
     !hostname.endsWith(".neon.tech") ||
-    url.pathname !== "/neondb"
+    url.pathname !== `/${database}`
   )
     throw new Error("Refusing an unverified preview database connection");
   url.search = "?sslmode=verify-full";
   return url.toString();
 }
 
-export function migratePreview(raw: string, hostname: string): Promise<void> {
-  return migrate(raw, "preview", new Set(), false, hostname);
+export function migratePreview(
+  raw: string,
+  hostname: string,
+  database: "neondb" | "foundly_preview" = "neondb",
+): Promise<void> {
+  return migrate(raw, "preview", new Set(), false, hostname, database);
 }

@@ -109,6 +109,9 @@ export function deployPreviewWorker(
       rules: built.rules,
       find_additional_modules: true,
       upload_source_maps: false,
+      ...(app === "server"
+        ? { placement: { region: "aws:ap-southeast-1" } }
+        : {}),
       previews: scope,
     }),
   );

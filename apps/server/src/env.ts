@@ -45,7 +45,7 @@ export const isServerDevelopment = (): boolean => import.meta.env.DEV;
 export function getDatabaseConnection(
   bindings: Readonly<ServerBindings>,
 ): string {
-  if (bindings.PREVIEW_PROXY_TOKEN === undefined)
+  if (bindings.HYPERDRIVE?.connectionString)
     return bindings.HYPERDRIVE.connectionString;
   if (
     bindings.PREVIEW_DATABASE_URL === undefined ||
