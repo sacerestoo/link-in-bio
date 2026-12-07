@@ -22,7 +22,13 @@ const buildEnv: NodeJS.ProcessEnv = {
   FOUNDLY_UPLOAD_SENTRY_SOURCEMAPS: "0",
 };
 
-function run(command: string, args: string[], env = buildEnv, cwd = root) {
+function run(
+  command: string,
+  args: string[],
+  env = buildEnv,
+  cwd = root,
+  redact: string[] = [],
+) {
   const result = spawnSync(command, args, {
     env,
     cwd,
@@ -30,8 +36,19 @@ function run(command: string, args: string[], env = buildEnv, cwd = root) {
     maxBuffer: 12_000_000,
   });
   if (result.status !== 0) {
-    // Cloud provider errors and command arguments can contain credentials.
-    if (env === buildEnv) process.stderr.write(result.stderr);
+    const output = (result.stderr + "\n" + result.stdout)
+      .split("\n")
+      .slice(-35)
+      .join("\n");
+    const safe = redact
+      .reduce(
+        (text, value) =>
+          value === "" ? text : text.replaceAll(value, "[redacted]"),
+        output,
+      )
+      .replaceAll(/postgres(?:ql)?:\/\/[^\s]+/giu, "[redacted database URL]")
+      .replaceAll(/Bearer [a-z0-9_-]+/giu, "Bearer [redacted]");
+    process.stderr.write(safe);
     throw new Error(
       `${command} ${args[0] ?? ""} failed (exit ${result.status ?? "unknown"})`,
     );
@@ -43,7 +60,7 @@ export function deployPreviewWorker(
   app: "web" | "server",
   worker: string,
   scope: object,
-  secrets: object,
+  secrets: Record<string, string>,
   temp: string,
   name: string,
   credentials: NodeJS.ProcessEnv,
@@ -103,6 +120,8 @@ export function deployPreviewWorker(
       "--json",
     ],
     { ...buildEnv, ...credentials, WRANGLER_OUTPUT_FILE_PATH: output },
+    root,
+    [...Object.values(secrets), credentials["CLOUDFLARE_API_TOKEN"] ?? ""],
   );
   const event = readFileSync(output, "utf8")
     .trim()

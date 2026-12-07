@@ -163,12 +163,10 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 - Before applying an approved destructive migration to production, test it
   against a production-like copy and confirm a recovery point. Staging success
   alone does not prove that production data will migrate safely.
-- CI and staging reject new or changed SQL migrations with a direct column drop
-  unless a repository administrator approves the exact migration file. After
-  review, add the SHA-256 printed by CI to the GitHub repository Actions
-  variable `FOUNDLY_APPROVED_COLUMN_DROP_SHA256` (whitespace-separated hashes)
-  and rerun the check. File changes require fresh approval. This check does not
-  replace review of dynamic SQL or other destructive operations.
+- Feature PRs to `main` can exercise destructive migrations on their isolated
+  Preview database. They cannot merge without the corresponding GitHub migration
+  review, and production verifies the exact SQL against that review. Never add
+  destructive operations to unrelated migrations or bypass review.
 
 ## Release PR writing
 

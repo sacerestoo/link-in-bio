@@ -33,7 +33,9 @@ jobs:
             ${{ vars.FOUNDLY_APPROVED_COLUMN_DROP_SHA256 }}
         run: |
           python3 -m unittest discover -s .github/scripts -p 'test_*.py'
-          python3 .github/scripts/check-migration-column-drops.py --merge-base "$BASE_SHA" "$HEAD_SHA"
+          if [[ "$GITHUB_BASE_REF" != main ]]; then
+            python3 .github/scripts/check-migration-column-drops.py --merge-base "$BASE_SHA" "$HEAD_SHA"
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
