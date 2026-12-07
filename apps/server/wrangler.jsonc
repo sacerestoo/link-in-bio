@@ -29,6 +29,7 @@
     "staging": {
       "name": "foundly-server-staging",
       "workers_dev": false,
+      "preview_urls": false,
       "routes": [],
       "hyperdrive": [
         { "binding": "HYPERDRIVE", "id": "b645324e7cbe4a9c96e5ffddb23de57d" },
@@ -43,8 +44,8 @@
         ],
       },
       "vars": {
-        "R2_BUCKET_NAME": "foundly",
-        "BETTER_AUTH_URL": "https://foundly-staging.zentechie7.workers.dev",
+        "R2_BUCKET_NAME": "foundly-staging",
+        "BETTER_AUTH_URL": "https://staging.foundly.cc",
         "CREEM_TEST_MODE": "true",
       },
       "observability": { "enabled": true },

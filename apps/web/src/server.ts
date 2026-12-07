@@ -12,7 +12,8 @@ type WorkerEnv = Env & {
 
 const appWorker = {
   async fetch(request: Request, env: WorkerEnv) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const path = url.pathname;
     if (path === LIVE_VISITORS_WS_PATH) {
       if (request.headers.get("Upgrade") !== "websocket") {
         return new Response("Expected Upgrade: websocket", { status: 426 });
@@ -27,6 +28,8 @@ const appWorker = {
       Sentry.logger.error("Foundly web returned a server error");
     const headers = new Headers(response.headers);
     headers.set("x-worker-version", env.CF_VERSION_METADATA.id);
+    if (url.hostname === "staging.foundly.cc")
+      headers.set("X-Robots-Tag", "noindex");
     return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,

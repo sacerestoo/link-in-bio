@@ -29,6 +29,8 @@ Keep row ownership checks in server data access: filter user-owned rows by the
 authenticated session's user ID. Current routes:
 
 - `GET /v1/health`: no permission; returns service status only.
+- `GET /v1/sitemap/pages`: public; returns profile handles and modification
+  timestamps only.
 - `GET /v1/pages/me`: signed-in session; read only the page whose `userId`
   matches the session user.
 - `PATCH /v1/pages/:handle`: signed-in session; update only the page whose

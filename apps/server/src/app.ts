@@ -11,6 +11,7 @@ import { bentoMediaRoute } from "./http/bento-media";
 import { healthRoute } from "./http/health";
 import { metadataRoute } from "./http/metadata";
 import { pagesRoute } from "./http/pages";
+import { sitemapRoute } from "./http/sitemap";
 
 initLogger({ env: { service: "foundly-server" } });
 
@@ -50,6 +51,7 @@ const app = new Hono<{
     ),
   )
   .route("/health", healthRoute)
+  .route("/sitemap", sitemapRoute)
   .route("/metadata", metadataRoute)
   .route("/pages", pagesRoute)
   .route("/pages", bentoMediaRoute)
