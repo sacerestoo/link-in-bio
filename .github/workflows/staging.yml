@@ -12,36 +12,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
   deploy:
     name: staging-deployed
+    needs: verify
+    # A skipped required check can count as passing. Emit a failure instead
+    # of skipping this job when CI did not succeed.
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     environment: staging
     steps:
-      - name: Require staging deployments to be enabled
+      - name: Require successful CI and enabled staging
         env:
+          VERIFY_RESULT: ${{ needs.verify.result }}
           STAGING_ENABLED: ${{ vars.FOUNDLY_STAGING_DEPLOY }}
-        run: test "$STAGING_ENABLED" = true
+        run: |
+          if [ "$VERIFY_RESULT" != success ]; then
+            echo "Staging blocked: CI did not pass ($VERIFY_RESULT)."
+            exit 1
+          fi
+          test "$STAGING_ENABLED" = true
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - name: Block unapproved migration column drops
-        env:
-          FOUNDLY_APPROVED_COLUMN_DROP_SHA256:
-            ${{ vars.FOUNDLY_APPROVED_COLUMN_DROP_SHA256 }}
-        run: |
-          python3 .github/scripts/check-migration-column-drops.py --merge-base origin/main "$GITHUB_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          version: "0.13.10"
       - run: bun install --frozen-lockfile
-      - run: bun run verify
       - name: Install Doppler CLI
         uses: dopplerhq/cli-action@014df23b1329b615816a38eb5f473bb9000700b1 # v3
       - name: Confirm this is the latest dev candidate
