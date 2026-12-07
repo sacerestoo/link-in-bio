@@ -51,7 +51,7 @@ export function AnalyticsConsentDrawer({
       }}
       aria-labelledby={titleId}
       tabIndex={-1}
-      className="fixed inset-x-0 bottom-0 z-100007 max-h-dvh overflow-y-auto rounded-t-2xl border border-border bg-background px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl sm:inset-x-auto sm:bottom-4 sm:left-4 sm:w-96 sm:rounded-2xl sm:pb-4"
+      className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-100007 mx-auto max-h-[calc(100dvh-2rem)] max-w-sm overflow-y-auto rounded-2xl border border-border bg-background px-5 py-4 shadow-xl"
     >
       <div
         aria-hidden="true"
@@ -64,9 +64,8 @@ export function AnalyticsConsentDrawer({
         Analytics cookies
       </h2>
       <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-        With your permission, Google Analytics uses cookies to help us
-        understand how Foundly is used. You can change your choice anytime in
-        Cookie settings.{" "}
+        Allow Google Analytics cookies to help us measure visits. You can change
+        this anytime in Cookie settings.{" "}
         <Link
           to="/privacy"
           className="text-foreground underline underline-offset-4"
