@@ -4,12 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as v from "valibot";
+import { migrateStaging } from "./migrate-staging.ts";
 import { assertNoSourceMaps } from "./sentry-artifacts.ts";
 import { prepareSentryArtifact } from "./sentry-upload.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const stagingUrl = "https://staging.foundly.cc";
-const databaseHost = "ep-quiet-heart-aoul2zq0.c-2.ap-southeast-1.aws.neon.tech";
 const hyperdrive = "b645324e7cbe4a9c96e5ffddb23de57d";
 const workers = [
   ["live-visitors", "live_visitors", "live-visitors-staging"],
@@ -48,30 +48,6 @@ function settings(
       const value = process.env[`${prefix}__${key}`];
       return value === undefined || value === "" ? [] : [[key, value]];
     }),
-  );
-}
-
-function migrate(): void {
-  const raw = process.env.ROOT__STAGING_DATABASE_URL;
-  if (raw === undefined)
-    throw new Error("Staging migration connection is missing.");
-  const url = new URL(raw);
-  if (
-    url.protocol !== "postgresql:" ||
-    url.hostname !== databaseHost ||
-    url.pathname !== "/neondb" ||
-    url.username !== "foundly_staging_migrator"
-  ) {
-    throw new Error(
-      "Migration target is not the dedicated Neon staging database role.",
-    );
-  }
-  url.searchParams.set("sslmode", "verify-full");
-  run(
-    "bun",
-    ["--no-env-file", "./node_modules/drizzle-kit/bin.cjs", "migrate"],
-    { ...host, DATABASE_URL: url.toString() },
-    join(root, "packages/db"),
   );
 }
 
@@ -176,7 +152,7 @@ function prepareWorkers(
   }
 }
 
-function main(): void {
+async function main(): Promise<void> {
   if (
     process.env.DOPPLER_PROJECT !== "foundly" ||
     process.env.DOPPLER_CONFIG !== "stg"
@@ -215,7 +191,7 @@ function main(): void {
   try {
     prepareWorkers(temp, server, web);
     if (process.argv[2] === "--check") return;
-    migrate();
+    await migrateStaging(process.env.ROOT__STAGING_DATABASE_URL);
     for (const [app, output] of workers) {
       const path = join(root, "apps", app, "dist", output, "wrangler.json");
       const args = ["wrangler", "deploy", "--config", path];
@@ -239,4 +215,4 @@ function main(): void {
   }
 }
 
-main();
+await main();
