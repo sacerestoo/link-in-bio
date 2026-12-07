@@ -1,10 +1,9 @@
 import { pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
-// Unused since Twitch tokens moved to the token-manager Durable Object.
-// The table stays so the schema matches databases that already ran
-// 20261130090301_colossal_toro; dropping it needs its own migration.
+// Preserve the former token table after storage moved to the token-manager
+// Durable Object.
 
-export const providerTokens = pgTable("provider_tokens", {
+export const providerTokensLegacy = pgTable("provider_tokens_legacy", {
   provider: text("provider").primaryKey(),
   tokenCiphertext: text("token_ciphertext"),
   initializationVector: text("initialization_vector"),
