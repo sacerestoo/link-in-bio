@@ -47,3 +47,19 @@ Use GitHub code mappings for each Sentry project to link displayed stack frames
 to repository paths. This is separate from symbolication via Debug IDs. Verify
 the links from a real event after deployment; never publish maps to validate
 those links.
+
+### 스테이징 배포와 릴리스 PR
+
+- 원격 `dev`의 변경을 스테이징에 배포하며, `main`과 운영 배포 설정은 별개입니다.
+- 자동화를 켜기 전에 저장소 변수 `FOUNDLY_AUTO_RELEASE_PR`과
+  `FOUNDLY_STAGING_DEPLOY`의 요건을 각각 확인합니다. 두 변수는 별도로 켭니다.
+- PR 자동화에는 Actions의 PR 생성 허용이 필요합니다. 생성기는 `dev → main` PR을
+  하나만 사용하고, 자동 생성 영역 바깥의 수동 검증 기록은 바꾸지 않습니다. 자동
+  승인을 수행하지 않습니다.
+- 배포 자동화에는 GitHub `staging` 환경의 `DOPPLER_TOKEN`(Doppler `foundly/stg`
+  읽기 전용), `CLOUDFLARE_ACCOUNT_ID` 변수, `CLOUDFLARE_API_TOKEN`(스테이징
+  Worker에만 접근)이 필요합니다. Doppler의 `ROOT__STAGING_DATABASE_URL`은
+  스테이징 스키마를 관리할 수 있는 전용 역할을 가리켜야 합니다. 운영 DB 또는
+  운영 배포 토큰을 사용하지 않습니다.
+- 스테이징 PR은 자동화가 준비되기 전에도 직접 열 수 있습니다. 운영 머지는 배포된
+  커밋과 수동 검증이 일치하는지 확인한 후 진행합니다.

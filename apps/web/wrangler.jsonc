@@ -48,8 +48,9 @@
   "env": {
     "staging": {
       "name": "foundly-staging",
-      "workers_dev": true,
-      "routes": [],
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "staging.foundly.cc", "custom_domain": true }],
       "assets": {
         "not_found_handling": "none",
         "binding": "ASSETS",
@@ -83,7 +84,7 @@
           {
             "name": "LIVE_VISITORS",
             "class_name": "LiveVisitors",
-            "script_name": "live-visitors",
+            "script_name": "live-visitors-staging",
           },
         ],
       },
