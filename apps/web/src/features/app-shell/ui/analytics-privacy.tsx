@@ -11,12 +11,18 @@ import { AnalyticsConsentDrawer } from "./analytics-consent-drawer";
 
 const measurementId = "G-PJVJFC2WN6";
 const consentChanged = "foundly:analytics-consent-changed";
+const previewAndProductionHosts = new Set([
+  "foundly.cc",
+  "staging.foundly.cc",
+  "localhost",
+  "127.0.0.1",
+]);
 type Choice = NonNullable<ReturnType<typeof readAnalyticsConsent>>;
 type Snapshot = Choice | "undecided" | "unavailable";
 
 function readBrowserSnapshot(): Snapshot {
   const { hostname } = window.location;
-  if (hostname !== "foundly.cc" && hostname !== "staging.foundly.cc") {
+  if (!previewAndProductionHosts.has(hostname)) {
     return "unavailable";
   }
   return readAnalyticsConsent() ?? "undecided";
