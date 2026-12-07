@@ -60,7 +60,7 @@ jobs:
           if git diff --quiet origin/main "$GITHUB_SHA" -- \
             apps/scrapper packages/contracts tooling/sync-provider-data-contract.ts \
             scripts/sync-provider-data-contract.ts .github/scripts/run-scrapper-live.py \
-            .github/scripts/smoke-scrapper-preview.py .github/scripts/report-scrapper-tests.py \
+            .github/scripts/report-scrapper-tests.py \
             .github/scripts/upsert-scrapper-test-comment.py .github/workflows/staging.yml; then
             echo "run=false" >> "$GITHUB_OUTPUT"
           else
@@ -77,21 +77,9 @@ jobs:
         if: steps.scrapper-changes.outputs.run == 'true'
         with:
           version: "0.13.10"
-      - name: Verify deployed Scrapper Preview over HTTP
-        id: scrapper-preview
-        if: steps.scrapper-changes.outputs.run == 'true'
-        timeout-minutes: 10
-        env:
-          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
-        run: |
-          mkdir -p "$SCRAPPER_REPORT_DIR"
-          python3 .github/scripts/run-scrapper-live.py --preview
       - name: Run full Scrapper live suite over Preview HTTP
         id: scrapper-live
-        if: >-
-          !cancelled() && steps.scrapper-changes.outputs.run == 'true' &&
-          (steps.scrapper-preview.outcome == 'success' ||
-          steps.scrapper-preview.outcome == 'failure')
+        if: steps.scrapper-changes.outputs.run == 'true'
         timeout-minutes: 12
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
@@ -101,7 +89,6 @@ jobs:
         id: scrapper-report
         if: always() && steps.scrapper-changes.outputs.run == 'true'
         env:
-          PREVIEW_OUTCOME: ${{ steps.scrapper-preview.outcome }}
           LIVE_OUTCOME: ${{ steps.scrapper-live.outcome }}
         run: python3 .github/scripts/report-scrapper-tests.py
 

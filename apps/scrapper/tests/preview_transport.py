@@ -70,7 +70,7 @@ def _http_failure(error: HTTPError, sha: str) -> str:
 @lru_cache(maxsize=1)
 def _candidate_url(sha: str) -> str:
     opener = build_opener(_NoRedirects())
-    for attempt in range(12):
+    for attempt in range(25):
         try:
             with opener.open(Request(PREVIEW_URL), timeout=12) as response:
                 deployment = response.headers.get("X-Foundly-Scrapper-Deployment", "")
@@ -83,8 +83,8 @@ def _candidate_url(sha: str) -> str:
                             return endpoint
         except (URLError, TimeoutError):
             pass
-        if attempt < 11:
-            sleep(3)
+        if attempt < 24:
+            sleep(6)
     pytest.fail(
         "Could not pin the deployed Preview URL to the exact candidate revision."
     )

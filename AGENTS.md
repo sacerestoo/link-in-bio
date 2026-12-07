@@ -237,6 +237,9 @@ needed.
 
 ## Commit checks
 
+- Run only the full Scrapper live suite against the exact commit’s deployed
+  Vercel Preview. Do not add a separate subset smoke test or PR report section.
+
 - Keep commit hooks enabled. Do not use `VP_GIT_HOOKS=0`, `HUSKY=0`, or
   `git commit --no-verify` to get a commit through.
 - Use the repository's top-level `.vite-hooks` for every app. Scrapper's Ruff

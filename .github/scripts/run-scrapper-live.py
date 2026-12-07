@@ -24,6 +24,7 @@ def read_credentials(preview=False):
         names["SCRAPPER__PREVIEW_API_TOKEN"] = "SCRAPPER_PREVIEW_API_TOKEN"
     result = subprocess.run(
         ["doppler", "secrets", "get", *names, "--json"],
+        check=False,
         capture_output=True,
         text=True,
     )
@@ -46,11 +47,10 @@ def read_credentials(preview=False):
 
 
 def main():
-    preview_smoke = sys.argv[1:] == ["--preview"]
     preview_live = sys.argv[1:] == ["--preview-live"]
-    if len(sys.argv) != 1 and not (preview_smoke or preview_live):
-        raise SystemExit("Usage: run-scrapper-live.py [--preview | --preview-live]")
-    credentials = read_credentials(preview_smoke or preview_live)
+    if len(sys.argv) != 1 and not preview_live:
+        raise SystemExit("Usage: run-scrapper-live.py [--preview-live]")
+    credentials = read_credentials(preview_live)
     if os.environ.get("GITHUB_ACTIONS") == "true":
         for value in credentials.values():
             escaped = (
@@ -64,27 +64,18 @@ def main():
     }
     env.update(credentials)
     env["PYTHONPATH"] = str(ROOT / "apps" / "scrapper")
-    command = (
-        ["python", str(ROOT / ".github/scripts/smoke-scrapper-preview.py")]
-        if preview_smoke
-        else [
-            "pytest",
-            "-m",
-            "live",
-            "--tb=short",
-            "-rsx",
-        ]
-    )
+    command = ["pytest", "-m", "live", "--tb=short", "-rsx"]
     if preview_live:
         env["SCRAPPER_TEST_TRANSPORT"] = "preview"
         workers = int(env.get("SCRAPPER_LIVE_WORKERS", "4"))
         if not 1 <= workers <= 12:
             raise SystemExit("SCRAPPER_LIVE_WORKERS must be between 1 and 12.")
         command.extend(["-n", str(workers), "--dist", "loadgroup"])
-    if not preview_smoke and (report_dir := os.environ.get("SCRAPPER_REPORT_DIR")):
+    if report_dir := os.environ.get("SCRAPPER_REPORT_DIR"):
         command.extend(["--junitxml", str(Path(report_dir) / "live.xml")])
     return subprocess.run(
         ["uv", "run", "--locked", "--extra", "test", *command],
+        check=False,
         cwd=ROOT / "apps" / "scrapper",
         env=env,
     ).returncode

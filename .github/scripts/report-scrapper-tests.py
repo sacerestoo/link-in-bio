@@ -1,6 +1,5 @@
 """Publish a sanitized Scrapper test table to step output and the run summary."""
 
-import json
 import os
 import re
 from collections import Counter, defaultdict
@@ -8,7 +7,6 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 SAFE_LABEL = re.compile(r"[a-z0-9_]+")
-SAFE_DETAIL = re.compile(r"[^a-zA-Z0-9_ .,:;/()+-]+")
 CONTRACT_ERROR = re.compile(
     r"Invalid provider_data for [a-z_]+: ([a-zA-Z0-9_ .,:;/()+-]+)"
 )
@@ -21,28 +19,6 @@ TYPE_FIELD = re.compile(
 UPSTREAM_SKIP = re.compile(
     r"Upstream verification unavailable: [a-z_]+/[a-z_]+ \((\d{3})\)"
 )
-
-
-def preview_lines(path):
-    if not path.is_file():
-        return []
-    lines = []
-    for row in json.loads(path.read_text()):
-        if not isinstance(row, list) or len(row) != 4:
-            continue
-        provider, target, result, detail = row
-        if (
-            isinstance(provider, str)
-            and isinstance(target, str)
-            and SAFE_LABEL.fullmatch(provider)
-            and SAFE_LABEL.fullmatch(target)
-            and result in ("pass", "fail")
-            and isinstance(detail, str)
-        ):
-            lines.append(
-                f"| `{provider}/{target}` | {'통과' if result == 'pass' else '실패'} | {SAFE_DETAIL.sub('', detail)[:180]} |"
-            )
-    return lines
 
 
 def live_failure_detail(case, failure):
@@ -113,7 +89,6 @@ def main():
         "skipped": "실행 안 됨",
         "cancelled": "취소",
     }
-    preview = step_status.get(os.environ.get("PREVIEW_OUTCOME"), "결과 없음")
     live = step_status.get(os.environ.get("LIVE_OUTCOME"), "결과 없음")
     live_rows, failures = live_lines(reports / "live.xml")
     body = "\n".join(
@@ -123,16 +98,7 @@ def main():
             "",
             "| 단계 | 결과 |",
             "|---|---|",
-            f"| Vercel Preview HTTP | **{preview}** |",
             f"| 전체 live 테스트 (Preview HTTP) | **{live}** |",
-            "",
-            "#### Vercel Preview HTTP",
-            "| Provider / URL 유형 | 결과 | 원인 |",
-            "|---|---|---|",
-            *(
-                preview_lines(reports / "preview.json")
-                or ["| 세부 결과 없음 | — | Actions 로그 참조 |"]
-            ),
             "",
             "#### 전체 live 테스트 (Preview HTTP)",
             "| Provider | 통과 | 실패 | 건너뜀 | 예상 실패 |",
@@ -142,7 +108,14 @@ def main():
             "#### Live 실패·검증 불가 상세",
             "| Provider / URL 유형 | 결과 | 원인 |",
             "|---|---|---|",
-            *(failures or ["| — | — | 보고할 실패·접근 제한 없음 |"]),
+            *(
+                failures
+                or [
+                    "| — | — | 보고할 실패·접근 제한 없음 |"
+                    if live_rows
+                    else "| 세부 결과 없음 | — | Actions 로그 참조 |"
+                ]
+            ),
         ]
     )
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
