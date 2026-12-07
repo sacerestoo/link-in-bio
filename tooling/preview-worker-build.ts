@@ -10,6 +10,13 @@ const wranglerConfig = v.object({
   compatibility_flags: v.optional(v.array(v.string())),
   assets: v.optional(v.unknown()),
   no_bundle: v.optional(v.boolean()),
+  rules: v.array(
+    v.object({
+      type: v.string(),
+      globs: v.array(v.string()),
+      fallthrough: v.optional(v.boolean()),
+    }),
+  ),
 });
 
 const buildEnv: NodeJS.ProcessEnv = {
@@ -98,6 +105,9 @@ export function deployPreviewWorker(
       ],
       ...(app === "web" ? { assets: built["assets"] } : {}),
       no_bundle: built["no_bundle"],
+      // Vite emits Worker modules as separate files; preserve its include rules.
+      rules: built.rules,
+      find_additional_modules: true,
       upload_source_maps: false,
       previews: scope,
     }),
