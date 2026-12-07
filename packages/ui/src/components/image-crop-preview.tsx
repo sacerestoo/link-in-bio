@@ -20,9 +20,7 @@ export function ImageCropPreview({
       aria-hidden="true"
       className={cn(
         "image-outline absolute overflow-hidden shadow-2xl",
-        shape === "circle"
-          ? "rounded-3xl"
-          : "rounded-(--bento-compact-radius) page-wide:rounded-(--bento-wide-radius)",
+        shape === "circle" ? "rounded-3xl" : "rounded-[inherit]",
       )}
       style={getCropStyle(crop)}
     >
@@ -44,9 +42,7 @@ export function ImageCropPreview({
       <span
         className={cn(
           "pointer-events-none absolute",
-          shape === "circle"
-            ? "rounded-full"
-            : "rounded-(--bento-compact-radius) page-wide:rounded-(--bento-wide-radius)",
+          shape === "circle" ? "rounded-full" : "rounded-[inherit]",
         )}
         style={{
           left: `${crop.x}%`,
