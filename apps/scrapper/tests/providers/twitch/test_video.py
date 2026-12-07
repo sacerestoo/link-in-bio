@@ -1,6 +1,6 @@
 import pytest
 
-from application.metadata_service import process_metadata_request
+from tests.live_availability import live_metadata
 from tests.live_urls import LIVE_TARGET_URLS
 from tests.response_contract import assert_common_response
 
@@ -11,21 +11,16 @@ FETCH_MODES = (("fetcher", "Fetcher"), ("session", "FetcherSession"))
 
 @pytest.mark.live
 @pytest.mark.parametrize(("mode", "expected_fetcher"), FETCH_MODES)
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "Twitch returns an empty Videos API data array in regions where videos "
-        "are unavailable; this live test runs from South Korea."
-    ),
-)
 def test_twitch_video_live_response_matches_contract(
     mode,
     expected_fetcher,
     twitch_credentials,
+    caplog,
 ):
     access_token, client_id = twitch_credentials
-    response = process_metadata_request(
+    response = live_metadata(
         LIVE_URL,
+        caplog=caplog,
         provider="twitch",
         target="video",
         mode=mode,

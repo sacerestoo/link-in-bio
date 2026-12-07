@@ -49,7 +49,7 @@ def main():
     env = {key: value for key, value in os.environ.items() if not key.startswith("DOPPLER_")}
     env.update(credentials)
     return subprocess.run(
-        ["uv", "run", "--locked", "--extra", "test", "pytest", "-m", "live", "--tb=short"],
+        ["uv", "run", "--locked", "--extra", "test", "pytest", "-m", "live", "--tb=short", "-rsx"],
         cwd=ROOT / "apps" / "scrapper",
         env=env,
     ).returncode

@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
+from contracts.errors import MetadataRequestError
 from contracts.response import ExtractedMetadata
 from sources.fetcher import FetchMode, fetch_page
 from sources.html_metadata import extract_metadata as extract_shared_metadata
@@ -35,6 +36,13 @@ def _embed_url(profile_url: str) -> str:
     return urlunsplit((parts.scheme, parts.netloc, f"/{segments[0]}/embed/", "", ""))
 
 
+def _public_profile_page(page, url: str):
+    final_path = urlsplit(str(getattr(page, "url", "") or url)).path.rstrip("/")
+    if final_path == "/accounts/login":
+        raise MetadataRequestError("Instagram redirected the profile to sign-in.", 403)
+    return page
+
+
 def _fetch_profile(
     url: str,
     mode: FetchMode,
@@ -42,24 +50,24 @@ def _fetch_profile(
 ):
     embed_url = _embed_url(url)
     if embed_url == url:
-        return fetch_page(url, mode, headers=headers)
+        return _public_profile_page(fetch_page(url, mode, headers=headers), url)
 
     try:
         embed_page = fetch_page(embed_url, mode, headers=headers)
     except Exception:
-        return fetch_page(url, mode, headers=headers)
+        return _public_profile_page(fetch_page(url, mode, headers=headers), url)
 
     embed_status = getattr(embed_page, "status", 0)
     if 200 <= embed_status < 300 and (
         _profile_embed_context(embed_page) is not None
         or _html_recent_posts(embed_page, url)
     ):
-        return embed_page
+        return _public_profile_page(embed_page, embed_url)
 
     page = fetch_page(url, mode, headers=headers)
     final_path = urlsplit(str(getattr(page, "url", "") or url)).path
     if "/accounts/login/" in f"{final_path}/":
-        return fetch_page(embed_url, mode, headers=headers)
+        return _public_profile_page(embed_page, embed_url)
     return page
 
 
