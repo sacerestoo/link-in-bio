@@ -76,12 +76,12 @@ def release_pr(pulls, repo, merge):
         if pr.get("merged_at")
         and pr["merge_commit_sha"] == merge
         and pr["base"]["ref"] == "main"
-        and pr["head"]["ref"] == "dev"
+        and pr["head"]["ref"] != "main"
         and pr["head"]["repo"]["full_name"] == repo
         and pr["base"]["repo"]["full_name"] == repo
     ]
     if len(matches) != 1:
-        raise ValueError("No unique merged dev-to-main PR for this release")
+        raise ValueError("No unique merged same-repository PR for this release")
     return matches[0]
 
 

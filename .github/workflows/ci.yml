@@ -1,7 +1,7 @@
 name: Code quality
 
 # Verify feature PRs directly and release candidates when called by Staging.
-# The release PR consumes the result for its dev commit, without a second run.
+# The release PR checks the exact candidate, without a second run.
 on:
   pull_request:
     branches: [dev]
@@ -34,6 +34,16 @@ jobs:
         run: |
           python3 -m unittest discover -s .github/scripts -p 'test_*.py'
           python3 .github/scripts/check-migration-column-drops.py --merge-base "$BASE_SHA" "$HEAD_SHA"
+      - name:
+          Verify hosted-runner access when the production health check changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- .github/scripts/check-production-health.sh; then
+            exit 0
+          fi
+          bash .github/scripts/check-production-health.sh
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version

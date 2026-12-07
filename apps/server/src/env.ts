@@ -7,6 +7,8 @@ export type ServerEnv = v.InferOutput<typeof serverEnvSchema>;
 
 export type ServerBindings = {
   HYPERDRIVE: Hyperdrive;
+  PREVIEW_PROXY_TOKEN?: string;
+  PREVIEW_TEST_PASSWORD?: string;
   SENTRY_ENVIRONMENT?: string;
   SENTRY_RELEASE?: string;
   BETTER_AUTH_URL: string;

@@ -20,9 +20,12 @@ const productionHost =
   "ep-blue-mountain-aocqh4wr.c-2.ap-southeast-1.aws.neon.tech";
 const productionRole = "foundly_production_ddl";
 
-type Target = "staging" | "production";
+type Target = "staging" | "production" | "preview";
 
-function migrationConnection(raw: string | undefined, target: Target): string {
+function migrationConnection(
+  raw: string | undefined,
+  target: Exclude<Target, "preview">,
+): string {
   const hostname = target === "staging" ? stageHost : productionHost;
   const username = target === "staging" ? stageRole : productionRole;
   if (raw === undefined)
@@ -104,9 +107,14 @@ async function migrate(
   target: Target,
   approvals: ReadonlySet<string> = new Set(),
   validateOnly = false,
+  expectedPreviewHost?: string,
 ): Promise<void> {
   const { SQL } = await import("bun");
-  const sql = new SQL(migrationConnection(raw, target));
+  const sql = new SQL(
+    target === "preview"
+      ? previewConnection(raw, expectedPreviewHost)
+      : migrationConnection(raw, target),
+  );
   try {
     const files = migrationFiles();
     const count = await sql.begin(async (tx) => {
@@ -114,6 +122,17 @@ async function migrate(
       else await tx`SELECT pg_advisory_xact_lock(543229974618321)`;
       // The journal is provisioned already. Do not grant database-wide CREATE
       // just to let Drizzle issue CREATE SCHEMA IF NOT EXISTS.
+      if (target === "preview") {
+        await tx`CREATE SCHEMA IF NOT EXISTS drizzle`;
+        await tx`CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (
+          id serial PRIMARY KEY, hash text NOT NULL, created_at bigint
+        )`;
+        await tx`DO $$ BEGIN
+          IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app_runtime') THEN
+            CREATE ROLE app_runtime NOLOGIN;
+          END IF;
+        END $$`;
+      }
       const applied: unknown = await tx`
         SELECT created_at::text, hash
         FROM drizzle.__drizzle_migrations ORDER BY created_at, id
@@ -164,4 +183,28 @@ export function migrateProduction(
   validateOnly = false,
 ): Promise<void> {
   return migrate(raw, "production", approvals, validateOnly);
+}
+
+export function previewConnection(
+  raw: string | undefined,
+  hostname: string | undefined,
+): string {
+  const url = new URL(raw ?? "");
+  if (
+    url.protocol !== "postgresql:" ||
+    hostname === undefined ||
+    hostname.length === 0 ||
+    hostname === stageHost ||
+    hostname === productionHost ||
+    hostname !== url.hostname ||
+    !hostname.endsWith(".neon.tech") ||
+    url.pathname !== "/neondb"
+  )
+    throw new Error("Refusing an unverified preview database connection");
+  url.search = "?sslmode=verify-full";
+  return url.toString();
+}
+
+export function migratePreview(raw: string, hostname: string): Promise<void> {
+  return migrate(raw, "preview", new Set(), false, hostname);
 }

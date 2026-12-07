@@ -18,7 +18,7 @@ jobs:
     if: >-
       github.repository == 'sacerestoo/link-in-bio' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.head_ref == 'dev' && github.base_ref == 'main'
+      github.head_ref != 'main' && github.base_ref == 'main'
     uses: ./.github/workflows/ci.yml
     with:
       checkout-ref: ${{ github.event.pull_request.head.sha }}
@@ -82,26 +82,47 @@ jobs:
         run: python3 .github/scripts/report-scrapper-tests.py
 
   deploy:
-    name: Apply migrations and deploy staging Workers
+    name: Deploy isolated PR Web, API and Neon
     concurrency:
-      group: foundly-staging
+      group: foundly-preview-pr-${{ github.event.pull_request.number }}
       cancel-in-progress: false
     needs: verify
-    if: needs.verify.result == 'success'
     runs-on: ubuntu-latest
-    environment: staging
+    environment: preview
     permissions:
       contents: read
       pull-requests: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      NEON_PREVIEW_PROJECT_ID: ${{ vars.NEON_PREVIEW_PROJECT_ID }}
+      NEON_PREVIEW_PARENT_ID: ${{ vars.NEON_PREVIEW_PARENT_ID }}
     steps:
-      - name: Require enabled staging
+      - name: Confirm the current PR candidate and dedicated project
         env:
-          STAGING_ENABLED: ${{ vars.FOUNDLY_STAGING_DEPLOY }}
-        run: test "$STAGING_ENABLED" = true
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          test -n "$NEON_PREVIEW_PROJECT_ID" && test "$NEON_PREVIEW_PROJECT_ID" != curly-mountain-64463700
+          test -n "$NEON_PREVIEW_PARENT_ID"
+          current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          test "$current" = "$BASE_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$RELEASE_PR_NUMBER" |
+            jq -e --arg sha "$CANDIDATE_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              .state == "open" and .head.sha == $sha and
+              .head.ref != "main" and .head.repo.full_name == $repo and
+              .base.ref == "main" and .base.repo.full_name == $repo
+            ' >/dev/null
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.CANDIDATE_SHA }}
+          fetch-depth: 0
           persist-credentials: false
+      - name: Require the candidate to include the current main
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git merge-base --is-ancestor "$BASE_SHA" "$CANDIDATE_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -109,31 +130,56 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      - name: Install Doppler CLI
-        uses: dopplerhq/cli-action@014df23b1329b615816a38eb5f473bb9000700b1 # v3
-      - name: Confirm this is the latest dev candidate
+      - name: Verify Preview credentials before creating resources
         env:
-          GH_TOKEN: ${{ github.token }}
+          NEON_KEY: ${{ secrets.NEON_PREVIEW_API_KEY }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCESS_DOMAIN: ${{ vars.PREVIEW_ACCESS_DOMAIN }}
+          ACCESS_AUD: ${{ vars.PREVIEW_ACCESS_AUD }}
+          ACCESS_ID: ${{ secrets.PREVIEW_ACCESS_CLIENT_ID }}
+          ACCESS_SECRET: ${{ secrets.PREVIEW_ACCESS_CLIENT_SECRET }}
+          SEED_KEY: ${{ secrets.PREVIEW_SEED_KEY }}
         run: |
-          current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dev" --jq .object.sha)"
-          test "$current" = "$CANDIDATE_SHA"
-          gh api "repos/$GITHUB_REPOSITORY/pulls/$RELEASE_PR_NUMBER" |
-            jq -e --arg sha "$CANDIDATE_SHA" --arg repo "$GITHUB_REPOSITORY" '
-              .state == "open" and .head.sha == $sha and
-              .head.ref == "dev" and .head.repo.full_name == $repo and
-              .base.ref == "main" and .base.repo.full_name == $repo
-            ' >/dev/null
-      - name: Migrate Neon and deploy staging Workers
-        run: >-
-          GITHUB_SHA="$CANDIDATE_SHA" doppler run --no-fallback -- bun
-          --no-env-file tooling/deploy-staging.ts
+          missing=()
+          for key in NEON_KEY CF_TOKEN ACCESS_DOMAIN ACCESS_AUD ACCESS_ID ACCESS_SECRET SEED_KEY; do
+            if [[ -z "${!key}" ]]; then missing+=("$key"); fi
+          done
+          if (( ${#missing[@]} )); then
+            printf '::error::Preview environment is missing: %s\n' "${missing[*]}"
+            exit 1
+          fi
+      - name: Set a cleanup fallback for abandoned branches
+        id: expiry
+        run: echo "at=$(date -u -d '+7 days' +%FT%TZ)" >> "$GITHUB_OUTPUT"
+      - name: Create isolated Neon branch
+        id: neon
+        uses: neondatabase/create-branch-action@72ed4f69a12b6be9c16aebfad893f6a21e9aba8b # v6.4.0
+        with:
+          api_key: ${{ secrets.NEON_PREVIEW_API_KEY }}
+          project_id: ${{ env.NEON_PREVIEW_PROJECT_ID }}
+          parent_branch: ${{ env.NEON_PREVIEW_PARENT_ID }}
+          branch_name: pr-${{ github.event.pull_request.number }}
+          database: neondb
+          expires_at: ${{ steps.expiry.outputs.at }}
+          ssl: verify-full
+      - name: Migrate and deploy both Preview Workers
+        id: preview
+        run: bun --no-env-file tooling/deploy-preview.ts
         env:
-          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+          NEON_PREVIEW_API_KEY: ${{ secrets.NEON_PREVIEW_API_KEY }}
+          NEON_PREVIEW_BRANCH_ID: ${{ steps.neon.outputs.branch_id }}
+          NEON_PREVIEW_DATABASE_URL: ${{ steps.neon.outputs.db_url }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      # deploy-staging verifies the active version on each scoped Worker.
-      # Public HTTPS and provider redirects are checked during human staging
-      # review. The zone currently rejects the hosted runner's HTTPS requests.
+          PREVIEW_ACCESS_DOMAIN: ${{ vars.PREVIEW_ACCESS_DOMAIN }}
+          PREVIEW_ACCESS_AUD: ${{ vars.PREVIEW_ACCESS_AUD }}
+          PREVIEW_SEED_KEY: ${{ secrets.PREVIEW_SEED_KEY }}
+      - name: Verify public origin, test session and API→Neon connection
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+          ACCESS_ID: ${{ secrets.PREVIEW_ACCESS_CLIENT_ID }}
+          ACCESS_SECRET: ${{ secrets.PREVIEW_ACCESS_CLIENT_SECRET }}
+        run: bash .github/scripts/verify-pr-preview.sh
 
   migration-review-plan:
     name: Identify production migrations requiring approval
@@ -169,7 +215,7 @@ jobs:
       - run: echo "Production migration review approved for this PR commit."
 
   # Keep the existing required check names, and fail them if a job was
-  # skipped (such as a PR from a fork or from a branch other than dev).
+  # skipped (such as a PR from a fork).
   deploy-check:
     name: Deploy staging server
     needs: [verify, deploy, migration-review-plan, migration-review]

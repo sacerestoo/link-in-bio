@@ -1,0 +1,53 @@
+name: Clean up PR Preview
+
+on:
+  pull_request_target:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  cleanup:
+    if: >-
+      github.repository == 'sacerestoo/link-in-bio' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref != 'main'
+    runs-on: ubuntu-latest
+    environment: preview
+    concurrency:
+      group: foundly-preview-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    steps:
+      - name: Check whether the PR is still closed
+        id: closed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          state="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$RELEASE_PR_NUMBER" --jq .state)"
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.closed.outputs.state == 'closed'
+        with:
+          # Never run or fetch the PR branch's code from pull_request_target.
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        if: steps.closed.outputs.state == 'closed'
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+        if: steps.closed.outputs.state == 'closed'
+      - name: Delete this PR's Preview Workers, Hyperdrive and Neon branch
+        if: steps.closed.outputs.state == 'closed'
+        run: bun --no-env-file tooling/deploy-preview.ts delete
+        env:
+          RELEASE_PR_NUMBER: ${{ github.event.pull_request.number }}
+          NEON_PREVIEW_PROJECT_ID: ${{ vars.NEON_PREVIEW_PROJECT_ID }}
+          NEON_PREVIEW_PARENT_ID: ${{ vars.NEON_PREVIEW_PARENT_ID }}
+          NEON_PREVIEW_API_KEY: ${{ secrets.NEON_PREVIEW_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

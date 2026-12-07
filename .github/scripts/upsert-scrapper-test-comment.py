@@ -1,4 +1,4 @@
-"""Update the Actions result comment on the matching dev-to-main PR."""
+"""Update the Actions result comment on the matching same-repository PR."""
 
 import json
 import os
@@ -39,17 +39,14 @@ def main():
         or os.environ.get("GITHUB_REF") != f"refs/pull/{pr_number}/merge"
         or not re.fullmatch(r"[0-9a-f]{40}", sha)
     ):
-        raise SystemExit("Expected a Foundly dev-to-main pull request.")
-    if api("git/ref/heads/dev")["object"]["sha"] != sha:
-        print("A newer dev candidate superseded this test result.")
-        return
+        raise SystemExit("Expected a Foundly pull request targeting main.")
     number = int(pr_number)
     pr = api(f"pulls/{number}")
     head, base = pr["head"], pr["base"]
     if (
         pr["state"] != "open"
         or head["sha"] != sha
-        or head["ref"] != "dev"
+        or head["ref"] == "main"
         or (head["repo"] or {}).get("full_name") != REPO
         or base["ref"] != "main"
         or (base["repo"] or {}).get("full_name") != REPO

@@ -8,6 +8,7 @@ import HandleForm from "@/features/auth/ui/handle-form";
 import { Button } from "@foundly/ui/components/button";
 import { Link } from "@tanstack/react-router";
 import { Activity, type ReactNode } from "react";
+import PreviewSignInButton from "./preview-sign-in-button";
 
 function SignUpLink({
   mode,
@@ -188,6 +189,7 @@ function AuthStartStage({
         />
       ) : (
         <div className="mx-6 flex flex-col gap-4">
+          {mode === "sign-in" ? <PreviewSignInButton /> : null}
           <EmailOtpForm onOtpSent={onOtpSent} />
 
           <div className="flex items-center gap-3">

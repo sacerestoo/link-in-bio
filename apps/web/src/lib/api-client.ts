@@ -55,7 +55,7 @@ export const createApiClient = (
 
 export const createServerApiClient = (
   requestHeaders: Pick<Headers, "get">,
-  server: Cloudflare.Env["SERVER"],
+  onFetch: ApiFetcher,
 ) => {
   const host =
     requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
@@ -71,7 +71,7 @@ export const createServerApiClient = (
     const headers = new Headers(init?.headers);
     const cookie = requestHeaders.get("cookie");
     if (cookie !== null) headers.set("cookie", cookie);
-    return server.fetch(new Request(input, { ...init, headers }));
+    return onFetch(new Request(input, { ...init, headers }));
   });
 };
 

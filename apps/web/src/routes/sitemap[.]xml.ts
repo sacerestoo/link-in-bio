@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 function renderSitemap(request: Request): Promise<Response> {
   return sitemapResponse(new URL(request.url), {
-    fetch: async (resource) => (await getServerBinding()).fetch(resource),
+    fetch: async (resource) => (await getServerBinding())(resource),
   });
 }
 

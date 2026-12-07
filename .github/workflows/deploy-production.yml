@@ -106,12 +106,9 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Check production API directly
+      - name: Check public Foundly API
         if: github.event_name == 'push' || inputs.validate_only == false
-        run: >-
-          curl --fail --silent --show-error --retry 3 --retry-all-errors
-          --max-time 15 https://foundly-server.zentechie7.workers.dev/v1/health
-          --output /dev/null
+        run: bash .github/scripts/check-production-health.sh
 
   release:
     name: Publish GitHub release

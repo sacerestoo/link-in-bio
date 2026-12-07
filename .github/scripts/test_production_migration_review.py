@@ -50,7 +50,7 @@ class MigrationReviewTest(unittest.TestCase):
         pr = {
             "number": 3, "merged_at": "now", "merge_commit_sha": "merge",
             "base": {"ref": "main", "repo": {"full_name": "owner/repo"}},
-            "head": {"sha": "candidate", "ref": "dev", "repo": {"full_name": "owner/repo"}},
+            "head": {"sha": "candidate", "ref": "feature/remove-unused-column", "repo": {"full_name": "owner/repo"}},
         }
         run = {
             "id": 1, "head_sha": "candidate", "event": "pull_request",

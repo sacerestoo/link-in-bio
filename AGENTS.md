@@ -172,9 +172,9 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 
 ## Release PR writing
 
-- Write the title and body of Foundly `dev -> main` PRs in Korean. Follow
-  `.github/pull_request_template.md` and base the description on the full PR
-  diff.
+- Write the title and body of Foundly feature-branch PRs targeting `main` in
+  Korean. Follow `.github/pull_request_template.md` and base the description on
+  the full PR diff.
 - Use four bullets in the migration and recovery section:
   - **Registered migrations:** List each new migration under
     `packages/db/src/migrations` that is registered in the Drizzle journal as
