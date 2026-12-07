@@ -94,8 +94,6 @@ export function AnalyticsPrivacy() {
     preferenceTrigger.current = null;
   }
 
-  if (snapshot === "unavailable") return null;
-
   return (
     <AnalyticsConsentDrawer
       open={snapshot === "undecided" || preferencesOpen}

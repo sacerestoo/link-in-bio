@@ -1,10 +1,6 @@
 import AuthDialogLink from "@/lib/auth-dialog-link";
 import { Link } from "@tanstack/react-router";
-import { useSyncExternalStore } from "react";
-import {
-  isAnalyticsConsentAvailable,
-  openAnalyticsPreferences,
-} from "../analytics";
+import { openAnalyticsPreferences } from "../analytics";
 
 const footerLink =
   "transition-colors hover:text-foreground focus-visible:text-foreground";
@@ -109,17 +105,7 @@ export function PublicFooter() {
   );
 }
 
-const subscribeToHost = () => () => {};
-const readServerHostAvailability = () => false;
-
 function ManageCookieItem() {
-  const available = useSyncExternalStore(
-    subscribeToHost,
-    isAnalyticsConsentAvailable,
-    readServerHostAvailability,
-  );
-  if (!available) return null;
-
   return (
     <li>
       <button
