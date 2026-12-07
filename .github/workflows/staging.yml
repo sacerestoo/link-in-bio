@@ -59,7 +59,7 @@ jobs:
           if git diff --quiet origin/main "$GITHUB_SHA" -- \
             apps/scrapper packages/contracts tooling/sync-provider-data-contract.ts \
             scripts/sync-provider-data-contract.ts .github/scripts/run-scrapper-live.py \
-            .github/workflows/staging.yml; then
+            .github/scripts/smoke-scrapper-preview.py .github/workflows/staging.yml; then
             echo "run=false" >> "$GITHUB_OUTPUT"
           else
             status=$?
@@ -72,6 +72,12 @@ jobs:
         if: steps.scrapper-changes.outputs.run == 'true'
         with:
           version: "0.13.10"
+      - name: Verify deployed Scrapper Preview over HTTP
+        if: steps.scrapper-changes.outputs.run == 'true'
+        timeout-minutes: 10
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+        run: python3 .github/scripts/run-scrapper-live.py --preview
       - name: Run Scrapper live provider tests
         if: steps.scrapper-changes.outputs.run == 'true'
         timeout-minutes: 12

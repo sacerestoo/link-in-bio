@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 import secrets
 from collections.abc import Callable, Mapping
 from http import HTTPStatus
@@ -58,6 +59,9 @@ def _send_json(
         ("Access-Control-Allow-Methods", "GET, POST, OPTIONS"),
         ("Access-Control-Allow-Headers", "Authorization, Content-Type"),
     ]
+    revision = os.environ.get("VERCEL_GIT_COMMIT_SHA", "")
+    if re.fullmatch(r"[0-9a-f]{40}", revision):
+        headers.append(("X-Foundly-Scrapper-Revision", revision))
     if response_headers is not None:
         headers.extend(response_headers.items())
     _ = start_response(

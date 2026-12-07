@@ -2,9 +2,9 @@
 
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PROVIDER_KEYS = {
@@ -18,9 +18,12 @@ PROVIDER_KEYS = {
 }
 
 
-def read_credentials():
+def read_credentials(preview=False):
+    names = dict(PROVIDER_KEYS)
+    if preview:
+        names["SCRAPPER__PREVIEW_API_TOKEN"] = "SCRAPPER_PREVIEW_API_TOKEN"
     result = subprocess.run(
-        ["doppler", "secrets", "get", *PROVIDER_KEYS, "--json"],
+        ["doppler", "secrets", "get", *names, "--json"],
         capture_output=True,
         text=True,
     )
@@ -29,9 +32,11 @@ def read_credentials():
     try:
         data = json.loads(result.stdout)
     except json.JSONDecodeError:
-        raise SystemExit("Doppler returned an invalid provider credential response.") from None
+        raise SystemExit(
+            "Doppler returned an invalid provider credential response."
+        ) from None
     credentials = {}
-    for source, name in PROVIDER_KEYS.items():
+    for source, name in names.items():
         entry = data.get(source)
         value = entry.get("computed") if isinstance(entry, dict) else None
         if not isinstance(value, str) or not value.strip() or value.startswith("${"):
@@ -41,15 +46,35 @@ def read_credentials():
 
 
 def main():
-    credentials = read_credentials()
+    preview = sys.argv[1:] == ["--preview"]
+    if len(sys.argv) != 1 and not preview:
+        raise SystemExit("Usage: run-scrapper-live.py [--preview]")
+    credentials = read_credentials(preview)
     if os.environ.get("GITHUB_ACTIONS") == "true":
         for value in credentials.values():
-            escaped = value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            escaped = (
+                value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            )
             print(f"::add-mask::{escaped}", flush=True)
-    env = {key: value for key, value in os.environ.items() if not key.startswith("DOPPLER_")}
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith("DOPPLER_")
+    }
     env.update(credentials)
+    command = (
+        ["python", str(ROOT / ".github/scripts/smoke-scrapper-preview.py")]
+        if preview
+        else [
+            "pytest",
+            "-m",
+            "live",
+            "--tb=short",
+            "-rsx",
+        ]
+    )
     return subprocess.run(
-        ["uv", "run", "--locked", "--extra", "test", "pytest", "-m", "live", "--tb=short", "-rsx"],
+        ["uv", "run", "--locked", "--extra", "test", *command],
         cwd=ROOT / "apps" / "scrapper",
         env=env,
     ).returncode

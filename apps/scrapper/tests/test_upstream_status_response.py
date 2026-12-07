@@ -40,3 +40,18 @@ def test_rejected_provider_token_is_reported_as_424_with_upstream_status(
     assert status_lines[0].startswith("424")
     assert sent_headers["X-Upstream-Status"] == "401"
     assert json.loads(b"".join(response))["target_status"] == 401
+
+
+def test_health_response_reports_deployed_git_revision(monkeypatch):
+    revision = "a" * 40
+    monkeypatch.setenv("VERCEL_GIT_COMMIT_SHA", revision)
+    observed = {}
+
+    def receive(status: str, headers: list[tuple[str, str]]) -> None:
+        observed["status"] = status
+        observed.update(headers)
+
+    _ = metadata_api.handler({"REQUEST_METHOD": "GET"}, receive)
+
+    assert observed["status"] == "200 OK"
+    assert observed["X-Foundly-Scrapper-Revision"] == revision
