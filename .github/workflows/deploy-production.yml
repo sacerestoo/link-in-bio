@@ -92,8 +92,30 @@ jobs:
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
           GH_TOKEN: ${{ github.token }}
-      - name: Check production API
+      - name: Verify active production Workers
         if: github.event_name == 'push' || inputs.validate_only == false
-        run:
+        run: python3 .github/scripts/verify-production-workers.py
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Check production API directly
+        if: github.event_name == 'push' || inputs.validate_only == false
+        run: >-
           curl --fail --silent --show-error --retry 3 --retry-all-errors
-          --max-time 15 https://foundly.cc/v1/health --output /dev/null
+          --max-time 15 https://foundly-server.zentechie7.workers.dev/v1/health
+          --output /dev/null
+
+  release:
+    name: Publish GitHub release
+    needs: deploy
+    if: github.event_name == 'push' || inputs.validate_only == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 .github/scripts/publish-production-release.py
+        env:
+          GH_TOKEN: ${{ github.token }}

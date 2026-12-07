@@ -18,6 +18,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Test production release versioning
+        run:
+          python3 -m unittest discover -s .github/scripts -p
+          'test_publish_production_release.py'
       - name: Block unapproved migration column drops
         env:
           BASE_SHA:
