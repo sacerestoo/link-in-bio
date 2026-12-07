@@ -138,6 +138,31 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
   `wrangler deploy --secrets-file`. `bun run check:env` fails when schemas and
   examples drift. Never commit a real secret.
 
+## Database migrations and data preservation
+
+- Preserve existing production data when changing the database schema. If a
+  change requires moving or transforming existing values, include explicit
+  backfill or data migration SQL in `packages/db/src/migrations/` in the same
+  PR. Do not rely on manual local changes or copy development or staging data
+  into production.
+- Verify the checked-in migration on staging with representative existing
+  records. Check that the expected rows were migrated without missing or
+  incorrect values and that the application works afterward. Record the
+  verification results and recovery considerations in the PR.
+- Keep changes compatible with the current production app during rollout. When
+  replacing a column, add the replacement, backfill and verify the data, then
+  switch the app. Remove the old column in a later release. Do not delete or
+  overwrite existing values or remove a column without prior approval.
+- Before applying an approved destructive migration to production, test it
+  against a production-like copy and confirm a recovery point. Staging success
+  alone does not prove that production data will migrate safely.
+- CI and staging reject new or changed SQL migrations with a direct column drop
+  unless a repository administrator approves the exact migration file. After
+  review, add the SHA-256 printed by CI to the GitHub repository Actions
+  variable `FOUNDLY_APPROVED_COLUMN_DROP_SHA256` (whitespace-separated hashes)
+  and rerun the check. File changes require fresh approval. This check does not
+  replace review of dynamic SQL or other destructive operations.
+
 ## Code conventions
 
 - Type aliases, interfaces, and generic type parameters must use PascalCase.
@@ -212,4 +237,12 @@ needed.
   hooks.
 - If a hook fails, fix its formatting, lint, type, or architecture errors, then
   retry the commit.
-- Pushing `main` must not deploy by itself; deploys are an explicit step.
+- Do not push directly to `main`. A verified release PR is the production
+  release decision. Automatic production deploys remain off until the required
+  `staging-deployed` check protects `main` and the dedicated production migrator
+  has been validated against the existing journal.
+- The production workflow runs pending migrations before any Worker deployment.
+  Use Doppler `foundly/prd` with `ROOT__PRODUCTION_DATABASE_URL` for the scoped
+  `foundly_production_ddl` role. Never substitute the app account or the staging
+  connection. Review recovery and record approval for risky SQL with the exact
+  hash in `FOUNDLY_APPROVED_PRODUCTION_MIGRATION_SHA256` before deploying.

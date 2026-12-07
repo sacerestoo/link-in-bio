@@ -12,31 +12,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release-pr:
-    name: Prepare release PR
-    if: vars.FOUNDLY_AUTO_RELEASE_PR == 'true'
+  deploy:
+    name: staging-deployed
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
+    environment: staging
     steps:
+      - name: Require staging deployments to be enabled
+        env:
+          STAGING_ENABLED: ${{ vars.FOUNDLY_STAGING_DEPLOY }}
+        run: test "$STAGING_ENABLED" = true
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: python3 .github/scripts/upsert-staging-pr.py
+      - name: Block unapproved migration column drops
         env:
-          GH_TOKEN: ${{ github.token }}
-
-  deploy:
-    name: Verify and deploy staging
-    if: vars.FOUNDLY_STAGING_DEPLOY == 'true'
-    runs-on: ubuntu-latest
-    environment: staging
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+          FOUNDLY_APPROVED_COLUMN_DROP_SHA256:
+            ${{ vars.FOUNDLY_APPROVED_COLUMN_DROP_SHA256 }}
+        run: |
+          python3 .github/scripts/check-migration-column-drops.py --merge-base origin/main "$GITHUB_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -50,6 +44,12 @@ jobs:
       - run: bun run verify
       - name: Install Doppler CLI
         uses: dopplerhq/cli-action@014df23b1329b615816a38eb5f473bb9000700b1 # v3
+      - name: Confirm this is the latest dev candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dev" --jq .object.sha)"
+          test "$current" = "$GITHUB_SHA"
       - name: Migrate Neon and deploy staging Workers
         run:
           doppler run --no-fallback -- bun --no-env-file
@@ -61,3 +61,20 @@ jobs:
       # deploy-staging verifies the active version on each scoped Worker.
       # Public HTTPS and provider redirects are checked during human staging
       # review. The zone currently rejects the hosted runner's HTTPS requests.
+
+  release-pr:
+    name: Prepare release PR
+    needs: deploy
+    if: vars.FOUNDLY_AUTO_RELEASE_PR == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 .github/scripts/upsert-staging-pr.py
+        env:
+          GH_TOKEN: ${{ github.token }}

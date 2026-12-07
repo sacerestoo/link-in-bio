@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
-import { matchingHistoryLength, stagingConnection } from "./migrate-staging.ts";
+import {
+  matchingHistoryLength,
+  productionConnection,
+  stagingConnection,
+} from "./migrate-database.ts";
 
 const stage =
   "postgresql://foundly_staging_ddl:test@ep-quiet-heart-aoul2zq0.c-2.ap-southeast-1.aws.neon.tech/neondb";
@@ -27,5 +31,24 @@ describe("staging migration guard", () => {
     expect(() =>
       matchingHistoryLength([first], [{ ...first, hash: "modified" }]),
     ).toThrow("history diverges");
+  });
+});
+
+describe("production migration target", () => {
+  it("rejects staging, the application role, and pooled hosts", () => {
+    const production =
+      "postgresql://foundly_production_ddl:test@ep-blue-mountain-aocqh4wr.c-2.ap-southeast-1.aws.neon.tech/neondb";
+    expect(productionConnection(production)).toBe(
+      production + "?sslmode=verify-full",
+    );
+    expect(() => productionConnection(stage)).toThrow();
+    expect(() =>
+      productionConnection(
+        production.replace("foundly_production_ddl", "app_runtime"),
+      ),
+    ).toThrow();
+    expect(() =>
+      productionConnection(production.replace("aocqh4wr.", "aocqh4wr-pooler.")),
+    ).toThrow();
   });
 });

@@ -15,6 +15,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Block unapproved migration column drops
+        env:
+          BASE_SHA:
+            ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          FOUNDLY_APPROVED_COLUMN_DROP_SHA256:
+            ${{ vars.FOUNDLY_APPROVED_COLUMN_DROP_SHA256 }}
+        run: |
+          python3 -m unittest discover -s .github/scripts -p 'test_check_migration_column_drops.py'
+          python3 .github/scripts/check-migration-column-drops.py "$BASE_SHA" "$HEAD_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
