@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: December 6, 2026
+Last updated: December 7, 2026
 
 Foundly ("Foundly", "we", "us", or "our") provides tools for creating and
 sharing public link-in-bio pages. This Privacy Policy explains what information
@@ -77,15 +77,27 @@ browser user-agent associated with a session.
 
 We use Sentry for error and performance monitoring. Our Sentry configuration
 excludes user profiles, cookies, HTTP headers and bodies, URL query parameters,
-and database query data from collection. We do not currently use Google
-Analytics or Simple Analytics, set analytics or advertising cookies, or sell
-personal information.
+and database query data from collection. We do not use advertising cookies or
+sell personal information.
 
 ### Cookies and similar technologies
 
 We use essential cookies and similar technologies for sign-in, security, and
-account flows. Third-party providers and websites linked or displayed from a
-page may use their own cookies or similar technologies under their own policies.
+account flows. We also store your analytics choice in your browser so we can
+respect it on later visits.
+
+If you allow analytics cookies, we use Google Analytics 4 on foundly.cc to
+measure page visits and understand how the site is used. Google may process
+browser and device information, network information, and cookie identifiers for
+this purpose. We do not send Foundly account identifiers to Google Analytics or
+use it for personalized advertising. See
+[how Google uses data from sites that use its services](https://policies.google.com/technologies/partner-sites).
+
+Google Analytics does not load before you allow it. You can deny analytics or
+change your choice at any time using **Cookie settings**. Denying analytics does
+not affect access to the site. Third-party providers and websites linked or
+displayed from a page may use their own cookies or similar technologies under
+their own policies.
 
 ## How we use information
 
@@ -98,6 +110,7 @@ We use information to:
 - process paid-plan access and manage subscriptions;
 - monitor errors, prevent abuse, investigate security incidents, and enforce our
   Terms of Service;
+- understand how the site is used, if you allow analytics;
 - respond to support requests; and
 - comply with legal obligations and protect our rights.
 
@@ -123,7 +136,8 @@ or comply with law. Our service providers include:
 - **Vercel**, which hosts the Scrapper service used to retrieve link-preview
   metadata;
 - **Mapbox**, when map rendering is used;
-- **Sentry**, for application error and performance monitoring; and
+- **Sentry**, for application error and performance monitoring;
+- **Google Analytics**, for optional site analytics you allow; and
 - **Google, X/Twitter, and LINE**, if you choose one of those providers to sign
   in.
 

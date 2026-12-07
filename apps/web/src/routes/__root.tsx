@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { AnalyticsPrivacy } from "@/features/app-shell/ui/analytics-privacy";
 import NotFound from "@/features/app-shell/ui/not-found";
 import { Providers } from "@/features/app-shell/ui/providers";
 import { RootError } from "@/features/app-shell/ui/root-error";
@@ -54,6 +55,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       ],
     }),
     component: RootComponent,
+    shellComponent: RootDocument,
     errorComponent: RootError,
     notFoundComponent: NotFound,
   },
@@ -61,6 +63,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootComponent(): ReactNode {
   const { queryClient } = Route.useRouteContext();
+  return (
+    <Providers queryClient={queryClient}>
+      <Outlet />
+      <AuthRouteDialog myPageQuery={myPageQueryOptions} />
+    </Providers>
+  );
+}
+
+function RootDocument({
+  children,
+}: Readonly<{ children: ReactNode }>): ReactNode {
   return (
     <html lang="en">
       <head>
@@ -73,10 +86,8 @@ function RootComponent(): ReactNode {
             __html: JSON.stringify(jsonLd).replaceAll("<", "\\u003c"),
           }}
         />
-        <Providers queryClient={queryClient}>
-          <Outlet />
-          <AuthRouteDialog myPageQuery={myPageQueryOptions} />
-        </Providers>
+        {children}
+        <AnalyticsPrivacy />
         <Scripts />
       </body>
     </html>
