@@ -1,7 +1,9 @@
+import type { BentoLayoutMode } from "@foundly/domain/bento-layout";
 import NotFound from "@/features/app-shell/ui/not-found";
 import { BentoAddToolbar } from "@/features/bento/ui/bento-add-toolbar";
 import { BentoEditor } from "@/features/bento/ui/bento-editor";
 import { BentoGridView } from "@/features/bento/ui/bento-grid-view";
+import { useLayoutMode } from "@/features/page/layout-mode";
 import { getPublicProfileRouteState } from "@/features/page/page.functions";
 import { pageQueries, usePage } from "@/features/page/queries";
 import CreateYoursLink from "@/features/page/ui/create-yours-link";
@@ -9,32 +11,10 @@ import { PageCreatedConfetti } from "@/features/page/ui/page-created-confetti";
 import { PageEditorSession } from "@/features/page/ui/page-editor-context";
 import { Profile } from "@/features/page/ui/profile";
 import ProfileFooter from "@/features/page/ui/profile-footer";
-import {
-  WIDE_LAYOUT_BASE_WIDTH_REM,
-  type BentoLayoutMode,
-} from "@foundly/domain/bento-layout";
 import { PermissionGate } from "@foundly/ui/components/permission-gate";
 import { cn } from "@foundly/ui/lib/utils";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { Fragment, useSyncExternalStore } from "react";
-
-const wideQuery = `(min-width: ${WIDE_LAYOUT_BASE_WIDTH_REM}rem)`;
-
-function subscribeToLayoutMode(onChange: () => void): () => void {
-  const query = window.matchMedia(wideQuery);
-  query.addEventListener("change", onChange);
-  return () => {
-    query.removeEventListener("change", onChange);
-  };
-}
-
-function getLayoutMode(): BentoLayoutMode {
-  return window.matchMedia(wideQuery).matches ? "wide" : "compact";
-}
-
-function getServerLayoutMode(): null {
-  return null;
-}
+import { Fragment } from "react";
 
 export const Route = createFileRoute("/$handle")({
   loader: async ({ context, params }) => {
@@ -65,17 +45,28 @@ function ProfileRoute() {
   const { handle } = Route.useParams();
   const { hasPageCreatedEvent, hasSessionCookie } = Route.useLoaderData();
   const { data: page } = usePage(handle);
-  const mode = useSyncExternalStore(
-    subscribeToLayoutMode,
-    getLayoutMode,
-    getServerLayoutMode,
-  );
-  const activeMode = mode ?? "compact";
-  const isModeResolved = mode !== null;
+  const layout = useLayoutMode();
+  const isPreview = layout === "preview" && page.isOwner;
+  const isModeResolved = layout !== null;
+  const activeMode: BentoLayoutMode =
+    layout === null || layout === "compact" || isPreview ? "compact" : "wide";
 
   return (
-    <div className="isolate flex min-h-svh w-full flex-col items-center page-wide:pb-17.5">
-      <div className="flex w-full flex-1 flex-col items-center justify-around page-wide:flex-row page-wide:items-stretch page-wide:overflow-visible">
+    <div
+      className={cn(
+        "isolate flex min-h-svh w-full flex-col items-center page-wide:pb-17.5",
+        isPreview ? "bg-muted page-wide:pb-0" : undefined,
+      )}
+    >
+      <div
+        data-preview={isPreview ? "" : undefined}
+        className={cn(
+          "flex w-full flex-1 flex-col items-center justify-around page-wide:flex-row page-wide:items-stretch page-wide:overflow-visible",
+          isPreview
+            ? "mt-10 mb-32 no-scrollbar h-[calc(100svh-10.5rem)] max-w-115 flex-none overflow-x-clip overflow-y-auto rounded-[3.3rem] bg-background shadow-large ring-1 ring-foreground/5 has-data-[image-crop-open=true]:overflow-y-hidden"
+            : undefined,
+        )}
+      >
         <PermissionGate
           allowed={page.isOwner}
           whenAllowed={
@@ -83,20 +74,22 @@ function ProfileRoute() {
               page={page}
               onRender={(draft) => (
                 <Fragment>
-                  <Profile handle={page.handle} />
-                  <div
-                    aria-hidden={!isModeResolved}
-                    className={cn(
-                      "flex w-full flex-1 flex-col page-wide:w-max page-wide:min-w-4xl page-wide:flex-none",
-                      isModeResolved ? undefined : "invisible",
-                    )}
-                  >
-                    <BentoEditor
-                      handle={page.handle}
-                      items={draft.bento}
-                      mode={activeMode}
-                      onItemsChange={draft.setBento}
-                    />
+                  <div className="contents in-data-preview:flex in-data-preview:w-full in-data-preview:flex-1 in-data-preview:flex-col in-data-preview:overflow-clip">
+                    <Profile handle={page.handle} />
+                    <div
+                      aria-hidden={!isModeResolved}
+                      className={cn(
+                        "flex w-full flex-1 flex-col page-wide:w-max page-wide:min-w-4xl page-wide:flex-none",
+                        isModeResolved ? undefined : "invisible",
+                      )}
+                    >
+                      <BentoEditor
+                        handle={page.handle}
+                        items={draft.bento}
+                        mode={activeMode}
+                        onItemsChange={draft.setBento}
+                      />
+                    </div>
                   </div>
                   <aside className="fixed bottom-0 left-1/2 z-100006 w-max -translate-x-1/2 page-wide:bottom-0">
                     <BentoAddToolbar

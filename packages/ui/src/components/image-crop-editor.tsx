@@ -5,15 +5,16 @@ import {
   type ImageDimensions,
 } from "@foundly/domain/image-crop";
 import Crop from "lucide-react/icons/crop";
-import X from "lucide-react/icons/x";
 import { useRef, type PointerEventHandler, type ReactElement } from "react";
 import { useImageCropEditor } from "../hooks/use-image-crop-editor";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
+import { CropCancelButton } from "./image-crop-cancel-button";
 import {
   ImageCropPreview,
   type ImageCropShape as CropShape,
 } from "./image-crop-preview";
+import { PreviewCropPortal } from "./preview-crop-portal";
 
 type ImageCropEditorProps = Readonly<{
   src: string | undefined;
@@ -26,6 +27,7 @@ type ImageCropEditorProps = Readonly<{
   shape?: CropShape;
   isVideo?: boolean;
   actionSide?: "left" | "right";
+  isWideInset?: boolean;
   onRenderActionButton?: (props: CropActionButtonProps) => ReactElement;
 }>;
 
@@ -43,11 +45,6 @@ type CropSurfaceProps = Readonly<{
 type CropButtonProps = Readonly<{
   isOpen: boolean;
   controlSize: number;
-  side: "left" | "right";
-  onClick: () => void;
-}>;
-
-type CropCancelButtonProps = Readonly<{
   side: "left" | "right";
   onClick: () => void;
 }>;
@@ -147,33 +144,6 @@ function CropButton({
   );
 }
 
-function CropCancelButton({
-  side,
-  onClick,
-}: CropCancelButtonProps): ReactElement {
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      size="icon-lg"
-      aria-label="Cancel image crop"
-      data-bento-item-drag-cancel="true"
-      onClick={onClick}
-      className={cn(
-        "pointer-events-auto absolute top-0 z-30 inline-flex size-9 items-center justify-center rounded-full opacity-100 shadow-large! transition-[opacity,transform,scale,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/image:scale-100 hover:bg-secondary! focus-visible:scale-100 page-wide:top-2 xl:size-10",
-        side === "left"
-          ? "left-0 page-wide:left-2"
-          : "right-0 page-wide:right-2",
-      )}
-    >
-      <X
-        aria-hidden="true"
-        className="size-5"
-      />
-    </Button>
-  );
-}
-
 function CropEditorContents({
   src,
   sourceSize,
@@ -182,6 +152,7 @@ function CropEditorContents({
   shape,
   isVideo,
   actionSide,
+  isWideInset,
   onRenderActionButton,
 }: Readonly<{
   src: string | undefined;
@@ -191,6 +162,7 @@ function CropEditorContents({
   shape: CropShape;
   isVideo: boolean;
   actionSide: "left" | "right";
+  isWideInset: boolean;
   onRenderActionButton?: (props: CropActionButtonProps) => ReactElement;
 }>): ReactElement {
   const canCrop =
@@ -235,6 +207,7 @@ function CropEditorContents({
           {editor.isOpen ? (
             <CropCancelButton
               side={actionSide === "left" ? "right" : "left"}
+              isWideInset={isWideInset}
               onClick={editor.cancelCrop}
             />
           ) : null}
@@ -255,6 +228,7 @@ export function ImageCropEditor({
   shape = "circle",
   isVideo = false,
   actionSide = "left",
+  isWideInset = false,
   onRenderActionButton,
 }: ImageCropEditorProps): ReactElement {
   const editorRef = useRef<HTMLDivElement>(null);
@@ -267,25 +241,31 @@ export function ImageCropEditor({
     onError,
     onOpenChange,
   });
-
   return (
     <div
       ref={editorRef}
+      data-image-crop-open={editor.isOpen ? "true" : undefined}
       className={cn(
         "pointer-events-none absolute inset-0 rounded-[inherit]",
         editor.isOpen ? "z-10000" : "",
       )}
     >
-      <CropEditorContents
-        src={src}
-        sourceSize={sourceSize}
-        isSaving={isSaving}
-        editor={editor}
-        shape={shape}
-        isVideo={isVideo}
-        actionSide={actionSide}
-        onRenderActionButton={onRenderActionButton}
-      />
+      <PreviewCropPortal
+        editorRef={editorRef}
+        isOpen={editor.isOpen}
+      >
+        <CropEditorContents
+          src={src}
+          sourceSize={sourceSize}
+          isSaving={isSaving}
+          editor={editor}
+          shape={shape}
+          isVideo={isVideo}
+          actionSide={actionSide}
+          isWideInset={isWideInset}
+          onRenderActionButton={onRenderActionButton}
+        />
+      </PreviewCropPortal>
     </div>
   );
 }
