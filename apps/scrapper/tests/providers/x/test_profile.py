@@ -29,3 +29,10 @@ def test_x_profile_live_response_matches_contract(mode, expected_fetcher, caplog
     assert type(provider_data.get("follower_count")) is int
     assert as_int(provider_data["follower_count"]) >= 0
     assert type(provider_data.get("follower_count_approximate")) is bool
+    recent_posts = provider_data["recent_posts"]
+    assert isinstance(recent_posts, list) and len(recent_posts) <= 8
+    assert all(
+        post["thumbnail_url"].startswith("https://pbs.twimg.com/")
+        and post["permalink"] == f"https://x.com/i/status/{post['id_str']}"
+        for post in recent_posts
+    )
