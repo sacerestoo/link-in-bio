@@ -171,7 +171,7 @@ jobs:
   # Keep the existing required check names, and fail them if a job was
   # skipped (such as a PR from a fork or from a branch other than dev).
   deploy-check:
-    name: Deploy staging server
+    name: Verify staging and migration approval
     needs: [verify, deploy, migration-review-plan, migration-review]
     if: ${{ always() }}
     runs-on: ubuntu-latest
