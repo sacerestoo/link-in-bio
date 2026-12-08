@@ -1,12 +1,14 @@
 import { cn } from "@foundly/ui/lib/utils";
 import type { LinkPresetProps } from "./types";
-import { LinkImage } from "./image";
+import { linkCardStyle } from "./card-style";
 import { ProviderIcon } from "./provider-icon";
+import { ActionSlot, MediaSlot } from "./slots";
 import { LinkTitle } from "./title";
 
 export function LandscapeLinkContent({
   item,
   metadata,
+  view,
   isEditing,
   handle,
   onCommand,
@@ -17,13 +19,16 @@ export function LandscapeLinkContent({
         "bento-link-card flex size-full min-h-0 min-w-0 gap-3 bg-background p-5",
         "flex-row-reverse items-stretch",
       )}
+      style={linkCardStyle(view.card)}
     >
-      <LinkImage
+      <MediaSlot
+        media={view.media}
+        imageLocked={view.imageLocked}
         item={item}
         isEditing={isEditing}
         handle={handle}
         onCommand={onCommand}
-        imageClassName="flex-4"
+        className="flex-4"
       />
       <div
         className={cn(
@@ -49,6 +54,7 @@ export function LandscapeLinkContent({
             onCommand={onCommand}
           />
         </div>
+        <ActionSlot action={view.action} />
       </div>
     </div>
   );

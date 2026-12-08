@@ -84,7 +84,7 @@ export function LinkTitle({
           value={value}
           wrap={layout.wrap}
           className={cn(
-            "cursor-text! resize-none border-0 bg-transparent shadow-none hover:bg-secondary! focus-visible:bg-secondary focus-visible:ring-0",
+            "cursor-text! resize-none border-0 bg-transparent shadow-none hover:bg-[color-mix(in_srgb,var(--link-card-bg,var(--background))_96%,black)]! focus-visible:bg-[color-mix(in_srgb,var(--link-card-bg,var(--background))_96%,black)] focus-visible:ring-0",
             titleClassName,
             layout.editor,
           )}

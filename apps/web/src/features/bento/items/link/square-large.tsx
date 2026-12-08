@@ -1,12 +1,14 @@
 import { cn } from "@foundly/ui/lib/utils";
 import type { LinkPresetProps } from "./types";
-import { LinkImage } from "./image";
+import { linkCardStyle } from "./card-style";
 import { ProviderIcon } from "./provider-icon";
+import { ActionSlot, MediaSlot } from "./slots";
 import { LinkTitle } from "./title";
 
 export function SquareLargeLinkContent({
   item,
   metadata,
+  view,
   isEditing,
   handle,
   onCommand,
@@ -17,13 +19,16 @@ export function SquareLargeLinkContent({
         "bento-link-card flex size-full min-h-0 min-w-0 gap-3 bg-background p-5",
         "flex-col-reverse",
       )}
+      style={linkCardStyle(view.card)}
     >
-      <LinkImage
+      <MediaSlot
+        media={view.media}
+        imageLocked={view.imageLocked}
         item={item}
         isEditing={isEditing}
         handle={handle}
         onCommand={onCommand}
-        imageClassName="flex-3"
+        className="flex-3"
       />
       <div
         className={cn(
@@ -49,6 +54,7 @@ export function SquareLargeLinkContent({
             onCommand={onCommand}
           />
         </div>
+        <ActionSlot action={view.action} />
       </div>
     </div>
   );
