@@ -1,7 +1,8 @@
-"""Require a GitHub environment review for the exact production migration SQL."""
+"""Verify exact production migration SQL against a merged and staged release PR."""
 
 import argparse
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -10,7 +11,7 @@ from pathlib import Path
 
 DIRECTORY = "packages/db/src/migrations"
 RECOVERY = ".github/production-migration-recovery.txt"
-ENVIRONMENT = "production-migration-review"
+cleanup_guard = importlib.import_module("check-migration-column-drops")
 # Keep in sync with the production migrator, which independently fails closed.
 RISKY = re.compile(
     rb"\b(?:drop|truncate|delete|update|execute)\b"
@@ -18,6 +19,10 @@ RISKY = re.compile(
     re.IGNORECASE,
 )
 TAG = re.compile(r"[0-9]{14}_[a-z0-9_]+")
+REQUIRED_STAGING_JOBS = {
+    "Verify staging and migration approval",
+    "Verify Scrapper Preview",
+}
 
 
 def git(*args):
@@ -60,15 +65,6 @@ def api(path):
     return json.loads(subprocess.check_output(["gh", "api", path]))
 
 
-def approved(reviews):
-    decisions = [
-        review["state"]
-        for review in reviews
-        if any(env["name"] == ENVIRONMENT for env in review["environments"])
-    ]
-    return "approved" in decisions and "rejected" not in decisions
-
-
 def release_pr(pulls, repo, merge):
     matches = [
         pr
@@ -93,47 +89,39 @@ def authorize(base, merge, expected):
     pr = release_pr(api(f"{prefix}/commits/{merge}/pulls"), repo, merge)
     candidate = pr["head"]["sha"]
     if plan(base, candidate) != expected:
-        raise ValueError("The approved migration files do not match this release")
+        raise ValueError("The merged PR migration files do not match this release")
+    if cleanup_guard.check(base, merge, "main", "dev", True):
+        raise ValueError("Merged release does not meet the cleanup-only policy")
     runs = api(
         f"{prefix}/actions/workflows/staging.yml/runs"
-        f"?event=pull_request&head_sha={candidate}&status=success&per_page=30"
+        f"?event=pull_request&head_sha={candidate}&per_page=30"
     )["workflow_runs"]
     for run in runs:
         if (
             run["head_sha"] == candidate
             and run["event"] == "pull_request"
-            and run["conclusion"] == "success"
             and run["head_repository"]["full_name"] == repo
-            and approved(api(f"{prefix}/actions/runs/{run['id']}/approvals"))
         ):
-            print(f"Verified migration approval from PR #{pr['number']}, run {run['id']}.")
-            return
-    raise ValueError("No successful staging run with an approved production migration review")
+            jobs = api(f"{prefix}/actions/runs/{run['id']}/jobs?filter=latest&per_page=100")
+            passed = {job["name"] for job in jobs["jobs"] if job["conclusion"] == "success"}
+            if REQUIRED_STAGING_JOBS <= passed:
+                print(f"Verified merged migration SQL from PR #{pr['number']}, run {run['id']}.")
+                return
+    raise ValueError("Required staging jobs did not pass for the exact merged PR head")
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("plan", "authorize"))
     parser.add_argument("base")
     parser.add_argument("head")
     args = parser.parse_args()
     migrations = plan(args.base, args.head)
-    if args.mode == "plan":
-        with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
-            print("### Production migration review", file=summary)
-            for tag, digest in migrations.items():
-                print(f"- `{tag}.sql` · SHA-256 `{digest}`", file=summary)
-            if not migrations:
-                print("No risky migration changes.", file=summary)
-        with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
-            print(f"required={str(bool(migrations)).lower()}", file=output)
-    else:
-        authorize(args.base, args.head, migrations)
-        with Path(os.environ["GITHUB_ENV"]).open("a") as env:
-            print(
-                "FOUNDLY_VERIFIED_PRODUCTION_MIGRATION_SHA256=" + " ".join(migrations.values()),
-                file=env,
-            )
+    authorize(args.base, args.head, migrations)
+    with Path(os.environ["GITHUB_ENV"]).open("a") as env:
+        print(
+            "FOUNDLY_VERIFIED_PRODUCTION_MIGRATION_SHA256=" + " ".join(migrations.values()),
+            file=env,
+        )
 
 
 if __name__ == "__main__":

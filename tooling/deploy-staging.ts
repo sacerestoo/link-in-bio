@@ -228,6 +228,7 @@ async function main(): Promise<void> {
     throw new Error("Staging deployment requires Doppler foundly/stg.");
   }
   const server = settings("SERVER", [
+    "SCRAPPER_API_TOKEN",
     "BETTER_AUTH_URL",
     "BETTER_AUTH_SECRET",
     "GOOGLE_CLIENT_ID",
@@ -246,6 +247,18 @@ async function main(): Promise<void> {
     "R2_SECRET_ACCESS_KEY",
     "R2_BUCKET_NAME",
   ]);
+  const preview = process.env.SCRAPPER_PREVIEW_URL ?? "";
+  if (
+    !/^https:\/\/scrapper-[a-z0-9]+-kinmongsang\.vercel\.app\/api\/metadata$/u.test(
+      preview,
+    ) ||
+    !/^(?!\$\{)\S+$/u.test(server.SCRAPPER_API_TOKEN?.trim() ?? "")
+  ) {
+    throw new Error(
+      "A pinned Scrapper Preview URL and shared token are required.",
+    );
+  }
+  server.SCRAPPER_API_URL = preview;
   if (
     server.BETTER_AUTH_URL !== stagingUrl ||
     (server.BETTER_AUTH_SECRET?.length ?? 0) < 32

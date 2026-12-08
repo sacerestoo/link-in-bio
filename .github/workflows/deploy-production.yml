@@ -13,49 +13,70 @@ on:
 
 permissions:
   contents: read
-  statuses: read
-  actions: read
-  pull-requests: read
 
 concurrency:
   group: foundly-production
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: deploy production
-    if: >-
-      github.ref == 'refs/heads/main' && (github.event_name ==
-      'workflow_dispatch' || vars.FOUNDLY_PRODUCTION_AUTO_DEPLOY == 'true')
+  validate:
+    name: Validate production migration journal (read only)
+    if:
+      github.ref == 'refs/heads/main' && github.event_name ==
+      'workflow_dispatch' && inputs.validate_only
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: actions/checkout@v4
+      - &checkout
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-      - uses: oven-sh/setup-bun@v2
+      - &setup-bun
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          version: "0.13.10"
-      - run: bun install --frozen-lockfile
-      - run: bun run verify
-      - name: Install Doppler CLI
+      - &install
+        run: bun install --frozen-lockfile
+      - &setup-doppler
+        name: Install Doppler CLI
         uses: dopplerhq/cli-action@014df23b1329b615816a38eb5f473bb9000700b1 # v3
       - name: Validate production migration journal (read only)
-        if: github.event_name == 'workflow_dispatch' && inputs.validate_only
         run:
           doppler run --no-fallback -- bun --no-env-file
           tooling/migrate-production.ts --validate-only
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+
+  migrate:
+    name: Apply pending Neon production migrations
+    if: &deploy-enabled >-
+      github.ref == 'refs/heads/main' && ((github.event_name == 'push' &&
+      vars.FOUNDLY_PRODUCTION_AUTO_DEPLOY == 'true') ||
+       (github.event_name == 'workflow_dispatch' && !inputs.validate_only))
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - &checkout-history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - &setup-node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - *setup-bun
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+      - *install
+      - run: bun run verify
+      - *setup-doppler
       - name: Check production settings from Doppler
-        if: github.event_name == 'push' || inputs.validate_only == false
         run:
           doppler run --no-fallback -- bun tooling/doppler-env.ts production bun
           run check:prod-keys
@@ -63,29 +84,39 @@ jobs:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Confirm this is the current production candidate
-        if: github.event_name == 'push' || inputs.validate_only == false
+      - &require-current-main
+        name: Confirm this is the current production candidate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
           test "$current" = "$GITHUB_SHA"
-      - name: Verify GitHub approval for destructive production migrations
-        if: github.event_name == 'push' || inputs.validate_only == false
+      - name: Verify risky SQL against the merged release PR
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          python3 .github/scripts/production-migration-review.py authorize
-          "$(git rev-parse HEAD^1)" "$GITHUB_SHA"
+          python3 .github/scripts/production-migration-review.py "$(git
+          rev-parse HEAD^1)" "$GITHUB_SHA"
       - name: Apply pending Neon production migrations
-        if: github.event_name == 'push' || inputs.validate_only == false
         run:
           doppler run --no-fallback -- bun --no-env-file
           tooling/migrate-production.ts
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+
+  deploy:
+    name: Deploy production Workers
+    needs: migrate
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - *checkout
+      - *setup-node
+      - *setup-bun
+      - *install
+      - *setup-doppler
+      - *require-current-main
       - name: Deploy Workers from Doppler
-        if: github.event_name == 'push' || inputs.validate_only == false
         run:
           doppler run --no-fallback -- bun tooling/doppler-env.ts production bun
           run deploy:production
@@ -93,37 +124,81 @@ jobs:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Register the deployed Scrapper release
-        if: github.event_name == 'push' || inputs.validate_only == false
-        run:
-          doppler run --no-fallback -- bun tooling/register-scrapper-release.ts
-        env:
-          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
-          GH_TOKEN: ${{ github.token }}
+
+  verify-workers:
+    name: Verify active production Workers
+    needs: deploy
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - *checkout
+      - *setup-bun
+      - *install
+      - *require-current-main
       - name: Verify active production Workers
-        if: github.event_name == 'push' || inputs.validate_only == false
         run: python3 .github/scripts/verify-production-workers.py
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Check production API directly
-        if: github.event_name == 'push' || inputs.validate_only == false
-        run: >-
-          curl --fail --silent --show-error --retry 3 --retry-all-errors
-          --max-time 15 https://foundly-server.zentechie7.workers.dev/v1/health
-          --output /dev/null
+
+  verify-scrapper:
+    name: Verify Vercel Scrapper deployment
+    if: *deploy-enabled
+    runs-on: ubuntu-latest
+    outputs:
+      deployed: ${{ steps.scrapper.outputs.deployed }}
+    steps:
+      - *checkout-history
+      - name: Confirm the live Vercel Scrapper matches this release
+        id: scrapper
+        run: python3 apps/scrapper/preview_endpoint.py production
+
+  register-scrapper:
+    name: Register Scrapper release in Sentry
+    needs: verify-scrapper
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Require an explicit Vercel verification result
+        env:
+          DEPLOYED: ${{ needs.verify-scrapper.outputs.deployed }}
+        run: test "$DEPLOYED" = true || test "$DEPLOYED" = false
+      - name: Report reused Scrapper deployment
+        if: needs.verify-scrapper.outputs.deployed == 'false'
+        run:
+          echo "Scrapper inputs are unchanged; keeping the existing Sentry
+          release."
+      - if: needs.verify-scrapper.outputs.deployed == 'true'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - if: needs.verify-scrapper.outputs.deployed == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - if: needs.verify-scrapper.outputs.deployed == 'true'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - name: Install Doppler CLI
+        if: needs.verify-scrapper.outputs.deployed == 'true'
+        uses: dopplerhq/cli-action@014df23b1329b615816a38eb5f473bb9000700b1 # v3
+      - if: needs.verify-scrapper.outputs.deployed == 'true'
+        run:
+          doppler run --no-fallback -- bun --no-env-file
+          tooling/register-scrapper-release.ts
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
 
   release:
     name: Publish GitHub release
-    needs: deploy
-    if: github.event_name == 'push' || inputs.validate_only == false
+    needs: [verify-workers, register-scrapper]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      - *checkout
+      - *require-current-main
       - run: python3 .github/scripts/publish-production-release.py
         env:
           GH_TOKEN: ${{ github.token }}

@@ -21,7 +21,7 @@ PROVIDER_KEYS = {
 def read_credentials(preview=False):
     names = dict(PROVIDER_KEYS)
     if preview:
-        names["SCRAPPER__PREVIEW_API_TOKEN"] = "SCRAPPER_PREVIEW_API_TOKEN"
+        names["SERVER__SCRAPPER_API_TOKEN"] = "SCRAPPER_PREVIEW_API_TOKEN"
     result = subprocess.run(
         ["doppler", "secrets", "get", *names, "--json"],
         check=False,

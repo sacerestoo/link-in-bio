@@ -29,11 +29,15 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || 'origin/main' }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-          FOUNDLY_APPROVED_COLUMN_DROP_SHA256:
-            ${{ vars.FOUNDLY_APPROVED_COLUMN_DROP_SHA256 }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          SAME_REPOSITORY:
+            ${{ github.event.pull_request.head.repo.full_name ==
+            github.repository }}
         run: |
           python3 -m unittest discover -s .github/scripts -p 'test_*.py'
-          python3 .github/scripts/check-migration-column-drops.py --merge-base "$BASE_SHA" "$HEAD_SHA"
+          python3 .github/scripts/check-migration-column-drops.py --merge-base "$BASE_SHA" "$HEAD_SHA" \
+            --base-ref "$BASE_REF" --head-ref "$HEAD_REF" --same-repository "$SAME_REPOSITORY"
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version

@@ -1,12 +1,14 @@
-"""Update the Actions result comment on the matching dev-to-main PR."""
+"""Update an Actions comment on the matching dev-to-main PR."""
 
+import argparse
 import json
 import os
 import re
 import subprocess
 
 REPO = "sacerestoo/link-in-bio"
-MARKER = "<!-- foundly-scrapper-test-result -->"
+SCRAPPER_MARKER = "<!-- foundly-scrapper-test-result -->"
+STAGING_MARKER = "<!-- foundly-staging-deployment -->"
 
 
 def api(path):
@@ -29,7 +31,7 @@ def write_comment(path, method, body):
     )
 
 
-def main():
+def main(kind):
     sha = os.environ.get("CANDIDATE_SHA", "")
     pr_number = os.environ.get("RELEASE_PR_NUMBER", "")
     if (
@@ -41,7 +43,7 @@ def main():
     ):
         raise SystemExit("Expected a Foundly dev-to-main pull request.")
     if api("git/ref/heads/dev")["object"]["sha"] != sha:
-        print("A newer dev candidate superseded this test result.")
+        print("A newer dev candidate superseded this result.")
         return
     number = int(pr_number)
     pr = api(f"pulls/{number}")
@@ -56,24 +58,37 @@ def main():
     ):
         print("This pull request no longer matches the candidate.")
         return
+    if kind == "staging":
+        marker = STAGING_MARKER
+        message = (
+            "### Cloudflare 스테이징 배포 완료\n\n"
+            "[스테이징 열기](https://staging.foundly.cc)"
+            f" · 배포 커밋: `{sha[:7]}`\n\n"
+            "공유 스테이징 주소라 다음 배포에서 내용이 바뀔 수 있어요."
+        )
+    else:
+        marker = SCRAPPER_MARKER
+        message = os.environ["SCRAPPER_TEST_REPORT"]
     comments = api(f"issues/{number}/comments?per_page=100")
     existing = next(
         (
             c
             for c in comments
             if c["user"]["login"] == "github-actions[bot]"
-            and (c["body"] or "").startswith(MARKER)
+            and (c["body"] or "").startswith(marker)
         ),
         None,
     )
-    body = MARKER + "\n" + os.environ["SCRAPPER_TEST_REPORT"]
+    body = marker + "\n" + message
     if existing:
         if existing["body"] != body:
             write_comment(f"issues/comments/{int(existing['id'])}", "PATCH", body)
     else:
         write_comment(f"issues/{number}/comments", "POST", body)
-    print(f"Updated Scrapper test results on PR #{number}.")
+    print(f"Updated the {kind} comment on PR #{number}.")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("kind", choices=("scrapper", "staging"))
+    main(parser.parse_args().kind)

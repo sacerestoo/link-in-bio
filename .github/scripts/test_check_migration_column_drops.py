@@ -1,6 +1,4 @@
-import hashlib
 import importlib.util
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -42,7 +40,7 @@ class ColumnDropTests(unittest.TestCase):
             with self.subTest(sql=sql):
                 self.assertFalse(guard.has_column_drop(sql))
 
-    def test_repository_enforces_exact_file_hash_and_ignores_history(self):
+    def test_repository_enforces_cleanup_only_routes_and_ignores_history(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
 
@@ -60,10 +58,9 @@ class ColumnDropTests(unittest.TestCase):
             git("commit", "-qm", "baseline")
             base = git("rev-parse", "HEAD")
 
-            def run(approvals=""):
+            def run(*args):
                 return subprocess.run(
-                    [sys.executable, str(SCRIPT), base, "HEAD"], cwd=root,
-                    env={**os.environ, guard.APPROVALS: approvals},
+                    [sys.executable, str(SCRIPT), base, "HEAD", *args], cwd=root,
                     capture_output=True, text=True, check=False,
                 )
 
@@ -72,17 +69,26 @@ class ColumnDropTests(unittest.TestCase):
             candidate.write_text("ALTER TABLE u DROP COLUMN pending;\n")
             git("add", ".")
             git("commit", "-qm", "candidate")
-            approved = hashlib.sha256(candidate.read_bytes()).hexdigest()
+            cleanup = ("--base-ref", "dev", "--head-ref", "cleanup/username")
+            release = ("--base-ref", "main", "--head-ref", "dev")
+            trusted = ("--same-repository", "true")
             rejected = run()
             self.assertEqual(rejected.returncode, 1)
-            self.assertIn(approved, rejected.stderr)
+            self.assertIn("001_new.sql", rejected.stderr)
             self.assertNotIn("000_history.sql", rejected.stderr)
-            self.assertEqual(run(approved).returncode, 0)
-
-            candidate.write_text("ALTER TABLE u DROP COLUMN different;\n")
+            self.assertEqual(run(*cleanup).returncode, 1)
+            self.assertEqual(run(*cleanup, *trusted).returncode, 0)
+            self.assertEqual(run(*release, *trusted).returncode, 0)
+            (root / "unrelated.txt").write_text("Unrelated change\n")
             git("add", ".")
-            git("commit", "-qm", "changed candidate")
-            self.assertEqual(run(approved).returncode, 1)
+            git("commit", "-qm", "mixed change")
+            self.assertEqual(run(*cleanup, *trusted).returncode, 1)
+            self.assertEqual(run(*release, *trusted).returncode, 1)
+
+    def test_table_and_truncate_are_cleanup_sql(self):
+        self.assertTrue(guard.is_cleanup_sql("DROP /* name */ TABLE t;"))
+        self.assertTrue(guard.is_cleanup_sql("TRUNCATE t;"))
+        self.assertFalse(guard.is_cleanup_sql("UPDATE t SET a = b;"))
 
 
 if __name__ == "__main__":
