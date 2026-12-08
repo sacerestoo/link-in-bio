@@ -13,6 +13,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@custom-variant page-wide {
+  @media (width >= 78.75rem) {
+    &:not(:where([data-preview], [data-preview] *)) {
+      @slot;
+    }
+  }
+}
+
 @utility image-outline {
   --image-outline-color: rgba(0, 0, 0, 0.1);
   --image-outline-shadow: inset 0 0 0 1px var(--image-outline-color);

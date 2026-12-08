@@ -8,7 +8,10 @@ import {
 } from "@foundly/ui/components/tooltip";
 import { Link } from "@tanstack/react-router";
 import House from "lucide-react/icons/house";
+import Laptop from "lucide-react/icons/laptop";
+import Smartphone from "lucide-react/icons/smartphone";
 import { lazy, Suspense } from "react";
+import { togglePreview, useLayoutMode } from "../layout-mode";
 import { MyPageLink } from "./my-page-link";
 import { ProfileActions } from "./profile-actions";
 import { ShareProfileDrawer } from "./share-profile-drawer";
@@ -24,6 +27,9 @@ export default function ProfileFooter({
   hasSession,
   isOwner,
 }: ProfileFooterProps) {
+  const isPreview = useLayoutMode() === "preview";
+  const toggleLabel = isPreview ? "Laptop preview" : "Mobile preview";
+
   return (
     <aside className="w-full shrink-0 bg-secondary page-wide:fixed page-wide:inset-x-0 page-wide:bottom-8 page-wide:z-100005 page-wide:bg-transparent">
       <div className="mx-auto flex h-17 w-full max-w-107 shrink-0 items-center justify-center gap-1 p-6 page-wide:h-9.5 page-wide:max-w-none page-wide:justify-start page-wide:p-0 page-wide:px-8">
@@ -50,6 +56,34 @@ export default function ProfileFooter({
               Share
             </TooltipContent>
           </Tooltip>
+          <PermissionGate
+            allowed={isOwner}
+            whenAllowed={
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      size={"icon-lg"}
+                      variant={"ghost"}
+                      className="hidden rounded-full text-muted-foreground page-wide:inline-flex"
+                      aria-label={toggleLabel}
+                      aria-pressed={isPreview}
+                      onClick={togglePreview}
+                    />
+                  }
+                >
+                  <PermissionGate
+                    allowed={isPreview}
+                    whenAllowed={<Laptop />}
+                    whenDenied={<Smartphone />}
+                  />
+                </TooltipTrigger>
+                <TooltipContent className="rounded-full bg-white text-foreground shadow-default">
+                  {toggleLabel}
+                </TooltipContent>
+              </Tooltip>
+            }
+          />
           <Tooltip>
             <TooltipTrigger
               render={
