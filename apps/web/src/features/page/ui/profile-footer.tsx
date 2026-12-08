@@ -1,3 +1,4 @@
+import { Button } from "@foundly/ui/components/button";
 import { PermissionGate } from "@foundly/ui/components/permission-gate";
 import {
   Tooltip,
@@ -6,6 +7,7 @@ import {
   TooltipTrigger,
 } from "@foundly/ui/components/tooltip";
 import { Link } from "@tanstack/react-router";
+import House from "lucide-react/icons/house";
 import { lazy, Suspense } from "react";
 import { MyPageLink } from "./my-page-link";
 import { ProfileActions } from "./profile-actions";
@@ -48,14 +50,29 @@ export default function ProfileFooter({
               Share
             </TooltipContent>
           </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  size={"icon-lg"}
+                  variant={"ghost"}
+                  className="rounded-full text-muted-foreground"
+                />
+              }
+            >
+              <Link
+                to="/"
+                preload={false}
+              >
+                <House />
+              </Link>
+            </TooltipTrigger>
+            <TooltipContent className="rounded-full bg-white text-foreground shadow-default">
+              Home
+            </TooltipContent>
+          </Tooltip>
         </TooltipProvider>
-        <Link
-          to="/"
-          className="px-2 text-sm font-medium text-muted-foreground hover:text-primary"
-          preload={false}
-        >
-          Home
-        </Link>
+
         <PermissionGate
           allowed={isOwner}
           whenAllowed={
