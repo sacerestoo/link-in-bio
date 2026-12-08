@@ -1,3 +1,4 @@
+from http.client import HTTPMessage
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 from urllib.error import HTTPError
@@ -39,9 +40,9 @@ def test_authentication_preflight_requires_expected_response(
     def open_request(request, *, timeout):
         assert request.get_method() == "POST"
         assert request.get_header("Authorization") == "Bearer shared"
-        raise HTTPError(
-            request.full_url, status, "test", {preview.REVISION_HEADER: revision}, None
-        )
+        headers = HTTPMessage()
+        headers[preview.REVISION_HEADER] = revision
+        raise HTTPError(request.full_url, status, "test", headers, None)
 
     monkeypatch.setattr(
         preview, "build_opener", lambda _handler: SimpleNamespace(open=open_request)
