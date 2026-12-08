@@ -11,5 +11,8 @@ export const createCoreAuthOptions = (
   basePath: `/${API_VERSION}/auth`,
   secret: settings.BETTER_AUTH_SECRET,
   database: drizzleAdapter(database, { provider: "pg", schema }),
-  emailAndPassword: { enabled: false },
+  emailAndPassword: {
+    enabled: settings.SENTRY_ENVIRONMENT === "staging",
+    disableSignUp: true,
+  },
 });

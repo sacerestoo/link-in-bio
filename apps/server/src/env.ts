@@ -3,8 +3,6 @@ import type { TokenManager } from "@foundly/token-manager/token-manager";
 import * as v from "valibot";
 import { serverEnvSchema } from "./env-schema";
 
-export type ServerEnv = v.InferOutput<typeof serverEnvSchema>;
-
 export type ServerBindings = {
   HYPERDRIVE: Hyperdrive;
   SENTRY_ENVIRONMENT?: string;
@@ -34,7 +32,14 @@ export type ServerBindings = {
   CREEM_TEST_MODE?: string;
 };
 
-export const readServerEnv = (bindings: Readonly<object>): ServerEnv =>
-  v.parse(serverEnvSchema, bindings);
+export type ServerEnv = v.InferOutput<typeof serverEnvSchema> &
+  Pick<ServerBindings, "SENTRY_ENVIRONMENT">;
+
+export const readServerEnv = (
+  bindings: Readonly<ServerBindings>,
+): ServerEnv => ({
+  ...v.parse(serverEnvSchema, bindings),
+  SENTRY_ENVIRONMENT: bindings.SENTRY_ENVIRONMENT,
+});
 
 export const isServerDevelopment = (): boolean => import.meta.env.DEV;

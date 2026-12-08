@@ -5,6 +5,7 @@ import { socialProviders, type SocialProvider } from "@/features/auth/auth";
 import EmailOtpForm from "@/features/auth/ui/email-otp-form";
 import EmailOtpVerificationForm from "@/features/auth/ui/email-otp-verification-form";
 import HandleForm from "@/features/auth/ui/handle-form";
+import StagingTestLoginButton from "@/features/auth/ui/staging-test-login-button";
 import { Button } from "@foundly/ui/components/button";
 import { Link } from "@tanstack/react-router";
 import { Activity, type ReactNode } from "react";
@@ -199,6 +200,10 @@ function AuthStartStage({
           <SocialProviderButtons
             onSignIn={onSignIn}
             pendingProvider={pendingProvider}
+          />
+          <StagingTestLoginButton
+            mode={mode}
+            redirectTo={redirectTo}
           />
         </div>
       )}

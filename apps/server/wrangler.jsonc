@@ -2,6 +2,7 @@
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "upload_source_maps": false,
   "name": "foundly-server",
+  "vars": { "SENTRY_ENVIRONMENT": "development" },
   "compatibility_date": "2026-11-13",
   "compatibility_flags": ["nodejs_compat"],
   "placement": { "region": "aws:ap-southeast-1" },
@@ -44,6 +45,7 @@
         ],
       },
       "vars": {
+        "SENTRY_ENVIRONMENT": "staging",
         "R2_BUCKET_NAME": "foundly-staging",
         "BETTER_AUTH_URL": "https://staging.foundly.cc",
         "CREEM_TEST_MODE": "true",

@@ -22,3 +22,21 @@ export type WebEnv = v.InferOutput<typeof webEnvSchema>;
 
 export const readWebEnv = (bindings: Readonly<object>): WebEnv =>
   v.parse(webEnvSchema, bindings);
+
+export const getStagingTestCredentials = ():
+  | Readonly<{ email: string; password: string }>
+  | undefined => {
+  const environment = import.meta.env.VITE_SENTRY_ENVIRONMENT;
+  const email = import.meta.env.VITE_STAGING_TEST_EMAIL;
+  const password = import.meta.env.VITE_STAGING_TEST_PASSWORD;
+  if (
+    environment !== "staging" ||
+    email === undefined ||
+    email === "" ||
+    password === undefined ||
+    password === ""
+  ) {
+    return undefined;
+  }
+  return { email, password };
+};

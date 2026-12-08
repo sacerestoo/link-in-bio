@@ -268,13 +268,14 @@ async function main(): Promise<void> {
   if (!server.RESEND_API_KEY?.trim() || !server.RESEND_FROM_EMAIL?.trim()) {
     throw new Error("Staging Resend sending settings are missing.");
   }
-  const web = settings("WEB", [
-    "VITE_SENTRY_DSN",
-    "VITE_R2_PUBLIC_URL",
-    "VITE_MAPBOX_ACCESS_TOKEN",
-    "CREEM_PRO_MONTHLY_PRODUCT_ID",
-    "CREEM_PRO_YEARLY_PRODUCT_ID",
-  ]);
+  const web = settings(
+    "WEB",
+    [
+      ["VITE_SENTRY_DSN", "VITE_R2_PUBLIC_URL", "VITE_MAPBOX_ACCESS_TOKEN"],
+      ["VITE_STAGING_TEST_EMAIL", "VITE_STAGING_TEST_PASSWORD"],
+      ["CREEM_PRO_MONTHLY_PRODUCT_ID", "CREEM_PRO_YEARLY_PRODUCT_ID"],
+    ].flat(),
+  );
   if (
     server.R2_BUCKET_NAME !== "foundly-staging" ||
     server.R2_ACCESS_KEY_ID === undefined ||
@@ -296,5 +297,4 @@ async function main(): Promise<void> {
     rmSync(temp, { force: true, recursive: true });
   }
 }
-
 await main();
