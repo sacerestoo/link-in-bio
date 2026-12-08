@@ -1,15 +1,13 @@
-"""Block changed Drizzle SQL containing unapproved ALTER TABLE column drops."""
+"""Keep direct SQL drops out of ordinary changes and require a cleanup-only PR."""
 
 import argparse
-import hashlib
-import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 
 MIGRATIONS = "packages/db/src/migrations"
-APPROVALS = "FOUNDLY_APPROVED_COLUMN_DROP_SHA256"
+SCHEMA = "packages/db/src/schema"
 # Read static SQL only. Strings, quoted identifiers, comments and dollar bodies
 # cannot be mistaken for a top-level schema statement.
 TOKEN = re.compile(
@@ -17,7 +15,6 @@ TOKEN = re.compile(
     re.DOTALL,
 )
 COMMENT_MARKER = re.compile(r"/\*|\*/")
-SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def sql_tokens(sql):
@@ -107,30 +104,41 @@ def git(*args):
     return subprocess.check_output(["git", *args])
 
 
-def check(base, head, approvals):
-    paths = git(
-        "diff", "--name-only", "-z", "--diff-filter=ACMRT", base, head, "--", MIGRATIONS
+def is_cleanup_sql(sql):
+    return has_column_drop(sql) or any(
+        statement[:2] == ["DROP", "TABLE"] or statement[:1] == ["TRUNCATE"]
+        for statement in statements(sql_tokens(sql))
+    )
+
+
+def check(base, head, base_ref="", head_ref="", same_repository=False):
+    paths = git("diff", "--name-only", "--no-renames", "-z", base, head).decode().split("\0")
+    paths = [name for name in paths if name]
+    sql_paths = git(
+        "diff", "--name-only", "-z", "--no-renames", "--diff-filter=AMT",
+        base, head, "--", MIGRATIONS
     ).decode().split("\0")
-    blocked = False
-    for name in paths:
-        if not name or Path(name).suffix != ".sql":
-            continue
-        data = git("show", f"{head}:{name}")
-        if not has_column_drop(data.decode("utf-8-sig")):
-            continue
-        digest = hashlib.sha256(data).hexdigest()
-        if digest in approvals:
-            print(f"Approved column drop: {name!r} ({digest})")
-            continue
-        blocked = True
-        print(f"Unapproved column drop: {name!r}\nSHA-256: {digest}", file=sys.stderr)
-    if blocked:
-        print(
-            f"Keep the old column for a follow-up migration. For an approved cleanup, "
-            f"a repository administrator must add the exact SHA-256 to {APPROVALS}.",
-            file=sys.stderr,
-        )
-    return int(blocked)
+    drops = [
+        name for name in sql_paths
+        if Path(name).suffix == ".sql"
+        and is_cleanup_sql(git("show", f"{head}:{name}").decode("utf-8-sig"))
+    ]
+    if not drops:
+        return 0
+    valid_route = same_repository and (
+        (base_ref == "dev" and head_ref.startswith("cleanup/"))
+        or (base_ref == "main" and head_ref == "dev")
+    )
+    if valid_route and all(name.startswith((MIGRATIONS + "/", SCHEMA + "/")) for name in paths):
+        print("Cleanup-only migration PR: " + ", ".join(drops))
+        return 0
+    print(
+        "Keep direct drops out of ordinary PRs. Use a same-repository cleanup/* → dev PR "
+        "and a separate dev → main release containing only DB schema/migration files. "
+        "Blocked SQL: " + ", ".join(drops),
+        file=sys.stderr,
+    )
+    return 1
 
 
 def main():
@@ -138,14 +146,14 @@ def main():
     parser.add_argument("base", help="base commit or ref")
     parser.add_argument("head", help="candidate commit")
     parser.add_argument("--merge-base", action="store_true")
+    parser.add_argument("--base-ref", default="")
+    parser.add_argument("--head-ref", default="")
+    parser.add_argument("--same-repository", choices=("true", "false"), default="false")
     args = parser.parse_args()
-    approvals = set(os.getenv(APPROVALS, "").split())
-    if any(not SHA256.fullmatch(value) for value in approvals):
-        parser.error(f"{APPROVALS} must contain only whitespace-separated SHA-256 digests")
     base = args.base
     if args.merge_base:
         base = git("merge-base", base, args.head).decode().strip()
-    return check(base, args.head, approvals)
+    return check(base, args.head, args.base_ref, args.head_ref, args.same_repository == "true")
 
 
 if __name__ == "__main__":

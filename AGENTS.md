@@ -163,12 +163,11 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 - Before applying an approved destructive migration to production, test it
   against a production-like copy and confirm a recovery point. Staging success
   alone does not prove that production data will migrate safely.
-- CI and staging reject new or changed SQL migrations with a direct column drop
-  unless a repository administrator approves the exact migration file. After
-  review, add the SHA-256 printed by CI to the GitHub repository Actions
-  variable `FOUNDLY_APPROVED_COLUMN_DROP_SHA256` (whitespace-separated hashes)
-  and rerun the check. File changes require fresh approval. This check does not
-  replace review of dynamic SQL or other destructive operations.
+- CI rejects direct column/table drops and truncation outside cleanup-only
+  changes. Use a same-repository `cleanup/...` PR into `dev`, then a separate
+  `dev -> main` release PR with only DB schema and migration files. Keep the old
+  column until production and the intended rollback version no longer depend on
+  it. Review indirect or dynamic SQL separately.
 
 ## Release PR writing
 
@@ -277,6 +276,7 @@ needed.
 - The production workflow runs pending migrations before any Worker deployment.
   Use Doppler `foundly/prd` with `ROOT__PRODUCTION_DATABASE_URL` for the scoped
   `foundly_production_ddl` role. Never substitute the app account or the staging
-  connection. Review recovery and approve risky SQL in the release PR's Staging
-  Actions run. Production verifies the GitHub review and exact SQL; never enter
-  a hash manually or bypass the approval.
+  connection. Review recovery before merging the release PR. The protected
+  `main` merge replaces separate environment approval: production verifies the
+  same-repository merged PR, the exact SQL, and staging success for its head
+  commit. Do not enter hashes manually or bypass these checks.

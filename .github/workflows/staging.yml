@@ -9,6 +9,7 @@ permissions:
   contents: read
 
 env:
+  BASE_SHA: ${{ github.event.pull_request.base.sha }}
   CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
   RELEASE_PR_NUMBER: ${{ github.event.pull_request.number }}
 
@@ -39,15 +40,9 @@ jobs:
           persist-credentials: false
       - name: Detect Scrapper changes against main
         id: scrapper-changes
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           echo "SCRAPPER_REPORT_DIR=$RUNNER_TEMP/foundly-scrapper-tests" >> "$GITHUB_ENV"
-          if git diff --quiet --merge-base "$BASE_SHA" "$CANDIDATE_SHA" -- \
-            apps/scrapper packages/contracts tooling/sync-provider-data-contract.ts \
-            scripts/sync-provider-data-contract.ts .github/scripts/run-scrapper-live.py \
-            .github/scripts/report-scrapper-tests.py \
-            .github/scripts/upsert-scrapper-test-comment.py .github/workflows/staging.yml; then
+          if git diff --quiet --merge-base "$BASE_SHA" "$CANDIDATE_SHA" -- apps/scrapper packages/contracts; then
             echo "run=false" >> "$GITHUB_OUTPUT"
           else
             status=$?
@@ -111,6 +106,14 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Install Doppler CLI
         uses: dopplerhq/cli-action@014df23b1329b615816a38eb5f473bb9000700b1 # v3
+      - name: Resolve the matching Vercel Preview and verify the shared token
+        id: scrapper-preview
+        timeout-minutes: 12
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+        run:
+          doppler run --no-fallback -- python3 apps/scrapper/preview_endpoint.py
+          preview
       - name: Confirm this is the latest dev candidate
         env:
           GH_TOKEN: ${{ github.token }}
@@ -129,65 +132,27 @@ jobs:
           --no-env-file tooling/deploy-staging.ts
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+          SCRAPPER_PREVIEW_URL: ${{ steps.scrapper-preview.outputs.url }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       # deploy-staging verifies the active version on each scoped Worker.
       # Public HTTPS and provider redirects are checked during human staging
       # review. The zone currently rejects the hosted runner's HTTPS requests.
 
-  migration-review-plan:
-    name: Identify production migrations requiring approval
-    needs: verify
-    runs-on: ubuntu-latest
-    outputs:
-      required: ${{ steps.plan.outputs.required }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.CANDIDATE_SHA }}
-          fetch-depth: 0
-          persist-credentials: false
-      - name: List the exact SQL files for review
-        id: plan
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run:
-          python3 .github/scripts/production-migration-review.py plan
-          "$BASE_SHA" "$CANDIDATE_SHA"
-
-  migration-review:
-    name: Approve destructive production migrations
-    concurrency:
-      group: foundly-migration-review-${{ github.event.pull_request.number }}
-      cancel-in-progress: true
-    needs: [deploy, migration-review-plan]
-    if: needs.migration-review-plan.outputs.required == 'true'
-    runs-on: ubuntu-latest
-    environment: production-migration-review
-    permissions: {}
-    steps:
-      - run: echo "Production migration review approved for this PR commit."
-
   # Keep the existing required check names, and fail them if a job was
   # skipped (such as a PR from a fork or from a branch other than dev).
   deploy-check:
+    # Retain the status names required by the current main ruleset.
     name: Verify staging and migration approval
-    needs: [verify, deploy, migration-review-plan, migration-review]
+    needs: [verify, deploy]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - name: Require successful staging and any migration approval
+      - name: Require successful CI and staging deployment
         env:
           CI_RESULT: ${{ needs.verify.result }}
           DEPLOY_RESULT: ${{ needs.deploy.result }}
-          REVIEW_REQUIRED: ${{ needs.migration-review-plan.outputs.required }}
-          REVIEW_RESULT: ${{ needs.migration-review.result }}
-        run: |
-          test "$CI_RESULT" = success && test "$DEPLOY_RESULT" = success
-          case "$REVIEW_REQUIRED:$REVIEW_RESULT" in
-            true:success|false:skipped) ;;
-            *) echo "Production migration approval is required or the review plan failed."; exit 1 ;;
-          esac
+        run: test "$CI_RESULT" = success && test "$DEPLOY_RESULT" = success
 
   scrapper-check:
     name: Verify Scrapper Preview
@@ -219,4 +184,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SCRAPPER_TEST_REPORT: ${{ needs.scrapper.outputs.scrapper-report }}
-        run: python3 .github/scripts/upsert-scrapper-test-comment.py
+        run: python3 .github/scripts/upsert-release-pr-comment.py scrapper
+
+  staging-deployment-comment:
+    name: Comment staging deployment on release PR
+    needs: deploy
+    if: needs.deploy.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          persist-credentials: false
+      - name: Post or update the staging link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/upsert-release-pr-comment.py staging

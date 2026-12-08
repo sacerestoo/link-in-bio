@@ -30,23 +30,11 @@ class MigrationReviewTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             review.select_risky(current, {**current, "pending": b"DROP TABLE another;"})
 
-    def test_only_exact_environment_can_approve(self):
-        def decision(state, environment):
-            return {"state": state, "environments": [{"name": environment}]}
-
-        self.assertFalse(review.approved([decision("approved", "staging")]))
-        self.assertTrue(review.approved([decision("approved", review.ENVIRONMENT)]))
-        self.assertFalse(
-            review.approved([
-                decision("approved", review.ENVIRONMENT),
-                decision("rejected", review.ENVIRONMENT),
-            ])
-        )
-
     @patch.dict("os.environ", {"GITHUB_REPOSITORY": "owner/repo"})
     @patch.object(review, "api")
     @patch.object(review, "plan")
-    def test_authorizes_only_matching_candidate_and_approved_run(self, plan, api):
+    @patch.object(review.cleanup_guard, "check", return_value=0)
+    def test_authorizes_exact_staged_merge_without_environment_approval(self, check, plan, api):
         pr = {
             "number": 3, "merged_at": "now", "merge_commit_sha": "merge",
             "base": {"ref": "main", "repo": {"full_name": "owner/repo"}},
@@ -62,13 +50,28 @@ class MigrationReviewTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "do not match"):
             review.authorize("base", "merge", expected)
         plan.return_value = expected
-        api.side_effect = [[pr], {"workflow_runs": [run]}, []]
-        with self.assertRaisesRegex(ValueError, "No successful staging run"):
+        api.side_effect = [[pr], {"workflow_runs": [{**run, "head_sha": "older"}]}]
+        with self.assertRaisesRegex(ValueError, "Required staging jobs did not pass"):
             review.authorize("base", "merge", expected)
-        api.side_effect = [[pr], {"workflow_runs": [run]}, [
-            {"state": "approved", "environments": [{"name": review.ENVIRONMENT}]}
-        ]]
+        jobs = [
+            {"name": name, "conclusion": "success"} for name in review.REQUIRED_STAGING_JOBS
+        ]
+        api.side_effect = [[pr], {"workflow_runs": [run]}, {"jobs": jobs[:1]}]
+        with self.assertRaisesRegex(ValueError, "Required staging jobs did not pass"):
+            review.authorize("base", "merge", expected)
+        # Non-required PR comments may still be in flight when main is merged.
+        api.side_effect = [[pr], {"workflow_runs": [{**run, "conclusion": None}]}, {
+            "jobs": [*jobs, {"name": "Comment Scrapper results on release PR", "conclusion": None}]
+        }]
         review.authorize("base", "merge", expected)
+        check.assert_called_with("base", "merge", "main", "dev", True)
+        check.return_value = 1
+        api.side_effect = [[pr]]
+        with self.assertRaisesRegex(ValueError, "cleanup-only policy"):
+            review.authorize("base", "merge", expected)
+        api.side_effect = [[]]
+        with self.assertRaisesRegex(ValueError, "No unique merged"):
+            review.authorize("base", "merge", expected)
 
 
 if __name__ == "__main__":
