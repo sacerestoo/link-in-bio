@@ -4,7 +4,7 @@ import { emptyProviderDataSchema } from "./shared";
 export const figmaProvider = {
   targetRules: {
     provider: "figma",
-    hosts: ["figma.com", "www.figma.com"],
+    hosts: ["figma.com", "www.figma.com", "figma.site", "*.figma.site"],
     hostParam: null,
     targets: [
       {
