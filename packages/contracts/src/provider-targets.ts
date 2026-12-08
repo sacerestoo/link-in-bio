@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import providerRules from "./provider-targets.json";
+import { genericProvider, providerDefinitions } from "./providers";
 
 const pathRuleSchema = v.strictObject({
   pathPattern: v.string(),
@@ -54,7 +54,16 @@ export class TargetResolutionError extends Error {
   }
 }
 
-const rules = v.parse(providerRuleSetSchema, providerRules);
+const rules = v.parse(providerRuleSetSchema, {
+  version: 1,
+  providers: providerDefinitions
+    .filter(
+      ({ targetRules }) =>
+        targetRules.provider !== genericProvider.targetRules.provider,
+    )
+    .map(({ targetRules }) => targetRules),
+  fallback: genericProvider.targetRules,
+});
 
 const normalizeUrl = (value: unknown): URL => {
   if (typeof value !== "string" || value.trim() === "")
@@ -200,7 +209,7 @@ const resolveForProvider = (
   }
 
   if (provider.defaultTarget === null) return null;
-  const defaultTarget = providerRules.fallback.targets.find(
+  const defaultTarget = rules.fallback.targets.find(
     (target) => target.target === provider.defaultTarget,
   );
   if (defaultTarget === undefined) return null;

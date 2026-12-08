@@ -4,19 +4,21 @@
   matching live test at `tests/providers/<provider>/test_<target>.py`.
 - Define each test's real public URL in `tests/live_urls.py`; test modules must
   import that constant instead of constructing or inventing URLs locally.
-- URL matching rules belong in `packages/contracts/src/provider-targets.json`;
-  do not duplicate host or path rules in Python provider modules.
-- Provider-specific response fields belong in the shared schema declared by
-  `packages/contracts/src/provider-data.ts`. After changing extracted fields,
-  run `bun run sync:provider-data-contract`; Python response validation and
-  TypeScript response types both consume that contract.
+- Each provider definition in `packages/contracts/src/providers/<provider>.ts`
+  owns its URL rules and `provider_data` schema. Do not duplicate host or path
+  rules in Python provider modules.
+- `packages/contracts/src/providers/index.ts` lists the provider definitions and
+  derives `ProviderId` from that list. After changing extracted fields, run
+  `bun run sync:provider-data-contract`; Python response validation and
+  TypeScript response types consume those definitions.
 - A live target test must call the application with its predefined URL and the
   provider and target selected by the API server, then verify the shared
   response contract and target-specific response fields.
-- When adding a provider or target, add its rule and live URL before
-  implementing its Python target handler. Run the test first and keep it marked
-  as an expected failure only when the failure is intentional and documented
-  with `pytest.mark.xfail(strict=True, reason="...")`.
+- When adding a provider or target, update its TypeScript definition and live
+  URL before implementing its Python target handler. Register new providers in
+  `providers/index.ts`. Run the test first and keep it marked as an expected
+  failure only when the failure is intentional and documented with
+  `pytest.mark.xfail(strict=True, reason="...")`.
 - After the handler exists, remove the expected-failure marker once the test
   passes.
 - Mark every test that reaches a real provider with `@pytest.mark.live`. The
