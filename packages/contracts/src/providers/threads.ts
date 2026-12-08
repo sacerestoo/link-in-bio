@@ -56,4 +56,4 @@ export const threadsProvider = {
     },
     { additionalProperties: false },
   ),
-} satisfies ProviderDefinition;
+} as const satisfies ProviderDefinition;

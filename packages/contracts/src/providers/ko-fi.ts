@@ -40,4 +40,4 @@ export const koFiProvider = {
     },
     { additionalProperties: false },
   ),
-} satisfies ProviderDefinition;
+} as const satisfies ProviderDefinition;

@@ -47,4 +47,4 @@ export const rssProvider = {
     defaultTarget: null,
   },
   providerDataSchema: emptyProviderDataSchema,
-} satisfies ProviderDefinition;
+} as const satisfies ProviderDefinition;

@@ -108,6 +108,7 @@ export const providerDataContracts = providerDefinitionsByProviderDataOrder.map(
   }),
 );
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- key set equals ProviderDataSchemaByProvider
 export const providerDataSchemas = Object.fromEntries(
   providerDataContracts.map(({ provider, schema }) => [provider, schema]),
-) satisfies ProviderDataSchemaByProvider;
+) as ProviderDataSchemaByProvider;

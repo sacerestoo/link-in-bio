@@ -107,4 +107,4 @@ export const figmaProvider = {
     defaultTarget: "webpage",
   },
   providerDataSchema: emptyProviderDataSchema,
-} satisfies ProviderDefinition;
+} as const satisfies ProviderDefinition;
