@@ -1,5 +1,6 @@
 import type { Handle } from "@foundly/domain/page";
 import type { ReactElement } from "react";
+import { getLinkView } from "@foundly/contracts/link-view";
 import {
   BENTO_BLOCK_SIZE_PRESETS,
   type BentoLayoutMode,
@@ -63,6 +64,7 @@ export function LinkContent({
 }: LinkContentProps): ReactElement {
   const metadata = getScrapperMetadata(item.data.metadata);
   const preset = getLinkCardPreset(item.layouts[mode].preset);
+  const view = getLinkView(metadata, preset);
   const isEditable =
     isEditing && handle !== undefined && onCommand !== undefined;
 
@@ -74,6 +76,7 @@ export function LinkContent({
           {renderLinkPresetContent(preset, {
             item,
             metadata,
+            view,
             isEditing: true,
             handle,
             onCommand,
@@ -92,6 +95,7 @@ export function LinkContent({
             {renderLinkPresetContent(preset, {
               item,
               metadata,
+              view,
               isEditing: false,
             })}
           </div>

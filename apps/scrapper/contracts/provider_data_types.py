@@ -864,6 +864,12 @@ class XProviderDataQuotedTweet(TypedDict, total=False):
     media_details: list[XProviderDataQuotedTweetMediaDetailsItem]
 
 
+class XProviderDataRecentPostsItem(TypedDict, total=False):
+    id_str: str | None
+    permalink: str | None
+    thumbnail_url: str | None
+
+
 class XProviderDataUserHighlightedLabelBadge(TypedDict, total=False):
     url: str | None
 
@@ -900,6 +906,7 @@ class XProviderData(TypedDict, total=False):
     media_details: list[XProviderDataMediaDetailsItem]
     note_tweet: XProviderDataNoteTweet
     quoted_tweet: XProviderDataQuotedTweet
+    recent_posts: list[XProviderDataRecentPostsItem]
     text: str | None
     user: XProviderDataUser
 

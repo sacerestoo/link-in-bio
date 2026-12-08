@@ -1,6 +1,26 @@
 import { Type } from "typebox";
 import type { ProviderDefinition } from "./definition";
+import { defineLook } from "./look-types";
 import { boolean, integer, string } from "./shared";
+
+const providerDataSchema = Type.Object(
+  {
+    account_type: string,
+    followers: integer,
+    fork_count: integer,
+    full_name: string,
+    github_contribution_graph: string,
+    name: string,
+    owner: string,
+    public_members: integer,
+    public_repos: integer,
+    pushed_at: string,
+    star_count: integer,
+    username: string,
+    uses_custom_open_graph_image: boolean,
+  },
+  { additionalProperties: false },
+);
 
 export const githubProvider = {
   targetRules: {
@@ -44,22 +64,15 @@ export const githubProvider = {
     ],
     defaultTarget: "webpage",
   },
-  providerDataSchema: Type.Object(
-    {
-      account_type: string,
-      followers: integer,
-      fork_count: integer,
-      full_name: string,
-      github_contribution_graph: string,
-      name: string,
-      owner: string,
-      public_members: integer,
-      public_repos: integer,
-      pushed_at: string,
-      star_count: integer,
-      username: string,
-      uses_custom_open_graph_image: boolean,
+  providerDataSchema,
+  look: defineLook(providerDataSchema, {
+    card: "#ffffff",
+    targets: {
+      profile: {
+        stat: { field: "followers" },
+        graph: "github_contribution_graph",
+      },
+      repository: { stat: { field: "star_count" } },
     },
-    { additionalProperties: false },
-  ),
+  }),
 } as const satisfies ProviderDefinition;

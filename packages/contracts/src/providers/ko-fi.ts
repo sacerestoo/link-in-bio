@@ -40,4 +40,8 @@ export const koFiProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {
+    card: "#eefaff",
+    action: { label: "Support", bg: "#29abe0", text: "#ffffff" },
+  },
 } as const satisfies ProviderDefinition;

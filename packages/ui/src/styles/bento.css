@@ -160,19 +160,6 @@
   box-shadow: var(--shadow-value-bento-item-dragging);
 }
 
-.link-title-input {
-  width: calc(100% + 0.5rem);
-  max-width: calc(100% + 0.5rem);
-}
-
-.bento-layout.is-edit-mode .link-title-input:is(:hover, :focus-visible) {
-  background-color: color-mix(
-    in oklch,
-    var(--background) 92%,
-    var(--foreground)
-  ) !important;
-}
-
 .bento-layout [data-bento-item-type="map"] .bento-item-card {
   transition:
     translate 140ms ease-out,

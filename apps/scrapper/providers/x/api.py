@@ -368,20 +368,73 @@ def _parse_follower_count(value: str) -> dict[str, object] | None:
     }
 
 
+_STREAMED_JSON = re.compile(r'value:"((?:[^"\\]|\\.)*)"')
+_MAX_RECENT_POSTS = 8
+
+
+def _streamed_documents(html: str) -> list[object]:
+    """Decode the JSON payloads X streams into the profile page's script tags."""
+    documents: list[object] = []
+    for match in _STREAMED_JSON.finditer(html):
+        try:
+            documents.append(json.loads(json.loads(f'"{match.group(1)}"')))
+        except (json.JSONDecodeError, TypeError):
+            continue
+    return documents
+
+
+def _tweets_with_media(value: object):
+    if isinstance(value, dict):
+        if _TWEET_ID.fullmatch(_as_string(value.get("rest_id"))) and isinstance(
+            value.get("media_entities2"), list
+        ):
+            yield value
+        else:
+            for child in value.values():
+                yield from _tweets_with_media(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _tweets_with_media(child)
+
+
+def _recent_posts(html: str) -> list[dict[str, str]]:
+    posts: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for document in _streamed_documents(html):
+        for tweet in _tweets_with_media(document):
+            tweet_id = tweet["rest_id"]
+            for media in tweet["media_entities2"]:
+                url = media.get("media_url_https") if isinstance(media, dict) else None
+                if not isinstance(url, str) or not url.startswith("https://"):
+                    continue
+                if url in seen:
+                    continue
+                seen.add(url)
+                posts.append(
+                    {
+                        "id_str": tweet_id,
+                        "permalink": f"https://x.com/i/status/{tweet_id}",
+                        "thumbnail_url": url,
+                    }
+                )
+                if len(posts) == _MAX_RECENT_POSTS:
+                    return posts
+    return posts
+
+
 def _extract_profile_provider_data(
     page: object,
     metadata: ExtractedMetadata,
 ) -> dict[str, object]:
-    description = _FOLLOWER_LABEL.search(metadata["description"])
-    if description is not None:
-        parsed = _parse_follower_count(description.group(1))
-        if parsed is not None:
-            return parsed
-
     body = getattr(page, "body", b"") or b""
     html = (
         body.decode("utf-8", errors="replace") if isinstance(body, bytes) else str(body)
     )
-    raw_count = _RAW_FOLLOWER_COUNT.search(html)
-    parsed = _parse_follower_count(raw_count.group(1)) if raw_count else None
-    return parsed or {}
+    provider_data: dict[str, object] = {"recent_posts": _recent_posts(html)}
+
+    description = _FOLLOWER_LABEL.search(metadata["description"])
+    parsed = _parse_follower_count(description.group(1)) if description else None
+    if parsed is None:
+        raw_count = _RAW_FOLLOWER_COUNT.search(html)
+        parsed = _parse_follower_count(raw_count.group(1)) if raw_count else None
+    return {**provider_data, **(parsed or {})}

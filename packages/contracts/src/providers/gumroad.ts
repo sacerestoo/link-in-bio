@@ -104,4 +104,8 @@ export const gumroadProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {
+    card: "#fff2fc",
+    action: { label: "Get it", bg: "#ff90e8", text: "#000000" },
+  },
 } as const satisfies ProviderDefinition;

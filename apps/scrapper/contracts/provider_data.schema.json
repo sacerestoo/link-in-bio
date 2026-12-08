@@ -6151,6 +6151,45 @@
               },
               "additionalProperties": false
             },
+            "recent_posts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id_str": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "permalink": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "thumbnail_url": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
             "text": {
               "anyOf": [
                 {

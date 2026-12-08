@@ -129,4 +129,5 @@ export const soundcloudProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {},
 } as const satisfies ProviderDefinition;

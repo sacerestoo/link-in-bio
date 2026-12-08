@@ -1,6 +1,22 @@
 import { Type } from "typebox";
 import type { ProviderDefinition } from "./definition";
+import { defineLook } from "./look-types";
 import { integer, string } from "./shared";
+
+const providerDataSchema = Type.Object(
+  {
+    approximate_member_count: integer,
+    approximate_presence_count: integer,
+    expires_at: Type.Optional(Type.Union([Type.String(), Type.Null()])),
+    guild_banner_url: string,
+    guild_description: string,
+    guild_icon_url: string,
+    guild_name: string,
+    invite_code: string,
+    invite_url: string,
+  },
+  { additionalProperties: false },
+);
 
 export const discordProvider = {
   targetRules: {
@@ -37,18 +53,10 @@ export const discordProvider = {
     ],
     defaultTarget: "webpage",
   },
-  providerDataSchema: Type.Object(
-    {
-      approximate_member_count: integer,
-      approximate_presence_count: integer,
-      expires_at: Type.Optional(Type.Union([Type.String(), Type.Null()])),
-      guild_banner_url: string,
-      guild_description: string,
-      guild_icon_url: string,
-      guild_name: string,
-      invite_code: string,
-      invite_url: string,
-    },
-    { additionalProperties: false },
-  ),
+  providerDataSchema,
+  look: defineLook(providerDataSchema, {
+    card: "#f2f3ff",
+    action: { label: "Join", bg: "#5865f2", text: "#ffffff" },
+    stat: { field: "approximate_member_count" },
+  }),
 } as const satisfies ProviderDefinition;

@@ -1,6 +1,18 @@
 import { Type } from "typebox";
 import type { ProviderDefinition } from "./definition";
+import { defineLook } from "./look-types";
 import { boolean, integer, string } from "./shared";
+
+const providerDataSchema = Type.Object(
+  {
+    channel_id: string,
+    channel_image_url: string,
+    channel_name: string,
+    follower_count: integer,
+    verified_mark: boolean,
+  },
+  { additionalProperties: false },
+);
 
 export const chzzkProvider = {
   targetRules: {
@@ -27,14 +39,10 @@ export const chzzkProvider = {
     ],
     defaultTarget: "webpage",
   },
-  providerDataSchema: Type.Object(
-    {
-      channel_id: string,
-      channel_image_url: string,
-      channel_name: string,
-      follower_count: integer,
-      verified_mark: boolean,
-    },
-    { additionalProperties: false },
-  ),
+  providerDataSchema,
+  look: defineLook(providerDataSchema, {
+    card: "#ffffff",
+    action: { label: "Watch", bg: "#000000", text: "#ffffff" },
+    stat: { field: "follower_count" },
+  }),
 } as const satisfies ProviderDefinition;

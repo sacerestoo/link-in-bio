@@ -1,6 +1,25 @@
 import { Type } from "typebox";
 import type { ProviderDefinition } from "./definition";
+import { defineLook } from "./look-types";
 import { integer, string } from "./shared";
+
+const providerDataSchema = Type.Object(
+  {
+    bio: string,
+    company_name: string,
+    description: string,
+    followers_count: integer,
+    full_name: string,
+    headline: string,
+    location: string,
+    logo_url: string,
+    organization_slug: string,
+    person_slug: string,
+    profile_image_url: string,
+    website_url: string,
+  },
+  { additionalProperties: false },
+);
 
 export const linkedinProvider = {
   targetRules: {
@@ -43,21 +62,10 @@ export const linkedinProvider = {
     ],
     defaultTarget: "webpage",
   },
-  providerDataSchema: Type.Object(
-    {
-      bio: string,
-      company_name: string,
-      description: string,
-      followers_count: integer,
-      full_name: string,
-      headline: string,
-      location: string,
-      logo_url: string,
-      organization_slug: string,
-      person_slug: string,
-      profile_image_url: string,
-      website_url: string,
-    },
-    { additionalProperties: false },
-  ),
+  providerDataSchema,
+  look: defineLook(providerDataSchema, {
+    card: "#f0f7ff",
+    action: { label: "Connect", bg: "#0a66c2", text: "#ffffff" },
+    stat: { field: "followers_count" },
+  }),
 } as const satisfies ProviderDefinition;

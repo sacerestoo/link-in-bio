@@ -1,4 +1,5 @@
 import type { TSchema } from "typebox";
+import type { AnyProviderLook } from "./look-types";
 
 type PathRule = {
   pathPattern: string;
@@ -26,4 +27,5 @@ export type ProviderDefinition = {
     defaultTarget: string | null;
   };
   providerDataSchema: TSchema;
+  look: AnyProviderLook;
 };

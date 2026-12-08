@@ -7,7 +7,12 @@ export type ProviderDefinitionRegistryIssues = {
   unregisteredFiles: string[];
 };
 
-const helperFiles = new Set(["definition.ts", "index.ts", "shared.ts"]);
+const helperFiles = new Set([
+  "definition.ts",
+  "index.ts",
+  "look-types.ts",
+  "shared.ts",
+]);
 
 export const findProviderDefinitionRegistryIssues = (
   providerIds: readonly string[],

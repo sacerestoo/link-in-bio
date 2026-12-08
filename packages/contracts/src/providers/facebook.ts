@@ -147,4 +147,5 @@ export const facebookProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {},
 } as const satisfies ProviderDefinition;

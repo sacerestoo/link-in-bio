@@ -74,4 +74,8 @@ export const redditProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {
+    card: "#fff2ed",
+    action: { label: "Join", bg: "#ff4500", text: "#ffffff" },
+  },
 } as const satisfies ProviderDefinition;

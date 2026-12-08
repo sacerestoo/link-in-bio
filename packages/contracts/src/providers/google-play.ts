@@ -45,4 +45,8 @@ export const googlePlayProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {
+    card: "#ffffff",
+    action: { label: "Get it", bg: "#f6f8fa", text: "#000000", outline: true },
+  },
 } as const satisfies ProviderDefinition;

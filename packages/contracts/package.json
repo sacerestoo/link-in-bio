@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./link-view": "./src/link-view.ts",
     "./metadata": "./src/metadata.ts",
     "./provider-data": "./src/provider-data.ts",
     "./provider-icon-url": "./src/provider-icon-url.ts",
@@ -15,6 +16,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@foundly/domain": "workspace:*",
     "typebox": "1.4.6",
     "valibot": "catalog:"
   },
