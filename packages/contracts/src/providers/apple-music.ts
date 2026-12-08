@@ -109,4 +109,5 @@ export const appleMusicProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {},
 } as const satisfies ProviderDefinition;

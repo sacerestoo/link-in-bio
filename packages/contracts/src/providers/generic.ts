@@ -16,4 +16,5 @@ export const genericProvider = {
     defaultTarget: null,
   },
   providerDataSchema: emptyProviderDataSchema,
+  look: {},
 } as const satisfies ProviderDefinition;

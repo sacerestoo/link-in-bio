@@ -57,4 +57,11 @@ export const dribbbleProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {
+    card: "#fff2f7",
+    action: { label: "Follow", bg: "#ea4c89", text: "#ffffff" },
+    targets: {
+      shot: { action: { label: "View", bg: "#ea4c89", text: "#ffffff" } },
+    },
+  },
 } as const satisfies ProviderDefinition;

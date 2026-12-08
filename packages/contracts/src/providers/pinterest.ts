@@ -127,4 +127,12 @@ export const pinterestProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {
+    action: { label: "Open", bg: "#e60023", text: "#ffffff" },
+    targets: {
+      profile: { action: { label: "Follow", bg: "#e60023", text: "#ffffff" } },
+      pin: { action: { label: "View", bg: "#e60023", text: "#ffffff" } },
+      board: { action: { label: "View", bg: "#e60023", text: "#ffffff" } },
+    },
+  },
 } as const satisfies ProviderDefinition;

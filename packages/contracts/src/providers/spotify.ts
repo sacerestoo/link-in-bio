@@ -199,4 +199,8 @@ export const spotifyProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {
+    card: "#f0fbf4",
+    action: { label: "Play", bg: "#1ed760", text: "#ffffff" },
+  },
 } as const satisfies ProviderDefinition;

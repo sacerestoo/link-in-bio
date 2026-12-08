@@ -41,4 +41,8 @@ export const buyMeACoffeeProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {
+    card: "#fffbe5",
+    action: { label: "Support", bg: "#ffdd00", text: "#000000" },
+  },
 } as const satisfies ProviderDefinition;

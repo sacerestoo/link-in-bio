@@ -107,4 +107,8 @@ export const figmaProvider = {
     defaultTarget: "webpage",
   },
   providerDataSchema: emptyProviderDataSchema,
+  look: {
+    card: "#ffffff",
+    action: { label: "Open", bg: "#1769ff", text: "#ffffff" },
+  },
 } as const satisfies ProviderDefinition;

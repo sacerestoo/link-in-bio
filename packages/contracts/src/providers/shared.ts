@@ -115,6 +115,15 @@ export const instagramRecentPostSchema = Type.Object(
   { additionalProperties: false },
 );
 
+export const xRecentPostSchema = Type.Object(
+  {
+    id_str: string,
+    permalink: string,
+    thumbnail_url: string,
+  },
+  { additionalProperties: false },
+);
+
 export const mediumFeedItemSchema = Type.Object(
   {
     title: string,

@@ -86,4 +86,8 @@ export const mediumProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {
+    card: "#ffffff",
+    action: { label: "Read", bg: "#000000", text: "#ffffff" },
+  },
 } as const satisfies ProviderDefinition;

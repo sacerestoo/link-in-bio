@@ -69,4 +69,5 @@ export const noteProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {},
 } as const satisfies ProviderDefinition;

@@ -1,6 +1,21 @@
 import { Type } from "typebox";
 import type { ProviderDefinition } from "./definition";
+import { defineLook } from "./look-types";
 import { boolean, integer, string } from "./shared";
+
+const providerDataSchema = Type.Object(
+  {
+    follower_count: integer,
+    follower_count_approximate: boolean,
+    like_count: integer,
+    permalink: string,
+    post_id: string,
+    profile_url: string,
+    text: string,
+    username: string,
+  },
+  { additionalProperties: false },
+);
 
 export const threadsProvider = {
   targetRules: {
@@ -43,17 +58,10 @@ export const threadsProvider = {
     ],
     defaultTarget: "webpage",
   },
-  providerDataSchema: Type.Object(
-    {
-      follower_count: integer,
-      follower_count_approximate: boolean,
-      like_count: integer,
-      permalink: string,
-      post_id: string,
-      profile_url: string,
-      text: string,
-      username: string,
-    },
-    { additionalProperties: false },
-  ),
+  providerDataSchema,
+  look: defineLook(providerDataSchema, {
+    card: "#ffffff",
+    action: { label: "Follow", bg: "#000000", text: "#ffffff" },
+    stat: { field: "follower_count" },
+  }),
 } as const satisfies ProviderDefinition;

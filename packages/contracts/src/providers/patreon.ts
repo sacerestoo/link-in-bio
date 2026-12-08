@@ -70,4 +70,8 @@ export const patreonProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {
+    card: "#ffffff",
+    action: { label: "Join", bg: "#71a0ff", text: "#ffffff" },
+  },
 } as const satisfies ProviderDefinition;

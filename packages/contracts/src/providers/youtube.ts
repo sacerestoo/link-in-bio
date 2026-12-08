@@ -1,6 +1,25 @@
 import { Type } from "typebox";
 import type { ProviderDefinition } from "./definition";
+import { defineLook } from "./look-types";
 import { integer, string, stringArray } from "./shared";
+
+const providerDataSchema = Type.Object(
+  {
+    category_id: string,
+    comment_count: integer,
+    like_count: integer,
+    published_at: string,
+    video_count: integer,
+    channel_id: string,
+    channel_image_url: string,
+    channel_title: string,
+    recent_video_thumbnail_urls: stringArray,
+    subscriber_count: integer,
+    view_count: integer,
+    video_id: string,
+  },
+  { additionalProperties: false },
+);
 
 export const youtubeProvider = {
   targetRules: {
@@ -83,21 +102,16 @@ export const youtubeProvider = {
     ],
     defaultTarget: "webpage",
   },
-  providerDataSchema: Type.Object(
-    {
-      category_id: string,
-      comment_count: integer,
-      like_count: integer,
-      published_at: string,
-      video_count: integer,
-      channel_id: string,
-      channel_image_url: string,
-      channel_title: string,
-      recent_video_thumbnail_urls: stringArray,
-      subscriber_count: integer,
-      view_count: integer,
-      video_id: string,
+  providerDataSchema,
+  look: defineLook(providerDataSchema, {
+    card: "#fff2f5",
+    action: { label: "Watch", bg: "#ff0033", text: "#ffffff" },
+    targets: {
+      channel: {
+        stat: { field: "subscriber_count" },
+        images: { field: "recent_video_thumbnail_urls", isGrid: true },
+        locked: true,
+      },
     },
-    { additionalProperties: false },
-  ),
+  }),
 } as const satisfies ProviderDefinition;

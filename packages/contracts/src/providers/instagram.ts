@@ -1,6 +1,26 @@
 import { Type } from "typebox";
 import type { ProviderDefinition } from "./definition";
+import { defineLook } from "./look-types";
 import { boolean, integer, string, instagramRecentPostSchema } from "./shared";
+
+const providerDataSchema = Type.Object(
+  {
+    comment_count_approximate: boolean,
+    follower_count_approximate: boolean,
+    like_count_approximate: boolean,
+    post_count_approximate: boolean,
+    caption: string,
+    comment_count: integer,
+    follower_count: integer,
+    following_count: integer,
+    like_count: integer,
+    post_count: integer,
+    recent_posts: Type.Optional(Type.Array(instagramRecentPostSchema)),
+    shortcode: string,
+    username: string,
+  },
+  { additionalProperties: false },
+);
 
 export const instagramProvider = {
   targetRules: {
@@ -53,22 +73,16 @@ export const instagramProvider = {
     ],
     defaultTarget: "webpage",
   },
-  providerDataSchema: Type.Object(
-    {
-      comment_count_approximate: boolean,
-      follower_count_approximate: boolean,
-      like_count_approximate: boolean,
-      post_count_approximate: boolean,
-      caption: string,
-      comment_count: integer,
-      follower_count: integer,
-      following_count: integer,
-      like_count: integer,
-      post_count: integer,
-      recent_posts: Type.Optional(Type.Array(instagramRecentPostSchema)),
-      shortcode: string,
-      username: string,
+  providerDataSchema,
+  look: defineLook(providerDataSchema, {
+    card: "#ffffff",
+    action: { label: "Follow", bg: "#3797f0", text: "#ffffff" },
+    targets: {
+      profile: {
+        stat: { field: "follower_count" },
+        images: { field: "recent_posts", pick: "thumbnail_url", isGrid: true },
+        locked: true,
+      },
     },
-    { additionalProperties: false },
-  ),
+  }),
 } as const satisfies ProviderDefinition;

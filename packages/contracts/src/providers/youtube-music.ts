@@ -178,4 +178,8 @@ export const youtubeMusicProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {
+    card: "#fff2f5",
+    action: { label: "Listen", bg: "#ff0033", text: "#ffffff" },
+  },
 } as const satisfies ProviderDefinition;

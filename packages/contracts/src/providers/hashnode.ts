@@ -82,4 +82,5 @@ export const hashnodeProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {},
 } as const satisfies ProviderDefinition;

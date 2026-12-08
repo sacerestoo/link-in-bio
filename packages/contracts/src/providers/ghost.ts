@@ -79,4 +79,5 @@ export const ghostProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {},
 } as const satisfies ProviderDefinition;

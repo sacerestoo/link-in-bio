@@ -52,4 +52,8 @@ export const appStoreProvider = {
     },
     { additionalProperties: false },
   ),
+  look: {
+    card: "#eaf4ff",
+    action: { label: "Download", bg: "#007aff", text: "#ffffff" },
+  },
 } as const satisfies ProviderDefinition;

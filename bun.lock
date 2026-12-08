@@ -140,6 +140,7 @@
       "name": "@foundly/contracts",
       "version": "0.0.0",
       "dependencies": {
+        "@foundly/domain": "workspace:*",
         "typebox": "1.4.6",
         "valibot": "catalog:",
       },
