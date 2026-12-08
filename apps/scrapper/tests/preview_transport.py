@@ -1,20 +1,18 @@
-"""Run the provider assertions through the exact commit's deployed HTTP API."""
+"""Run the provider assertions through the verified Preview HTTP API."""
 
 import json
 import os
 import re
-from functools import lru_cache
 from time import sleep
 from typing import cast
 from urllib.error import HTTPError, URLError
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import Request, build_opener
 
 import pytest
 
 from contracts.response import MetadataResponse, validate_provider_data
+from preview_endpoint import REVISION_HEADER, NoRedirects, preview_for_release
 
-PREVIEW_URL = "https://scrapper-git-dev-kinmongsang.vercel.app/api/metadata"
-REVISION_HEADER = "X-Foundly-Scrapper-Revision"
 _SAFE_DIAGNOSTIC = re.compile(r"[a-zA-Z0-9_ .,:;/()+-]{1,400}")
 _PUBLIC_ACCESS_STATUS = {
     "behance": {403},
@@ -24,11 +22,6 @@ _PUBLIC_ACCESS_STATUS = {
     "threads": {429},
     "x": {403},
 }
-
-
-class _NoRedirects(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
 
 
 def _confirmed_external_limit(
@@ -67,29 +60,6 @@ def _http_failure(error: HTTPError, sha: str) -> str:
     return f"HTTP {error.code} from deployed Preview"
 
 
-@lru_cache(maxsize=1)
-def _candidate_url(sha: str) -> str:
-    opener = build_opener(_NoRedirects())
-    for attempt in range(25):
-        try:
-            with opener.open(Request(PREVIEW_URL), timeout=12) as response:
-                deployment = response.headers.get("X-Foundly-Scrapper-Deployment", "")
-                if response.headers.get(REVISION_HEADER) == sha and re.fullmatch(
-                    r"scrapper-[a-z0-9]+-kinmongsang\.vercel\.app", deployment
-                ):
-                    endpoint = f"https://{deployment}/api/metadata"
-                    with opener.open(Request(endpoint), timeout=12) as pinned:
-                        if pinned.headers.get(REVISION_HEADER) == sha:
-                            return endpoint
-        except (URLError, TimeoutError):
-            pass
-        if attempt < 24:
-            sleep(6)
-    pytest.fail(
-        "Could not pin the deployed Preview URL to the exact candidate revision."
-    )
-
-
 def preview_metadata_request(
     url: object,
     provider: object,
@@ -112,8 +82,9 @@ def preview_metadata_request(
         payload["accessToken"] = access_token
     if client_id is not None:
         payload["clientId"] = client_id
+    endpoint, revision = preview_for_release(sha, os.environ.get("BASE_SHA", ""))
     request = Request(
-        _candidate_url(sha),
+        endpoint,
         data=json.dumps(payload).encode(),
         headers={
             "Authorization": f"Bearer {token}",
@@ -121,11 +92,11 @@ def preview_metadata_request(
         },
         method="POST",
     )
-    opener = build_opener(_NoRedirects())
+    opener = build_opener(NoRedirects())
     for attempt in range(2):
         try:
             with opener.open(request, timeout=30) as response:
-                if response.headers.get(REVISION_HEADER) != sha:
+                if response.headers.get(REVISION_HEADER) != revision:
                     pytest.fail("Unexpected Preview revision; candidate changed.")
                 upstream = response.headers.get("X-Foundly-Upstream-Status", "")
                 reason = response.headers.get("X-Foundly-Upstream-Reason", "")
@@ -134,7 +105,7 @@ def preview_metadata_request(
             if attempt == 0 and error.code in (429, 503, 504):
                 sleep(2)
                 continue
-            pytest.fail(_http_failure(error, sha))
+            pytest.fail(_http_failure(error, revision))
         except (URLError, TimeoutError):
             if attempt == 0:
                 sleep(2)
