@@ -3,7 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, lazyPlugins } from "vite-plus";
-import { localWorkerVars } from "../../tooling/doppler-env.ts";
+import { localWorkerVars } from "../../tooling/local-worker-vars.ts";
 import { blogPrerenderPaths } from "./src/features/blog/blog-posts";
 
 export default defineConfig(({ command, mode }) => {
