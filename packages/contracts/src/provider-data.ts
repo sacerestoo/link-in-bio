@@ -1,25 +1,13 @@
-import type { Static } from "typebox";
 import { Value } from "typebox/value";
-import { providerDataSchemasAH } from "./provider-data/providers-a-h";
-import { providerDataSchemasIR } from "./provider-data/providers-i-r";
-import { providerDataSchemasPX } from "./provider-data/providers-p-x";
-import { providerDataSchemasY } from "./provider-data/providers-y";
+import {
+  providerDataSchemas,
+  type ProviderData,
+  type ProviderDataByProvider,
+  type ProviderId,
+} from "./providers";
 
-export const providerDataSchemas = {
-  ...providerDataSchemasAH,
-  ...providerDataSchemasIR,
-  ...providerDataSchemasPX,
-  ...providerDataSchemasY,
-} as const;
-
-export type ProviderDataByProvider = {
-  [Provider in keyof typeof providerDataSchemas]: Static<
-    (typeof providerDataSchemas)[Provider]
-  >;
-};
-
-export type ProviderId = keyof ProviderDataByProvider;
-export type ProviderData = ProviderDataByProvider[ProviderId];
+export { providerDataSchemas };
+export type { ProviderData, ProviderDataByProvider, ProviderId };
 
 export const isProviderId = (provider: string): provider is ProviderId =>
   Object.hasOwn(providerDataSchemas, provider);
