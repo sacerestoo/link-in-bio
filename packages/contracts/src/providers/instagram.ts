@@ -1,0 +1,74 @@
+import { Type } from "typebox";
+import type { ProviderDefinition } from "./definition";
+import { boolean, integer, string, instagramRecentPostSchema } from "./shared";
+
+export const instagramProvider = {
+  targetRules: {
+    provider: "instagram",
+    hosts: ["instagram.com", "www.instagram.com"],
+    hostParam: null,
+    targets: [
+      {
+        target: "post",
+        matchAny: false,
+        rules: [
+          {
+            pathPattern: "/p/([A-Za-z0-9_-]+)/?",
+            captureNames: ["shortcode"],
+            queryParameter: null,
+            queryParameterName: null,
+            queryParameterPattern: null,
+            requiresHostParam: null,
+            hostPatterns: [],
+            staticParams: {},
+          },
+          {
+            pathPattern: "/[A-Za-z0-9._]{1,30}/p/([A-Za-z0-9_-]+)/?",
+            captureNames: ["shortcode"],
+            queryParameter: null,
+            queryParameterName: null,
+            queryParameterPattern: null,
+            requiresHostParam: null,
+            hostPatterns: [],
+            staticParams: {},
+          },
+        ],
+      },
+      {
+        target: "profile",
+        matchAny: false,
+        rules: [
+          {
+            pathPattern: "/([A-Za-z0-9._]{1,30})/?",
+            captureNames: ["handle"],
+            queryParameter: null,
+            queryParameterName: null,
+            queryParameterPattern: null,
+            requiresHostParam: null,
+            hostPatterns: [],
+            staticParams: {},
+          },
+        ],
+      },
+    ],
+    defaultTarget: "webpage",
+  },
+  providerDataSchema: Type.Object(
+    {
+      comment_count_approximate: boolean,
+      follower_count_approximate: boolean,
+      like_count_approximate: boolean,
+      post_count_approximate: boolean,
+      caption: string,
+      comment_count: integer,
+      follower_count: integer,
+      following_count: integer,
+      like_count: integer,
+      post_count: integer,
+      recent_posts: Type.Optional(Type.Array(instagramRecentPostSchema)),
+      shortcode: string,
+      username: string,
+    },
+    { additionalProperties: false },
+  ),
+} satisfies ProviderDefinition;

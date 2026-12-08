@@ -42,11 +42,15 @@ URL 메타데이터 추출 전용 API입니다. API 서버가 `packages/contract
 
 ## URL 분류
 
-URL host, path, query 규칙은 `packages/contracts/src/provider-targets.json` 한
-곳에 있습니다. API 서버의 `@foundly/contracts` matcher가 이 규칙으로 provider,
-target, params를 고릅니다. Scrapper의 `providers/<provider>/targets/<type>.py`는
-provider별 가져오기와 추출 함수만 등록하며, `sources/selector.py`가 전달된
-provider와 target으로 handler를 선택합니다.
+provider별 TypeScript 정의는 `packages/contracts/src/providers/<provider>.ts`에
+있습니다. 각 정의가 host, path, query 규칙과 `provider_data` schema를 함께
+담습니다. API 서버의 `@foundly/contracts` matcher는 이 규칙으로 provider,
+target, params를 고릅니다. `packages/contracts/src/providers/index.ts`가
+provider 정의를 등록하고, `ProviderId`는 이 목록에서 나옵니다. Scrapper의
+`providers/<provider>/targets/<type>.py`는 별도로 provider별 가져오기와 추출을
+수행합니다. API 서버가 전달한 provider와 target으로 `sources/selector.py`가
+handler를 선택합니다. TypeScript 정의에서 Python response schema와 타입을
+생성하려면 `bun run sync:provider-data-contract`를 실행합니다.
 
 Threads의 `profile`과 `post` target은 `threads.com` 및 `threads.net`의 `@handle`
 경로를 인식합니다. 프로필 응답은 `username`, `profile_url`을 담고, 페이지

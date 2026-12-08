@@ -21,10 +21,11 @@ UI와 R2 최적화 렌더링이 구현됐다. 현재 책임 경계와 상태 전
 
 **→ provider 경계:** `packages/contracts`는 provider URL 규칙, resolver, R2 icon
 URL 생성과 Scrapper 요청/응답 형식 및 provider별 `provider_data` 필드 계약을
-소유한다. TypeBox schema를 단일 원본으로 사용하며, 진입점은
-`packages/contracts/src/provider-data.ts`, provider별 필드는
-`packages/contracts/src/provider-data/`에 둔다. TypeScript 타입과 런타임 검사는
-직접 유도한다. Python TypedDict와 JSON Schema는
+소유한다. 각 provider의 URL 규칙과 TypeBox schema는
+`packages/contracts/src/providers/<provider>.ts`에 함께 둔다.
+`packages/contracts/src/providers/index.ts`가 정의 목록과 `ProviderId`를
+관리한다. 공개 `provider-data` 경로는 이 정의에서 schema를 조립한다. TypeScript
+타입과 런타임 검사는 schema에서 유도한다. Python TypedDict와 JSON Schema는
 `bun run sync:provider-data-contract`로 생성한다. Scrapper response는 item
 `data.metadata`의 초기값이며, 사용자의 아이템 변경은 같은 `data` 컬럼을 일반
 autosave 경로로 갱신한다. 링크 이미지는 `metadata.image_url` 하나로 표현한다.
@@ -192,12 +193,14 @@ R2 icon URL helper, Scrapper request/response와 provider별 `provider_data`
 resolver와 Scrapper 응답 검증을, web은 icon URL helper와 타입이 있는 Scrapper
 response를 사용한다.
 
-**→ provider URL 계약 파일:** `src/provider-targets.json`에는 provider URL 대상
-규칙을, `src/provider-targets.ts`에는 이 규칙을 적용하는 함수를 둔다. R2 icon
-URL은 `src/provider-icon-url.ts`에서 provider ID로 만든다. Scrapper의 provider별
-데이터 필드는 `packages/contracts`에서 선언한다. 현재 모두 generic인 renderer
-key나 빈 capability map은 만들지 않는다. package는 `./provider-targets`와
-`./provider-icon-url`을 export한다.
+**→ provider 정의 파일:** `src/providers/<provider>.ts`에는 해당 provider의 URL
+규칙과 `provider_data` schema를 함께 둔다. `src/providers/index.ts`가 정의
+목록을 관리하고 `ProviderId`를 유도한다. `src/provider-targets.ts`는 URL
+resolver를 제공하고 `src/provider-data.ts`는 schema validation과 기존 공개
+경로를 유지한다. R2 icon URL은 `src/provider-icon-url.ts`에서 provider ID로
+만든다. 현재 모두 generic인 renderer key나 빈 capability map은 만들지 않는다.
+package는 기존 `./provider-targets`, `./provider-data`, `./provider-icon-url`
+경로를 export한다.
 
 **→ domain 번들 경계:** Bento item type, layout helper와 저장 검증은
 `packages/domain`에 둔다. Public renderer는 필요한 item type을 type-only로
@@ -338,14 +341,15 @@ Bento 저장 계약을 추가한다.
 **→ 2. Provider URL 계약:** provider URL targets와 resolver는
 `packages/contracts`에 두고 Server에서 직접 사용한다. R2 아이콘 URL helper도
 같은 package에서 web이 사용한다. 이 package는 Scrapper API와 provider별
-`provider_data` 필드 계약도 소유한다.
-`packages/contracts/src/provider-data.ts`와 그 아래 provider별 TypeBox schema를
-단일 원본으로 둔다. TypeScript 응답 타입/런타임 검사는 이 schema에서 직접
-유도하고, Python TypedDict/JSON Schema는 생성한다. Scrapper는 생성된 JSON
-Schema로 provider 응답을 검증한다. 현재 generic renderer는 공통 metadata를
-표시하고 provider_data는 그대로 보존한다. `packages/domain`은 Bento/page 규칙만
-소유하며, 빈 capability/renderer registry는 만들지 않는다. workspace
-dependency와 architecture registry를 갱신한다.
+`provider_data` 필드 계약도 소유한다. 각 provider의 TypeScript 정의를 URL 규칙과
+TypeBox schema의 단일 원본으로 둔다. 정의 목록은
+`packages/contracts/src/providers/index.ts`에서 관리하고 `ProviderId`를
+유도한다. TypeScript 응답 타입/런타임 검사는 schema에서 직접 유도하고, Python
+TypedDict/JSON Schema는 생성한다. Scrapper는 생성된 JSON Schema로 provider
+응답을 검증한다. 현재 generic renderer는 공통 metadata를 표시하고
+provider_data는 그대로 보존한다. `packages/domain`은 Bento/page 규칙만 소유하며,
+빈 capability/renderer registry는 만들지 않는다. workspace dependency와
+architecture registry를 갱신한다.
 
 **→ 3. domain 계약 완료:** 9개 타입의 data/style schema, provider metadata 검증,
 허용 preset과 wide/compact 레이아웃 규칙을 `packages/domain`에 연결했다. Link의
@@ -383,13 +387,14 @@ preset 변경 후 overlap이 없고, 한 drag가 저장 드래프트에 한 번�
 제외는 현재 요구사항에서 제외한다.
 
 **→ provider URL 계약 기준:** target data, resolver, 아이콘 URL 생성과 Scrapper
-provider별 field schema가 `packages/contracts`에 있다. Schema는
-`packages/contracts/src/provider-data.ts`가 조립하는 TypeBox schema map이 단일
-원본이다. TypeScript는 이 schema에서 타입과 런타임 검사를 직접 유도하고, Python
-TypedDict와 런타임 JSON Schema는 `bun run sync:provider-data-contract`로
-동기화한다. Generic renderer는 공통 metadata만 표시한다. Scrapper response
-field를 중복 선언하거나 현재 쓰지 않는 renderer key 및 capability map을 만들지
-않는다.
+provider별 field schema가 `packages/contracts`에 있다. 각 provider 정의의
+TypeBox schema가 `provider_data`의 단일 원본이다.
+`packages/contracts/src/providers/index.ts`가 provider 목록에서 `ProviderId`와
+schema map을 조립한다. TypeScript는 schema에서 타입과 런타임 검사를 직접
+유도하고, Python TypedDict와 런타임 JSON Schema는
+`bun run sync:provider-data-contract`로 동기화한다. Generic renderer는 공통
+metadata만 표시한다. Scrapper response field를 중복 선언하거나 현재 쓰지 않는
+renderer key 및 capability map을 만들지 않는다.
 
 ## 설계 검토 기록
 

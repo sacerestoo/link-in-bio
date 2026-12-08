@@ -1,14 +1,15 @@
 import { spawnSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { scrapperMetadataResponseFieldsSchema } from "../packages/contracts/src/metadata";
-import { providerDataSchemas } from "../packages/contracts/src/provider-data";
+import { providerDataContracts } from "../packages/contracts/src/providers";
+import { checkProviderDefinitionRegistry } from "../tooling/provider-definition-files";
 
 const schemaPath = "apps/scrapper/contracts/provider_data.schema.json";
 const typesPath = "apps/scrapper/contracts/provider_data_types.py";
 const responseTypesPath = "apps/scrapper/contracts/provider_response_types.py";
 const pythonTypesPath = "contracts/provider_data_types.py";
 const pythonResponseTypesPath = "contracts/provider_response_types.py";
-
+await checkProviderDefinitionRegistry();
 type JsonSchema = Record<string, unknown>;
 
 const isRecord = (value: unknown): value is JsonSchema =>
@@ -22,7 +23,7 @@ const toJsonSchema = (value: unknown): JsonSchema => {
 const providerDataContractSchema = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   title: "Foundly Scrapper provider_data contract",
-  oneOf: Object.entries(providerDataSchemas).map(([provider, schema]) => ({
+  oneOf: providerDataContracts.map(({ provider, schema }) => ({
     type: "object",
     properties: {
       provider: { const: provider },
@@ -175,13 +176,11 @@ const schemaPythonType = (
 
 const pythonTypeDefinitions = (): string => {
   const declarations: string[] = [];
-  const providerClasses = Object.entries(providerDataSchemas).map(
-    ([provider, rawSchema]) => {
-      const typeName = `${pascalCase(provider)}ProviderData`;
-      schemaPythonType(toJsonSchema(rawSchema), typeName, declarations);
-      return { provider, typeName };
-    },
-  );
+  const providerClasses = providerDataContracts.map(({ provider, schema }) => {
+    const typeName = `${pascalCase(provider)}ProviderData`;
+    schemaPythonType(toJsonSchema(schema), typeName, declarations);
+    return { provider, typeName };
+  });
   const providerMapFields = providerClasses
     .map(({ provider, typeName }) => `    ${provider}: ${typeName}`)
     .join("\n");
@@ -238,7 +237,7 @@ const pythonMetadataResponseFieldDefinitions = (): string => {
 };
 
 const pythonResponseTypeDefinitions = (): string => {
-  const providerClasses = Object.keys(providerDataSchemas).map((provider) => ({
+  const providerClasses = providerDataContracts.map(({ provider }) => ({
     provider,
     typeName: `${pascalCase(provider)}ProviderData`,
     responseTypeName: `${pascalCase(provider)}MetadataResponse`,
