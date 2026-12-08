@@ -74,4 +74,4 @@ export const redditProvider = {
     },
     { additionalProperties: false },
   ),
-} satisfies ProviderDefinition;
+} as const satisfies ProviderDefinition;

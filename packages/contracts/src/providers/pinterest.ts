@@ -127,4 +127,4 @@ export const pinterestProvider = {
     },
     { additionalProperties: false },
   ),
-} satisfies ProviderDefinition;
+} as const satisfies ProviderDefinition;

@@ -100,4 +100,4 @@ export const youtubeProvider = {
     },
     { additionalProperties: false },
   ),
-} satisfies ProviderDefinition;
+} as const satisfies ProviderDefinition;

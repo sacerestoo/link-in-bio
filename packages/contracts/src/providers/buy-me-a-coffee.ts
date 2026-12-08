@@ -41,4 +41,4 @@ export const buyMeACoffeeProvider = {
     },
     { additionalProperties: false },
   ),
-} satisfies ProviderDefinition;
+} as const satisfies ProviderDefinition;
