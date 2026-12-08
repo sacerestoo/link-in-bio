@@ -186,6 +186,7 @@ export function MediaFrame({
           shape="rectangle"
           isVideo={item.data.mimeType.startsWith("video/")}
           actionSide="right"
+          isWideInset
           onApply={onApplyCrop}
           onError={(cause) => {
             toast.add({
@@ -200,11 +201,7 @@ export function MediaFrame({
             <div
               className={cn(
                 "pointer-events-none absolute z-30",
-                button.isOpen
-                  ? mode === "wide"
-                    ? "top-2 right-2"
-                    : "top-0 right-0"
-                  : "top-4 right-4",
+                button.isOpen ? "top-2 right-2" : "top-4 right-4",
               )}
             >
               <MediaCropButton

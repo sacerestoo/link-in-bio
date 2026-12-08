@@ -127,8 +127,9 @@ function useCancelOnOutsidePointerDown(
   useEffect(() => {
     const handleOutsidePointerDown = (event: PointerEvent) => {
       if (
-        event.target instanceof Node &&
-        editorRef.current?.contains(event.target) === true
+        event.target instanceof Element &&
+        (editorRef.current?.contains(event.target) === true ||
+          event.target.closest("[data-image-crop-portal]") !== null)
       )
         return;
       onCancel();
