@@ -11,7 +11,7 @@ from urllib.request import Request, build_opener
 import pytest
 
 from contracts.response import MetadataResponse, validate_provider_data
-from preview_endpoint import REVISION_HEADER, NoRedirects, preview_for_release
+from preview_endpoint import REVISION_HEADER, NoRedirects, resolve_preview
 
 _SAFE_DIAGNOSTIC = re.compile(r"[a-zA-Z0-9_ .,:;/()+-]{1,400}")
 _PUBLIC_ACCESS_STATUS = {
@@ -82,7 +82,7 @@ def preview_metadata_request(
         payload["accessToken"] = access_token
     if client_id is not None:
         payload["clientId"] = client_id
-    endpoint, revision = preview_for_release(sha, os.environ.get("BASE_SHA", ""))
+    endpoint, revision = resolve_preview(sha)
     request = Request(
         endpoint,
         data=json.dumps(payload).encode(),

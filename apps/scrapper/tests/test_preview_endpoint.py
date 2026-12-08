@@ -68,10 +68,7 @@ def test_reuses_older_preview_only_after_input_and_revision_checks(monkeypatch):
     equivalent = MagicMock(return_value=True)
     monkeypatch.setattr(preview, "equivalent_inputs", equivalent)
     try:
-        with pytest.raises(RuntimeError, match="Could not find"):
-            preview.resolve_preview(SHA)
-        equivalent.assert_not_called()
-        assert preview.resolve_preview(SHA, allow_reuse=True) == (
+        assert preview.resolve_preview(SHA) == (
             f"https://{HOST}/api/metadata",
             old,
         )
@@ -79,21 +76,6 @@ def test_reuses_older_preview_only_after_input_and_revision_checks(monkeypatch):
         preview.resolve_preview.cache_clear()
         equivalent.return_value = False
         with pytest.raises(RuntimeError, match="Could not find"):
-            preview.resolve_preview(SHA, allow_reuse=True)
+            preview.resolve_preview(SHA)
     finally:
         preview.resolve_preview.cache_clear()
-
-
-@pytest.mark.parametrize("unchanged", [True, False])
-def test_release_allows_reuse_only_for_unchanged_inputs(monkeypatch, unchanged):
-    base = "c" * 40
-    comparing = MagicMock(return_value=unchanged)
-    resolve = MagicMock(return_value=(f"https://{HOST}/api/metadata", SHA))
-    monkeypatch.setattr(preview, "equivalent_inputs", comparing)
-    monkeypatch.setattr(preview, "resolve_preview", resolve)
-    try:
-        preview.preview_for_release(SHA, base)
-        comparing.assert_called_once_with(base, SHA)
-        resolve.assert_called_once_with(SHA, allow_reuse=unchanged)
-    finally:
-        preview.preview_for_release.cache_clear()

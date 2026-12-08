@@ -37,7 +37,7 @@ class NoRedirects(HTTPRedirectHandler):
 
 
 @lru_cache(maxsize=1)
-def resolve_preview(sha: str, allow_reuse: bool = False) -> tuple[str, str]:
+def resolve_preview(sha: str) -> tuple[str, str]:
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError("Missing or invalid Preview commit SHA.")
     opener = build_opener(NoRedirects())
@@ -48,10 +48,7 @@ def resolve_preview(sha: str, allow_reuse: bool = False) -> tuple[str, str]:
                 revision = response.headers.get(REVISION_HEADER, "")
                 if (
                     re.fullmatch(r"[0-9a-f]{40}", revision)
-                    and (
-                        revision == sha
-                        or (allow_reuse and equivalent_inputs(revision, sha))
-                    )
+                    and (revision == sha or equivalent_inputs(revision, sha))
                     and re.fullmatch(
                         r"scrapper-[a-z0-9]+-kinmongsang\.vercel\.app", deployment
                     )
@@ -67,11 +64,6 @@ def resolve_preview(sha: str, allow_reuse: bool = False) -> tuple[str, str]:
     raise RuntimeError(
         "Could not find a pinned Preview matching the candidate Scrapper inputs."
     )
-
-
-@lru_cache(maxsize=1)
-def preview_for_release(sha: str, base: str) -> tuple[str, str]:
-    return resolve_preview(sha, allow_reuse=equivalent_inputs(base, sha))
 
 
 def active_production_revision(sha: str, allow_reuse: bool) -> str:
@@ -131,9 +123,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.target == "preview":
         candidate = os.environ["CANDIDATE_SHA"]
-        endpoint, revision = preview_for_release(
-            candidate, os.environ.get("BASE_SHA", "")
-        )
+        endpoint, revision = resolve_preview(candidate)
         verify_credentials(
             endpoint, revision, os.environ.get("SERVER__SCRAPPER_API_TOKEN", "")
         )
