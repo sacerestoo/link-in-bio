@@ -271,9 +271,9 @@ needed.
   retry the commit.
 - Do not push directly to `main`. A verified release PR is the production
   release decision. Automatic production deploys remain off until the required
-  `Deploy staging server` and `Verify Scrapper Preview` checks protect `main`
-  and the dedicated production migrator has been validated against the existing
-  journal.
+  `Verify staging and migration approval` and `Verify Scrapper Preview` checks
+  protect `main` and the dedicated production migrator has been validated
+  against the existing journal.
 - The production workflow runs pending migrations before any Worker deployment.
   Use Doppler `foundly/prd` with `ROOT__PRODUCTION_DATABASE_URL` for the scoped
   `foundly_production_ddl` role. Never substitute the app account or the staging
