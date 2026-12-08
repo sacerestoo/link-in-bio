@@ -67,6 +67,7 @@ describe("PATCH /v1/pages/:handle Bento link metadata", () => {
           bio: null,
           imageKey: null,
           imageCrop: null,
+          updatedAt: new Date(),
           bento: save.bento?.upserts ?? [],
         }),
     );

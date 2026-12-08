@@ -22,7 +22,8 @@ type PageProfileInfo = Pick<
   PageRecord,
   "userId" | "handle" | "name" | "bio" | "imageKey" | "imageCrop"
 >;
-type PageInfo = PageProfileInfo & { bento: BentoItem[] };
+type PageInfo = PageProfileInfo &
+  Pick<PageRecord, "updatedAt"> & { bento: BentoItem[] };
 
 export type PageViolation =
   | "not-found"
@@ -130,6 +131,7 @@ export const findPageInfoByHandle = async (
         bio: pages.bio,
         imageKey: pages.imageKey,
         imageCrop: pages.imageCrop,
+        updatedAt: pages.updatedAt,
       },
       bento: {
         id: bentoItems.id,
@@ -211,6 +213,7 @@ export const savePageForUser = async (
           bio: pages.bio,
           imageKey: pages.imageKey,
           imageCrop: pages.imageCrop,
+          updatedAt: pages.updatedAt,
         })
         .from(pages)
         .where(and(eq(pages.userId, userId), eq(pages.handle, handle)))
@@ -258,6 +261,7 @@ export const savePageForUser = async (
             bio: pages.bio,
             imageKey: pages.imageKey,
             imageCrop: pages.imageCrop,
+            updatedAt: pages.updatedAt,
           });
 
         if (pageAfterUpdate === undefined)
@@ -273,6 +277,7 @@ export const savePageForUser = async (
         bio: updatedPage.bio,
         imageKey: updatedPage.imageKey,
         imageCrop: updatedPage.imageCrop,
+        updatedAt: updatedPage.updatedAt,
         bento: [...savedItems],
       };
     });
