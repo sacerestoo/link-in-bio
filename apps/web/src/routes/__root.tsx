@@ -19,6 +19,8 @@ const title = "Foundly: Visual Link in Bio & Personal Website on Your Domain";
 const description =
   "Foundly is a free link in bio that works like a personal website. Arrange links, photos, videos, and places in one bento-style page and use your own domain.";
 
+const ogImage = "https://cdn.foundly.cc/og/og-v2.jpg";
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -41,6 +43,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:description", content: description },
         { property: "og:site_name", content: "Foundly" },
         { property: "og:type", content: "website" },
+        { property: "og:image", content: ogImage },
+        { property: "og:image:width", content: "1734" },
+        { property: "og:image:height", content: "907" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: ogImage },
       ],
       links: [
         {

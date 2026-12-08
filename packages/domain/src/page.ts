@@ -133,6 +133,7 @@ export const pageResponseSchema = v.pipe(
   v.object({
     ...pageSchema.entries,
     isOwner: v.boolean(),
+    updatedAt: v.pipe(v.string(), v.isoTimestamp()),
     bento: v.array(bentoItemResponseSchema),
   }),
   v.check(

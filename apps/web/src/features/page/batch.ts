@@ -96,6 +96,7 @@ export const applyPageSaveRequest = (
   imageKey: page.imageKey,
   imageCrop: page.imageCrop,
   isOwner: page.isOwner,
+  updatedAt: page.updatedAt,
   bento:
     request.bento === undefined
       ? page.bento

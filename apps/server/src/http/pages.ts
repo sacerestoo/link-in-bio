@@ -153,10 +153,11 @@ export const pagesRoute = new Hono<{
         if (page === undefined)
           throw new PageError("not-found", "Page not found");
 
-        const { userId: ownerId, ...pageInfo } = page;
+        const { userId: ownerId, updatedAt, ...pageInfo } = page;
         return c.json(
           v.parse(pageResponseSchema, {
             ...pageInfo,
+            updatedAt: updatedAt.toISOString(),
             isOwner: ownerId === userId,
           }),
         );
@@ -266,10 +267,11 @@ export const pagesRoute = new Hono<{
           );
         }
 
-        const { userId: ownerId, ...pageInfo } = savedPage;
+        const { userId: ownerId, updatedAt, ...pageInfo } = savedPage;
         return c.json(
           v.parse(pageResponseSchema, {
             ...pageInfo,
+            updatedAt: updatedAt.toISOString(),
             isOwner: ownerId === userId,
           }),
         );

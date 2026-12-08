@@ -430,9 +430,8 @@ delete a child's information or to stop its processing.
 
 ### Privacy officer
 
-Our privacy officer (개인정보 보호책임자) handles privacy questions, your
-requests, and complaints, and can be reached at
-[support@foundly.cc](mailto:support@foundly.cc).
+Our privacy officer handles privacy questions, your requests, and complaints,
+and can be reached at [support@foundly.cc](mailto:support@foundly.cc).
 
 - Role: Privacy Officer, Foundly
 - Email: [support@foundly.cc](mailto:support@foundly.cc)

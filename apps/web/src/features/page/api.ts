@@ -49,3 +49,13 @@ export const putProfileImage = async (
   });
   if (!response.ok) throw new Error("Could not upload the image. Try again.");
 };
+
+// Satori refuses to fetch localhost sources, so OG images inline photos as data URIs.
+export const getImageDataUri = async (url: string): Promise<string> => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Could not load the image.");
+  const type = response.headers.get("content-type") ?? "image/jpeg";
+  /* oxlint-disable-next-line boundary/no-raw-body-read -- Image bytes are not JSON, so there is no contract to parse. */
+  const bytes = Buffer.from(await response.arrayBuffer());
+  return `data:${type};base64,${bytes.toString("base64")}`;
+};

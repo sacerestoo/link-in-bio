@@ -22,6 +22,7 @@ import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
+import { Route as OgHandleRouteImport } from './routes/og/$handle'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsBillingRouteImport } from './routes/settings/billing'
 
@@ -89,6 +90,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OgHandleRoute = OgHandleRouteImport.update({
+  id: '/og/$handle',
+  path: '/og/$handle',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/og/$handle': typeof OgHandleRoute
   '/settings/billing': typeof SettingsBillingRoute
   '/blog/': typeof BlogIndexRoute
   '/settings/': typeof SettingsIndexRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/og/$handle': typeof OgHandleRoute
   '/settings/billing': typeof SettingsBillingRoute
   '/blog': typeof BlogIndexRoute
   '/settings': typeof SettingsIndexRoute
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/_auth/sign-in': typeof AuthSignInRoute
   '/_auth/sign-up': typeof AuthSignUpRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/og/$handle': typeof OgHandleRoute
   '/settings/billing': typeof SettingsBillingRoute
   '/blog/': typeof BlogIndexRoute
   '/settings/': typeof SettingsIndexRoute
@@ -163,6 +172,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/blog/$slug'
+    | '/og/$handle'
     | '/settings/billing'
     | '/blog/'
     | '/settings/'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/blog/$slug'
+    | '/og/$handle'
     | '/settings/billing'
     | '/blog'
     | '/settings'
@@ -195,6 +206,7 @@ export interface FileRouteTypes {
     | '/_auth/sign-in'
     | '/_auth/sign-up'
     | '/blog/$slug'
+    | '/og/$handle'
     | '/settings/billing'
     | '/blog/'
     | '/settings/'
@@ -211,6 +223,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  OgHandleRoute: typeof OgHandleRoute
   BlogIndexRoute: typeof BlogIndexRoute
 }
 
@@ -307,6 +320,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/og/$handle': {
+      id: '/og/$handle'
+      path: '/og/$handle'
+      fullPath: '/og/$handle'
+      preLoaderRoute: typeof OgHandleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings/': {
       id: '/settings/'
       path: '/'
@@ -363,6 +383,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   BlogSlugRoute: BlogSlugRoute,
+  OgHandleRoute: OgHandleRoute,
   BlogIndexRoute: BlogIndexRoute,
 }
 export const routeTree = rootRouteImport

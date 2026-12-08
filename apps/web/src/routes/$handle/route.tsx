@@ -19,11 +19,16 @@ import { Fragment } from "react";
 export const Route = createFileRoute("/$handle")({
   loader: async ({ context, params }) => {
     try {
-      const [routeState] = await Promise.all([
+      const [routeState, page] = await Promise.all([
         getPublicProfileRouteState(),
         context.queryClient.query(pageQueries.detail(params.handle)),
       ]);
-      return routeState;
+      return {
+        ...routeState,
+        ogImage: page.hasImage
+          ? `https://foundly.cc/og/${page.handle}?v=${Date.parse(page.updatedAt)}`
+          : undefined,
+      };
     } catch (error: unknown) {
       if (
         error instanceof Error &&
@@ -36,6 +41,17 @@ export const Route = createFileRoute("/$handle")({
       throw error;
     }
   },
+  head: ({ loaderData }) => ({
+    meta:
+      loaderData?.ogImage === undefined
+        ? []
+        : [
+            { property: "og:image", content: loaderData.ogImage },
+            { property: "og:image:width", content: "1200" },
+            { property: "og:image:height", content: "630" },
+            { name: "twitter:image", content: loaderData.ogImage },
+          ],
+  }),
   headers: () => ({ "Cache-Control": "private, no-store" }),
   component: ProfileRoute,
   notFoundComponent: NotFound,
