@@ -79,7 +79,7 @@ function ProfileRoute() {
         className={cn(
           "flex w-full flex-1 flex-col items-center justify-around page-wide:flex-row page-wide:items-stretch page-wide:overflow-visible",
           isPreview
-            ? "mt-10 mb-32 no-scrollbar h-[calc(100svh-10.5rem)] max-w-115 flex-none overflow-x-clip overflow-y-auto rounded-[3.3rem] bg-background shadow-large ring-1 ring-foreground/5 has-data-[image-crop-open=true]:overflow-y-hidden"
+            ? "mt-18 mb-32 no-scrollbar h-[calc(100svh-12.5rem)] max-w-115 flex-none overflow-x-clip overflow-y-auto rounded-[3.3rem] bg-background shadow-large has-data-[image-crop-open=true]:overflow-y-hidden"
             : undefined,
         )}
       >
