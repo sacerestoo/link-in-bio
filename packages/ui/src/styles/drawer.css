@@ -2,7 +2,7 @@
   --bleed: 3rem;
   position: relative;
   width: 100%;
-  overflow: hidden;
+  overflow: clip;
   background-color: var(--background);
 }
 
