@@ -46,6 +46,7 @@ type BentoEditorProps = Readonly<{
 
 type BentoEditorItemProps = Readonly<{
   item: BentoItem;
+  enterIndex: number | undefined;
   currentPreset: BentoSizePreset;
   children: ReactNode;
   onCommand: (command: BentoCommand) => void;
@@ -79,6 +80,7 @@ function applyBentoGridDrop(
 
 function BentoEditorItem({
   item,
+  enterIndex,
   currentPreset,
   children,
   onCommand,
@@ -87,7 +89,18 @@ function BentoEditorItem({
   const options = getBentoItemOptions({ item, onCommand });
 
   return (
-    <div className="h-full min-w-0">
+    <div
+      className={
+        enterIndex === undefined
+          ? "h-full min-w-0"
+          : "bento-item-enter h-full min-w-0"
+      }
+      style={
+        enterIndex === undefined
+          ? undefined
+          : { animationDelay: `${enterIndex * 100}ms` }
+      }
+    >
       {item.type === "map" ? (
         <BentoMapEditorFrame
           item={item}
@@ -136,6 +149,9 @@ function BentoEditorGrid({
   onCommand,
 }: BentoEditorGridProps): ReactElement {
   const [draggingItemId, setDraggingItemId] = useState<string>();
+  const [mountedItemIds] = useState(
+    () => new Set(items.map((item) => item.id)),
+  );
   const width = getBentoGridWidth(mode);
   const layout = mapBentoItemsToGridLayout(items, mode);
   const placeholderRadius = getPlaceholderRadius(items, draggingItemId, mode);
@@ -177,10 +193,11 @@ function BentoEditorGrid({
             applyBentoGridDrop(items, mode, args[0], onCommand);
           }}
         >
-          {items.map((item) => (
+          {items.map((item, index) => (
             <div key={item.id}>
               <BentoEditorItem
                 item={item}
+                enterIndex={mountedItemIds.has(item.id) ? index : undefined}
                 currentPreset={item.layouts[mode].preset}
                 onCommand={onCommand}
                 onApplyPreset={(preset) => {
