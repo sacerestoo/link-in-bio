@@ -1,5 +1,4 @@
 import type { AuthRouteChangeHandler } from "@/lib/auth-types";
-import { Dialog, DialogContent } from "@foundly/ui/components/dialog";
 import { Drawer, DrawerContent } from "@foundly/ui/components/drawer";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
@@ -10,7 +9,7 @@ import {
   type ReactElement,
 } from "react";
 
-function AuthDialogSizeTransition({
+function AuthDrawerSizeTransition({
   children,
 }: Readonly<{ children: ReactElement }>): ReactElement {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -36,10 +35,15 @@ function AuthDialogSizeTransition({
 
   return (
     <div
-      className="overflow-hidden transition-[height] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+      className="max-h-[calc(100dvh-6rem)] overflow-hidden transition-[height] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
       style={{ height }}
     >
-      <div ref={contentRef}>{children}</div>
+      <div
+        ref={contentRef}
+        className="max-h-[calc(100dvh-6rem)] overflow-y-auto"
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -53,7 +57,6 @@ function withoutAuthDialogState<TState extends object>(state: TState): TState {
 type AuthRouteDialogSurfaceProps = Readonly<{
   accessibleName: string;
   authForm: ReactElement;
-  isMobile: boolean;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
 }>;
@@ -61,34 +64,22 @@ type AuthRouteDialogSurfaceProps = Readonly<{
 export function AuthRouteDialogSurface({
   accessibleName,
   authForm,
-  isMobile,
   isOpen,
   onOpenChange,
 }: AuthRouteDialogSurfaceProps): ReactElement {
-  const Surface = isMobile ? Drawer : Dialog;
-
   return (
-    <Surface
+    <Drawer
       open={isOpen}
+      overlayClassName="bg-black/20 dark:bg-black/30"
       onOpenChange={onOpenChange}
     >
-      {isMobile ? (
-        <DrawerContent
-          aria-label={accessibleName}
-          className="rounded-t-5xl!"
-        >
-          <div className="min-h-0 flex-1 overflow-y-auto">{authForm}</div>
-        </DrawerContent>
-      ) : (
-        <DialogContent
-          showCloseButton={false}
-          aria-label={accessibleName}
-          className="max-h-[calc(100svh-2rem)] overflow-y-auto p-0"
-        >
-          <AuthDialogSizeTransition>{authForm}</AuthDialogSizeTransition>
-        </DialogContent>
-      )}
-    </Surface>
+      <DrawerContent
+        aria-label={accessibleName}
+        className="rounded-t-5xl!"
+      >
+        <AuthDrawerSizeTransition>{authForm}</AuthDrawerSizeTransition>
+      </DrawerContent>
+    </Drawer>
   );
 }
 

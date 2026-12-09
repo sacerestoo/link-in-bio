@@ -49,16 +49,18 @@ export default function HandleForm({
         }}
         value={handleInput}
       />
-      <Button
-        className="w-full rounded-full"
-        disabled={checking || checkedHandle !== handleInput}
-        pending={checking}
-        type="submit"
-        variant="outline"
-        size="lg"
-      >
-        Continue
-      </Button>
+      <div className="text-right">
+        <Button
+          className="w-32! border-brand-green bg-brand-green text-base text-primary-foreground shadow-sm hover:bg-brand-green/90! hover:text-primary-foreground! focus-visible:bg-brand-green/90!"
+          disabled={checking || checkedHandle !== handleInput}
+          pending={checking}
+          type="submit"
+          variant="ghost"
+          size="xl"
+        >
+          Create
+        </Button>
+      </div>
     </form>
   );
 }

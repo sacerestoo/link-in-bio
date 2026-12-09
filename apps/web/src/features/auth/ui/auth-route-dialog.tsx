@@ -15,15 +15,7 @@ import {
 } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { overlay } from "overlay-kit";
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactElement,
-} from "react";
-
-const authDrawerMediaQuery = "(max-width: 639px)";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 
 type AuthRouteDialogProps<
   TPageData extends Readonly<{ handle: string }> | null,
@@ -31,30 +23,6 @@ type AuthRouteDialogProps<
 > = Readonly<{
   myPageQuery: UseQueryOptions<TPageData, Error, TPageData, TQueryKey>;
 }>;
-
-function subscribeToAuthDrawerViewport(onStoreChange: () => void): () => void {
-  const query = window.matchMedia(authDrawerMediaQuery);
-  query.addEventListener("change", onStoreChange);
-  return () => {
-    query.removeEventListener("change", onStoreChange);
-  };
-}
-
-function getAuthDrawerViewport(): boolean {
-  return window.matchMedia(authDrawerMediaQuery).matches;
-}
-
-function getServerAuthDrawerViewport(): boolean {
-  return false;
-}
-
-function useIsMobileAuthViewport(): boolean {
-  return useSyncExternalStore(
-    subscribeToAuthDrawerViewport,
-    getAuthDrawerViewport,
-    getServerAuthDrawerViewport,
-  );
-}
 
 export default function AuthRouteDialog<
   TPageData extends Readonly<{ handle: string }> | null,
@@ -78,8 +46,6 @@ export default function AuthRouteDialog<
     isPageCheckResolved &&
     !myPage.isFetching &&
     (myPage.data === null || myPage.isError);
-  const isMobile = useIsMobileAuthViewport();
-
   useEffect(() => {
     if (
       !isAuthMasked ||
@@ -125,17 +91,14 @@ export default function AuthRouteDialog<
       unmountTimeout.current = undefined;
     }
     overlay.close(currentOverlayId);
-    unmountTimeout.current = window.setTimeout(
-      () => {
-        overlay.unmount(currentOverlayId);
-        if (overlayId.current === currentOverlayId) {
-          overlayId.current = undefined;
-        }
-        unmountTimeout.current = undefined;
-      },
-      isMobile ? 500 : 200,
-    );
-  }, [isAuthDialogEnabled, isMobile]);
+    unmountTimeout.current = window.setTimeout(() => {
+      overlay.unmount(currentOverlayId);
+      if (overlayId.current === currentOverlayId) {
+        overlayId.current = undefined;
+      }
+      unmountTimeout.current = undefined;
+    }, 500);
+  }, [isAuthDialogEnabled]);
 
   return null;
 }
@@ -150,7 +113,6 @@ function AuthRouteDialogOverlay({
   const maskedLocation = useLocation({
     select: (location) => location.maskedLocation,
   });
-  const isMobile = useIsMobileAuthViewport();
   const mode: AuthMode | undefined =
     maskedLocation?.pathname === "/sign-in"
       ? "sign-in"
@@ -199,7 +161,6 @@ function AuthRouteDialogOverlay({
     <AuthRouteDialogSurface
       accessibleName={accessibleName}
       authForm={authForm}
-      isMobile={isMobile}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
     />

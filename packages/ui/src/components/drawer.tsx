@@ -5,6 +5,7 @@ import * as React from "react";
 type DrawerContextProps = {
   hasSnapPoints: boolean;
   modal: DrawerPrimitive.Root.Props["modal"];
+  overlayClassName?: string;
   showSwipeHandle: boolean;
   swipeDirection: NonNullable<DrawerPrimitive.Root.Props["swipeDirection"]>;
 };
@@ -23,12 +24,14 @@ function useDrawer(): DrawerContextProps {
 
 function Drawer({
   modal = true,
+  overlayClassName,
   showSwipeHandle = true,
   snapPoints,
   swipeDirection = "down",
   ...props
 }: Readonly<
   DrawerPrimitive.Root.Props & {
+    overlayClassName?: string;
     showSwipeHandle?: boolean;
   }
 >): React.ReactElement {
@@ -38,10 +41,11 @@ function Drawer({
     (): DrawerContextProps => ({
       hasSnapPoints,
       modal,
+      overlayClassName,
       showSwipeHandle,
       swipeDirection,
     }),
-    [hasSnapPoints, modal, showSwipeHandle, swipeDirection],
+    [hasSnapPoints, modal, overlayClassName, showSwipeHandle, swipeDirection],
   );
 
   return (
@@ -162,14 +166,23 @@ function DrawerContent({
   children,
   ...props
 }: Readonly<DrawerPrimitive.Popup.Props>): React.ReactElement {
-  const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer();
+  const {
+    hasSnapPoints,
+    modal,
+    overlayClassName,
+    showSwipeHandle,
+    swipeDirection,
+  } = useDrawer();
   const swipeAxis =
     swipeDirection === "down" || swipeDirection === "up" ? "y" : "x";
 
   return (
     <DrawerPortal data-slot="drawer-portal">
       {modal === true && (
-        <DrawerOverlay data-snap-points={hasSnapPoints ? "" : undefined} />
+        <DrawerOverlay
+          className={overlayClassName}
+          data-snap-points={hasSnapPoints ? "" : undefined}
+        />
       )}
       <DrawerPrimitive.Viewport
         data-slot="drawer-viewport"

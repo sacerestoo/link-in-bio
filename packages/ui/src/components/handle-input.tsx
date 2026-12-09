@@ -65,7 +65,7 @@ function HandleInputControl({
   onChange: (value: string) => void;
 }>): ReactNode {
   return (
-    <InputGroup size="lg">
+    <InputGroup size="2xl">
       <InputGroupInput
         autoCapitalize="none"
         autoComplete="off"

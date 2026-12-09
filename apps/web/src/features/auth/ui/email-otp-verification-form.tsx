@@ -125,9 +125,9 @@ function UseDifferentEmailButton({
 }: Readonly<{ onClick: () => void }>): ReactNode {
   return (
     <Button
-      className="-mx-2 text-[13px] font-normal text-muted-foreground"
+      className="text-base text-muted-foreground"
       onClick={onClick}
-      size="default"
+      size="xl"
       type="button"
       variant="ghost"
     >
@@ -154,23 +154,24 @@ function VerificationActions({
   return (
     <Field className="gap-4 pb-6">
       <Button
-        className="w-full rounded-full font-normal"
+        className="border-brand-green bg-brand-green px-6 text-base text-primary-foreground shadow-sm hover:bg-brand-green/90! hover:text-primary-foreground! focus-visible:bg-brand-green/90!"
         disabled={!canVerify || isSigningIn}
         onClick={onVerify}
         pending={isSigningIn}
-        size="lg"
+        size="xl"
         type="button"
-        variant="outline"
+        variant="ghost"
       >
         Verify code
       </Button>
-      <div className="flex flex-row items-center justify-between gap-0">
+
+      <div className="flex flex-col items-end gap-0">
         <Button
-          className="-mx-2 text-[13px] font-normal text-muted-foreground"
+          className="text-base text-muted-foreground"
           disabled={isSending}
           onClick={onResend}
           pending={isSending}
-          size="default"
+          size="xl"
           type="button"
           variant="ghost"
         >
