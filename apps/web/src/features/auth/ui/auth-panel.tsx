@@ -24,31 +24,36 @@ function SignUpLink({
   const nextMode = isSignUp ? "sign-in" : "sign-up";
 
   return (
-    <p className="mt-2 p-3 pb-5 text-center text-xs text-muted-foreground">
-      {isSignUp ? "Already have an account? " : "Don't have an account? "}
-      <Link
-        className="text-brand underline-offset-2 hover:underline"
-        to={to}
-        search={{ redirectTo }}
-        preload={false}
-        onClick={(event) => {
-          if (
-            onAuthRouteChange === undefined ||
-            event.button !== 0 ||
-            event.metaKey ||
-            event.ctrlKey ||
-            event.shiftKey ||
-            event.altKey
-          ) {
-            return;
-          }
-          event.preventDefault();
-          onAuthRouteChange(nextMode);
-        }}
+    <div className="mx-6 mt-2 pb-5 text-right text-muted-foreground">
+      <Button
+        variant={"ghost"}
+        size={"xl"}
+        className={"w-32! text-base"}
+        render={
+          <Link
+            to={to}
+            search={{ redirectTo }}
+            preload={false}
+            onClick={(event) => {
+              if (
+                onAuthRouteChange === undefined ||
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+              ) {
+                return;
+              }
+              event.preventDefault();
+              onAuthRouteChange(nextMode);
+            }}
+          />
+        }
       >
-        {isSignUp ? "Sign in" : "Register"}
-      </Link>
-    </p>
+        {isSignUp ? "or sign in" : "or register"}
+      </Button>
+    </div>
   );
 }
 
@@ -60,12 +65,12 @@ function SocialProviderButtons({
   onSignIn: (provider: SocialProvider) => void;
 }>): ReactNode {
   return (
-    <div className="grid grid-cols-3 gap-1">
+    <div className="grid grid-cols-1 grid-rows-3 gap-1">
       {socialProviders.map((provider) => (
         <Button
           key={provider.id}
           aria-label={provider.label}
-          className="w-full rounded-md font-normal"
+          className="w-full"
           disabled={pendingProvider !== undefined}
           pending={pendingProvider === provider.id}
           onClick={() => {
@@ -73,7 +78,7 @@ function SocialProviderButtons({
           }}
           type="button"
           variant="outline"
-          size="lg"
+          size="2xl"
         >
           <img
             alt=""
@@ -188,19 +193,19 @@ function AuthStartStage({
           onInvalidInitialHandle={onInvalidInitialHandle}
         />
       ) : (
-        <div className="mx-6 flex flex-col gap-4">
-          <EmailOtpForm onOtpSent={onOtpSent} />
-
-          <div className="flex items-center gap-3">
-            <div className="h-[0.5px] flex-1 bg-border" />
-            <p className="text-[13px] text-muted-foreground/40">or</p>
-            <div className="h-[0.5px] flex-1 bg-border" />
-          </div>
-
+        <div className="mx-6 flex flex-col gap-6">
           <SocialProviderButtons
             onSignIn={onSignIn}
             pendingProvider={pendingProvider}
           />
+          <EmailOtpForm onOtpSent={onOtpSent} />
+
+          {/*<div className="flex items-center gap-3">
+            <div className="h-[0.5px] flex-1 bg-border" />
+            <p className="text-[13px] text-muted-foreground/40">or</p>
+            <div className="h-[0.5px] flex-1 bg-border" />
+          </div>*/}
+
           <StagingTestLoginButton
             mode={mode}
             redirectTo={redirectTo}

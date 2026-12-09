@@ -33,7 +33,7 @@
     "canvas-confetti": "^1.9.4",
     "cuer": "^0.0.4",
     "es-toolkit": "catalog:",
-    "hono": "^4.13.18",
+    "hono": "^5.0.0",
     "lucide-react": "^1.72.0",
     "mapbox-gl": "^3.27.0",
     "motion": "^14.6.0",

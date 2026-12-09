@@ -1,4 +1,4 @@
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 import { HTTPException } from "hono/http-exception";
 import { getAuth, type Auth } from "./auth";
 import { isServerDevelopment, type ServerBindings } from "./env";
@@ -18,7 +18,7 @@ type OptionalSessionEnv = {
 const readSession = (headers: Headers, bindings: ServerBindings) =>
   getAuth(bindings).api.getSession({ headers });
 
-export const requireSession = createMiddleware<SessionEnv>(async (c, next) => {
+export const requireSession = defineMiddleware<SessionEnv>(async (c, next) => {
   const session = await readSession(c.req.raw.headers, c.env);
   if (session === null)
     throw new HTTPException(401, { message: "Unauthorized" });
@@ -27,7 +27,7 @@ export const requireSession = createMiddleware<SessionEnv>(async (c, next) => {
   await next();
 });
 
-export const requireSessionUnlessDevelopment = createMiddleware<{
+export const requireSessionUnlessDevelopment = defineMiddleware<{
   Bindings: ServerBindings;
 }>(async (c, next) => {
   if (isServerDevelopment()) {
@@ -41,7 +41,7 @@ export const requireSessionUnlessDevelopment = createMiddleware<{
   await next();
 });
 
-export const optionalSession = createMiddleware<OptionalSessionEnv>(
+export const optionalSession = defineMiddleware<OptionalSessionEnv>(
   async (c, next) => {
     c.set("session", await readSession(c.req.raw.headers, c.env));
     await next();

@@ -34,7 +34,7 @@ function EmailField({
       </FieldLabel>
       <Input
         autoComplete="off"
-        className="text-sm"
+        className="rounded-xl text-sm"
         id="email"
         name="email"
         onChange={(event) => {
@@ -42,7 +42,7 @@ function EmailField({
         }}
         placeholder="Email"
         required
-        size="lg"
+        size="2xl"
         type="email"
         value={email}
       />
@@ -95,19 +95,19 @@ export default function EmailOtpForm({
         void submit(event, email);
       }}
     >
-      <FieldGroup className="flex flex-row items-center gap-2.5">
+      <FieldGroup className="flex flex-col items-center gap-2.5">
         <EmailField
           email={email}
           errorMessage={errorMessage}
           onChange={setEmail}
         />
-        <Field className="w-fit shrink-0">
+        <Field className="items-end">
           <Button
-            className="w-fit rounded-full font-normal"
+            className="w-32! border-brand-green bg-brand-green text-base font-medium text-primary-foreground shadow-xs hover:bg-brand-green/90! hover:text-primary-foreground! focus-visible:bg-brand-green/90!"
             pending={isPending}
-            size="lg"
+            size="xl"
             type="submit"
-            variant="outline"
+            variant="ghost"
           >
             Send code
           </Button>
