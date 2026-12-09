@@ -31,7 +31,7 @@
     "aws4fetch": "^1.0.20",
     "better-auth": "catalog:",
     "evlog": "catalog:",
-    "hono": "^4.13.18",
+    "hono": "^5.0.0",
     "valibot": "catalog:"
   },
   "devDependencies": {
