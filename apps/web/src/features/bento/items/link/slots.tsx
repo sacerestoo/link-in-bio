@@ -13,12 +13,15 @@ import Heart from "lucide-react/icons/heart";
 import Triangle from "lucide-react/icons/triangle";
 import type { BentoCommand } from "../../commands";
 import type { BentoLinkItem } from "./commands";
+import type { LinkMediaPreset } from "./types";
 import { usePreviewLinkImage } from "../../hooks/use-preview-link-image";
 import { useUploadLinkPreviewImage } from "../../hooks/use-upload-link-preview-image";
+import { GithubContributionGraph } from "./github-contribution-graph";
 import { ImageControls } from "./image-controls";
 
 type MediaContext = Readonly<{
   item: BentoLinkItem;
+  preset: LinkMediaPreset;
   isEditing: boolean;
   imageLocked: boolean;
   handle?: Handle;
@@ -123,29 +126,15 @@ function ImagesMedia({
 
 function GraphMedia({
   media: { graph },
+  preset,
   className,
 }: GraphMediaProps): ReactElement {
   return (
-    <div
-      role="img"
-      aria-label={`${graph.total_contributions} contributions`}
-      className={cn(
-        "image-outline relative min-h-0 min-w-0 overflow-hidden rounded-lg bg-black/2.5 p-2",
-        className,
-      )}
-    >
-      <div className="grid size-full grid-flow-col grid-rows-7 gap-px">
-        {graph.weeks.flatMap((week, weekIndex) =>
-          week.days.map((day) => (
-            <div
-              key={`${weekIndex}-${day.weekday}`}
-              className="min-h-0 min-w-0 rounded-[1px]"
-              style={{ backgroundColor: day.color }}
-            />
-          )),
-        )}
-      </div>
-    </div>
+    <GithubContributionGraph
+      graph={graph}
+      preset={preset}
+      className={className}
+    />
   );
 }
 

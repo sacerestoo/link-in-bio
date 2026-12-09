@@ -23,6 +23,7 @@ export function PortraitLinkContent({
     >
       <MediaSlot
         media={view.media}
+        preset="portrait"
         imageLocked={view.imageLocked}
         item={item}
         isEditing={isEditing}

@@ -37,8 +37,8 @@ const LINK_TITLE_LAYOUTS: Partial<
     editor: "overflow-hidden",
     wrap: "off",
   },
-  portrait: { content: "h-full leading-4.5" },
-  squareLarge: { content: "h-full leading-4.5" },
+  portrait: { content: "h-full leading-[18.5px]" },
+  squareLarge: { content: "h-full leading-[18.5px]" },
 };
 
 function getLinkTitle(item: LinkItem): string {

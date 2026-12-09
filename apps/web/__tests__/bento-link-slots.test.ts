@@ -33,6 +33,7 @@ describe("MediaSlot and ActionSlot", () => {
     const { container: mediaContainer } = render(
       createElement(MediaSlot, {
         item: createLink(),
+        preset: "squareLarge",
         isEditing: false,
         imageLocked: false,
       }),
