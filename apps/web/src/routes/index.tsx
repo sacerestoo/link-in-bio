@@ -3,6 +3,9 @@ import { PublicHeader } from "@/features/app-shell/ui/public-header";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    links: [{ rel: "canonical", href: "https://foundly.cc/" }],
+  }),
   component: HomePage,
 });
 

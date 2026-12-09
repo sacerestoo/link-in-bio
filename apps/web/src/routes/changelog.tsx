@@ -3,7 +3,10 @@ import { PublicHeader } from "@/features/app-shell/ui/public-header";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/changelog")({
-  head: () => ({ meta: [{ title: "Changelog | Foundly" }] }),
+  head: () => ({
+    meta: [{ title: "Changelog | Foundly" }],
+    links: [{ rel: "canonical", href: "https://foundly.cc/changelog" }],
+  }),
   component: ChangelogPage,
 });
 

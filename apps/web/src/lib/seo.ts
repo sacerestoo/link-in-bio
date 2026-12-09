@@ -20,6 +20,15 @@ const escapeXml = (value: string) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;");
 
+/** Permanent redirect from `/path/` to the canonical slashless `/path`. */
+export const trailingSlashRedirect = (url: URL) =>
+  url.pathname.length > 1 && url.pathname.endsWith("/")
+    ? Response.redirect(
+        `${url.origin}${url.pathname.replace(/\/+$/u, "") || "/"}${url.search}`,
+        308,
+      )
+    : null;
+
 export const robotsResponse = (url: URL) =>
   new Response(
     url.origin === site

@@ -1,5 +1,9 @@
 import { blogPosts } from "@/features/blog/blog-posts";
-import { robotsResponse, sitemapResponse } from "@/lib/seo";
+import {
+  robotsResponse,
+  sitemapResponse,
+  trailingSlashRedirect,
+} from "@/lib/seo";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 const production = new URL("https://foundly.cc/sitemap.xml");
@@ -66,5 +70,35 @@ describe("crawler endpoints", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("public, max-age=60");
     expect(await response.text()).toContain("<loc>https://foundly.cc/</loc>");
+  });
+});
+
+describe("trailing slash redirect", () => {
+  it("permanently redirects slash URLs to the slashless sitemap format", () => {
+    const response = trailingSlashRedirect(
+      new URL("https://foundly.cc/blog/bento-alternative/?ref=x"),
+    );
+    expect(response?.status).toBe(308);
+    expect(response?.headers.get("location")).toBe(
+      "https://foundly.cc/blog/bento-alternative?ref=x",
+    );
+  });
+
+  it("leaves the root and slashless URLs alone", () => {
+    expect(trailingSlashRedirect(new URL("https://foundly.cc/"))).toBeNull();
+    expect(
+      trailingSlashRedirect(new URL("https://foundly.cc/blog")),
+    ).toBeNull();
+  });
+
+  it("serves every sitemap URL slashless", async () => {
+    const response = await sitemapResponse(production, {
+      fetch: () => Promise.resolve(Response.json([])),
+    });
+    const locs = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/gu)];
+    expect(locs.length).toBeGreaterThan(0);
+    for (const [, loc] of locs) {
+      expect(trailingSlashRedirect(new URL(loc ?? ""))).toBeNull();
+    }
   });
 });
