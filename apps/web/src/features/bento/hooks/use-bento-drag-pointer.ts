@@ -1,5 +1,6 @@
 import type { EventCallback } from "react-grid-layout";
 import { useCallback, useEffect, useRef } from "react";
+import { useBentoDragTilt } from "./use-bento-drag-tilt";
 
 type PointerPoint = Readonly<{ x: number; y: number }>;
 
@@ -46,6 +47,7 @@ export const useBentoDragPointer = (): Readonly<{
 }> => {
   const dragStartRef = useRef<DragStartPosition | null>(null);
   const elementRef = useRef<HTMLElement | null>(null);
+  const tiltRef = useRef(useBentoDragTilt());
 
   const onDragStart = useCallback<EventCallback>((...args) => {
     const pointer = getPointerPoint(args[4]);
@@ -70,6 +72,7 @@ export const useBentoDragPointer = (): Readonly<{
       scaleY: grid.clientHeight > 0 ? gridRect.height / grid.clientHeight : 1,
     };
     elementRef.current = element;
+    tiltRef.current.start(element, pointer);
   }, []);
 
   const onDrag = useCallback<EventCallback>((...args) => {
@@ -93,11 +96,13 @@ export const useBentoDragPointer = (): Readonly<{
 
     element.style.translate = `${deltaX}px ${deltaY}px`;
     elementRef.current = element;
+    tiltRef.current.move(pointer);
   }, []);
 
   const onDragStop = useCallback<EventCallback>((...args) => {
     const element = args[5] ?? elementRef.current;
     if (element) clearPointerTracking(element);
+    tiltRef.current.stop();
     dragStartRef.current = null;
     elementRef.current = null;
   }, []);

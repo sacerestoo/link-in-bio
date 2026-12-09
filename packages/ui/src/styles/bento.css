@@ -156,15 +156,24 @@
   will-change: transform, translate;
 }
 
+.bento-layout .react-grid-item .bento-item-card {
+  transition:
+    translate 480ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 480ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 .bento-layout .react-grid-item.react-draggable-dragging .bento-item-card {
   box-shadow: var(--shadow-value-bento-item-dragging);
+  translate: 0 -8px;
+  transform: perspective(800px) rotateX(var(--bento-drag-rotate-x, 0deg))
+    rotateZ(var(--bento-drag-rotate-z, 0deg));
 }
 
 .bento-layout [data-bento-item-type="map"] .bento-item-card {
   transition:
-    translate 140ms ease-out,
+    translate 480ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 480ms cubic-bezier(0.23, 1, 0.32, 1),
     scale 140ms ease-out,
-    box-shadow 140ms ease-out,
     outline-color 140ms ease-out;
 }
 
@@ -178,12 +187,11 @@
   box-shadow: var(--shadow-value-extra-large);
   translate: 0 -8px;
   scale: 1.02;
-}
-
-.bento-layout
-  .react-grid-item.react-draggable-dragging:has([data-bento-item-type="map"])
-  .bento-item-card {
-  translate: 0 -8px;
+  transition:
+    translate 140ms ease-out,
+    scale 140ms ease-out,
+    box-shadow 140ms ease-out,
+    outline-color 140ms ease-out;
 }
 
 [data-bento-map-location-editing="true"]
@@ -215,14 +223,14 @@
   .bento-layout .react-grid-item,
   .bento-layout .react-grid-placeholder,
   .bento-layout .react-grid-item.react-draggable-dragging,
+  .bento-layout .react-grid-item .bento-item-card,
   .bento-layout .react-grid-item.react-draggable-dragging .bento-item-card {
     transition: none !important;
   }
 
-  .bento-layout
-    .react-grid-item.react-draggable-dragging:has([data-bento-item-type="map"])
-    .bento-item-card {
+  .bento-layout .react-grid-item.react-draggable-dragging .bento-item-card {
     translate: none;
+    transform: none;
   }
 
   .bento-layout.is-edit-mode
