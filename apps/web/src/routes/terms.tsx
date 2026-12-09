@@ -14,6 +14,7 @@ export const Route = createFileRoute("/terms")({
         content: "The terms that apply when you use Foundly.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://foundly.cc/terms" }],
   }),
   component: TermsPage,
 });

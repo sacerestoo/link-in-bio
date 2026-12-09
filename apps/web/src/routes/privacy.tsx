@@ -14,6 +14,7 @@ export const Route = createFileRoute("/privacy")({
         content: "How Foundly collects, uses, and protects your information.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://foundly.cc/privacy" }],
   }),
   component: PrivacyPage,
 });
