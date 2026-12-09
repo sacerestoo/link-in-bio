@@ -14,7 +14,8 @@ import ProfileFooter from "@/features/page/ui/profile-footer";
 import { PermissionGate } from "@foundly/ui/components/permission-gate";
 import { cn } from "@foundly/ui/lib/utils";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 export const Route = createFileRoute("/$handle")({
   loader: async ({ context, params }) => {
@@ -94,6 +95,7 @@ function ProfileRoute() {
                     <Profile handle={page.handle} />
                     <div
                       aria-hidden={!isModeResolved}
+                      data-mode-pending={isModeResolved ? undefined : true}
                       className={cn(
                         "flex w-full flex-1 flex-col page-wide:w-max page-wide:min-w-4xl page-wide:flex-none",
                         isModeResolved ? undefined : "invisible",
@@ -107,13 +109,15 @@ function ProfileRoute() {
                       />
                     </div>
                   </div>
-                  <aside className="fixed bottom-0 left-1/2 z-100006 w-max -translate-x-1/2 page-wide:bottom-0">
-                    <BentoAddToolbar
-                      handle={page.handle}
-                      items={draft.bento}
-                      onItemsChange={draft.setBento}
-                    />
-                  </aside>
+                  <BodyPortal enabled={isModeResolved}>
+                    <aside className="fixed bottom-0 left-1/2 z-10 w-max -translate-x-1/2 page-wide:bottom-0">
+                      <BentoAddToolbar
+                        handle={page.handle}
+                        items={draft.bento}
+                        onItemsChange={draft.setBento}
+                      />
+                    </aside>
+                  </BodyPortal>
                 </Fragment>
               )}
             />
@@ -123,6 +127,7 @@ function ProfileRoute() {
               <Profile handle={handle} />
               <div
                 aria-hidden={!isModeResolved}
+                data-mode-pending={isModeResolved ? undefined : true}
                 className={cn(
                   "flex w-full flex-1 flex-col page-wide:w-max page-wide:min-w-4xl page-wide:flex-none",
                   isModeResolved ? undefined : "invisible",
@@ -133,7 +138,7 @@ function ProfileRoute() {
                   mode={activeMode}
                 />
               </div>
-              <aside className="fixed bottom-18 left-1/2 z-40 w-max -translate-x-1/2 page-wide:bottom-8 page-wide:hidden">
+              <aside className="fixed bottom-8 left-1/2 z-40 w-max -translate-x-1/2 page-wide:bottom-8 page-wide:hidden">
                 <CreateYoursLink />
               </aside>
             </Fragment>
@@ -152,4 +157,12 @@ function ProfileRoute() {
       />
     </div>
   );
+}
+
+/* Fixed bars live outside the drawer indent: its transform would make them position against the whole page. */
+function BodyPortal({
+  enabled,
+  children,
+}: Readonly<{ enabled: boolean; children: ReactNode }>): ReactNode {
+  return enabled ? createPortal(children, document.body) : children;
 }

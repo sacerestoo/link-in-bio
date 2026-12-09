@@ -23,6 +23,7 @@ export function SquareLargeLinkContent({
     >
       <MediaSlot
         media={view.media}
+        preset="squareLarge"
         imageLocked={view.imageLocked}
         item={item}
         isEditing={isEditing}

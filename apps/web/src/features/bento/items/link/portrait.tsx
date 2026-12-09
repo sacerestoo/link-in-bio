@@ -23,12 +23,13 @@ export function PortraitLinkContent({
     >
       <MediaSlot
         media={view.media}
+        preset="portrait"
         imageLocked={view.imageLocked}
         item={item}
         isEditing={isEditing}
         handle={handle}
         onCommand={onCommand}
-        className="flex-2"
+        className="flex-3"
       />
       <div
         className={cn(

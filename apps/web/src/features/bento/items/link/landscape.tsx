@@ -23,6 +23,7 @@ export function LandscapeLinkContent({
     >
       <MediaSlot
         media={view.media}
+        preset="landscape"
         imageLocked={view.imageLocked}
         item={item}
         isEditing={isEditing}

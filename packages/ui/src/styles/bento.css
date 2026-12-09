@@ -302,13 +302,34 @@
   animation: bento-item-enter 800ms cubic-bezier(0.2, 1, 0.3, 1) backwards;
 }
 
-/* The route keeps the grid hidden (aria-hidden) until the layout mode is known. */
-[aria-hidden="true"] .bento-item-enter {
+/* Profile entrance: slower and longer settle than bento items. */
+@keyframes profile-enter-rise {
+  from {
+    translate: 0 24px;
+  }
+}
+
+@keyframes profile-enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Fade runs on a gentle curve so opacity does not jump to 1 with the fast start of the rise. */
+.bento-item-enter.profile-enter {
+  animation:
+    profile-enter-rise 1200ms cubic-bezier(0.16, 1, 0.3, 1) backwards,
+    profile-enter-fade 900ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+/* The route keeps the grid hidden until the layout mode is known. Not keyed on aria-hidden: modal drawers set it on the app root. */
+[data-mode-pending] .bento-item-enter {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bento-item-enter {
+  .bento-item-enter,
+  .bento-item-enter.profile-enter {
     animation: none;
   }
 }
