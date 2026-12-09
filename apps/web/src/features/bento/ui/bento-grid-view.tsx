@@ -32,10 +32,14 @@ export function BentoGridView({
           rowGap: grid.margin[1],
         }}
       >
-        {items.map((item) => (
+        {items.map((item, index) => (
           <div
             key={item.id}
-            style={getBentoGridItemStyle(item, mode)}
+            className="bento-item-enter"
+            style={{
+              ...getBentoGridItemStyle(item, mode),
+              animationDelay: `${index * 100}ms`,
+            }}
           >
             <BentoItemViewFrame
               item={item}
