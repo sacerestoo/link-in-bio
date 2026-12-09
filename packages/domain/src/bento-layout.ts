@@ -10,12 +10,12 @@ export const BENTO_COLUMNS_BY_MODE = {
 } as const satisfies Record<BentoLayoutMode, number>;
 
 export const BENTO_GRID_ROW_HEIGHT_BY_MODE = {
-  compact: 69,
+  compact: 77,
   wide: 69,
 } as const satisfies Record<BentoLayoutMode, number>;
 
 export const BENTO_GRID_MARGIN_BY_MODE = {
-  compact: [24, 40],
+  compact: [24, 24],
   wide: [40, 40],
 } satisfies Record<BentoLayoutMode, [number, number]>;
 
