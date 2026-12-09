@@ -322,8 +322,8 @@
     profile-enter-fade 900ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
 }
 
-/* The route keeps the grid hidden (aria-hidden) until the layout mode is known. */
-[aria-hidden="true"] .bento-item-enter {
+/* The route keeps the grid hidden until the layout mode is known. Not keyed on aria-hidden: modal drawers set it on the app root. */
+[data-mode-pending] .bento-item-enter {
   animation: none;
 }
 
