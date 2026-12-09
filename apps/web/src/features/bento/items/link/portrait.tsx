@@ -28,7 +28,7 @@ export function PortraitLinkContent({
         isEditing={isEditing}
         handle={handle}
         onCommand={onCommand}
-        className="flex-2"
+        className="flex-3"
       />
       <div
         className={cn(
