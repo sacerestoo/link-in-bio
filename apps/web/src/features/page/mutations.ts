@@ -13,7 +13,38 @@ import { mutationOptions } from "@tanstack/react-query";
 import * as v from "valibot";
 import { putProfileImage } from "./api";
 import { applyPageSaveRequest } from "./batch";
-import { pageQueries } from "./queries";
+import { customDomainQueries, pageQueries } from "./queries";
+
+export type CustomDomainAction = { hostname: string } | "check" | "disconnect";
+
+export const customDomainMutations = {
+  update: (handle: Handle) =>
+    mutationOptions({
+      mutationFn: async (input: CustomDomainAction) => {
+        const domain = api.v1.pages[":handle"]["custom-domain"];
+        const params = { param: { handle } };
+        if (input === "disconnect") {
+          await domain.$delete(params);
+          return null;
+        }
+        if (input === "check") return (await domain.check.$post(params)).json();
+        return (await domain.$post({ ...params, json: input })).json();
+      },
+      onSuccess: async (...args) => {
+        const [result, , , { client }] = args;
+        await client.cancelQueries({
+          queryKey: customDomainQueries.byHandle(handle),
+        });
+        if (result === null) {
+          await client.invalidateQueries({
+            queryKey: customDomainQueries.byHandle(handle),
+          });
+        } else {
+          client.setQueryData(customDomainQueries.byHandle(handle), result);
+        }
+      },
+    }),
+};
 
 type UpdatePageOptions = Readonly<{
   client?: ApiClient;

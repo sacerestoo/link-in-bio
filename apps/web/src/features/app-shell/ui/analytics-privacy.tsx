@@ -1,5 +1,6 @@
 "use client";
 
+import { isCustomDomainHost } from "@/lib/custom-domain-host";
 import {
   isAnalyticsConsentAvailable,
   migrateLegacyAnalyticsConsent,
@@ -19,7 +20,10 @@ type Snapshot = Choice | "undecided" | "unavailable";
 let consentChannel: BroadcastChannel | undefined;
 
 function readBrowserSnapshot(): Snapshot {
-  if (!isAnalyticsConsentAvailable()) {
+  if (
+    !isAnalyticsConsentAvailable() ||
+    isCustomDomainHost(window.location.hostname)
+  ) {
     return "unavailable";
   }
   return readAnalyticsConsent() ?? "undecided";

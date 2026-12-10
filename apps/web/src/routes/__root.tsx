@@ -12,6 +12,7 @@ import {
   HeadContent,
   Outlet,
   Scripts,
+  useMatch,
 } from "@tanstack/react-router";
 import stylesUrl from "../styles.css?url";
 
@@ -81,6 +82,11 @@ function RootComponent(): ReactNode {
 function RootDocument({
   children,
 }: Readonly<{ children: ReactNode }>): ReactNode {
+  const hasCustomProfile = useMatch({
+    from: "/",
+    shouldThrow: false,
+    select: ({ loaderData }) => loaderData !== null && loaderData !== undefined,
+  });
   return (
     <html lang="en">
       <head>
@@ -94,7 +100,7 @@ function RootDocument({
           }}
         />
         {children}
-        <AnalyticsPrivacy />
+        {hasCustomProfile !== true && <AnalyticsPrivacy />}
         <Scripts />
       </body>
     </html>

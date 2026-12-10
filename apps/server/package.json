@@ -19,6 +19,7 @@
     "typegen": "wrangler types --include-runtime=false"
   },
   "dependencies": {
+    "@foundly/cloudflare": "workspace:*",
     "@foundly/contracts": "workspace:*",
     "@foundly/db": "workspace:*",
     "@foundly/domain": "workspace:*",

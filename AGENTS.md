@@ -37,6 +37,7 @@ Vite+ (`vp`) monorepo on Bun workspaces (isolated linker), Node `>=22.18`.
 | `packages/db`           | Drizzle schema, repositories and client. Restricted to server and cron     |
 | `packages/domain`       | Business rules and schemas grouped by domain                               |
 | `packages/subscription` | Server-side Creem and subscription integrations                            |
+| `packages/cloudflare`   | Cloudflare API integrations shared by the server and Cron Workers          |
 | `packages/analytics`    | Browser analytics and consent storage; UI stays in the web app             |
 | `packages/contracts`    | API contracts, provider URL rules/resolver and icon URL construction       |
 | `packages/ui`           | shadcn components, `cn`, hooks and the Tailwind stylesheet                 |

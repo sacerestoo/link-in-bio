@@ -8,17 +8,18 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import * as v from "valibot";
 import { migrateStaging } from "./migrate-database.ts";
 import { assertNoSourceMaps } from "./sentry-artifacts.ts";
 import { prepareSentryArtifact } from "./sentry-upload.ts";
+import { readStagingSettings } from "./staging-settings.ts";
 import {
   keepExistingImagesSettings,
+  uploadedVersionId,
   verifyActiveVersion,
 } from "./verify-staging-version.ts";
 
-const root = fileURLToPath(new URL("../", import.meta.url));
+const root = join(import.meta.dir, "..");
 const stagingUrl = "https://staging.foundly.cc";
 const hyperdrive = "b645324e7cbe4a9c96e5ffddb23de57d";
 const workers = [
@@ -49,20 +50,7 @@ function run(
   if (result.status !== 0) throw new Error(`${command} failed.`);
 }
 
-function settings(
-  prefix: string,
-  keys: readonly string[],
-): Record<string, string> {
-  return Object.fromEntries(
-    keys.flatMap((key) => {
-      const value = process.env[`${prefix}__${key}`];
-      return value === undefined || value === "" ? [] : [[key, value]];
-    }),
-  );
-}
-
 type StageApp = (typeof workers)[number][0];
-
 function assertStagingConfig(app: StageApp, name: string, path: string): void {
   const config = v.parse(
     v.object({
@@ -181,6 +169,8 @@ function publishWorkers(temp: string): void {
       "upload",
       "--config",
       path,
+      "--name",
+      name,
       "--tag",
       tag,
     ];
@@ -197,9 +187,10 @@ function publishWorkers(temp: string): void {
           `SENTRY_RELEASE:foundly-${app}-staging@${process.env.GITHUB_SHA}`,
         );
     }
-    run("bunx", args, cloudflare);
-    // The staging custom domain was attached during bootstrap. Keep routing
-    // unchanged during releases so CI needs no zone-wide permission.
+    const receipt = join(temp, `${app}-upload.jsonl`);
+    run("bunx", args, { ...cloudflare, WRANGLER_OUTPUT_FILE_PATH: receipt });
+    const versionId = uploadedVersionId(readFileSync(receipt, "utf8"), name);
+    // Keep the bootstrap route unchanged so CI needs no zone-wide permission.
     run(
       "bunx",
       [
@@ -208,15 +199,15 @@ function publishWorkers(temp: string): void {
         "deploy",
         "--config",
         path,
-        "--version-tag",
-        tag,
+        "--version-id",
+        versionId,
         "--percentage",
         "100",
         "--yes",
       ],
       cloudflare,
     );
-    verifyActiveVersion(name, tag, root, cloudflare);
+    verifyActiveVersion(name, versionId, root, cloudflare);
   }
 }
 
@@ -227,10 +218,12 @@ async function main(): Promise<void> {
   ) {
     throw new Error("Staging deployment requires Doppler foundly/stg.");
   }
-  const server = settings("SERVER", [
+  const server = readStagingSettings("SERVER", [
     "SCRAPPER_API_TOKEN",
     "BETTER_AUTH_URL",
     "BETTER_AUTH_SECRET",
+    "CUSTOM_DOMAIN_CLOUDFLARE_ZONE_ID",
+    "CUSTOM_DOMAIN_CLOUDFLARE_API_TOKEN",
     "GOOGLE_CLIENT_ID",
     "GOOGLE_CLIENT_SECRET",
     "LINE_CLIENT_ID",
@@ -268,7 +261,7 @@ async function main(): Promise<void> {
   if (!server.RESEND_API_KEY?.trim() || !server.RESEND_FROM_EMAIL?.trim()) {
     throw new Error("Staging Resend sending settings are missing.");
   }
-  const web = settings(
+  const web = readStagingSettings(
     "WEB",
     [
       ["VITE_SENTRY_DSN", "VITE_R2_PUBLIC_URL", "VITE_MAPBOX_ACCESS_TOKEN"],

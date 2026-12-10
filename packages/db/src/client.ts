@@ -3,6 +3,7 @@ import { Pool } from "pg";
 import * as authSchema from "./schema/auth";
 import * as bentoItemsSchema from "./schema/bento-items";
 import * as bentoMediaAssetsSchema from "./schema/bento-media-assets";
+import * as customDomainsSchema from "./schema/custom-domains";
 import * as pagesSchema from "./schema/pages";
 
 // One entry per src/schema/<domain>.ts file; check:architecture fails when a
@@ -11,6 +12,7 @@ export const schema = {
   ...authSchema,
   ...bentoItemsSchema,
   ...bentoMediaAssetsSchema,
+  ...customDomainsSchema,
   ...pagesSchema,
 };
 

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import * as v from "valibot";
 import { cronEnvSchema } from "../apps/cron/src/env.ts";
-import { serverEnvSchema } from "../apps/server/src/env-schema.ts";
+import { serverEnvSchema } from "../apps/server/src/env.ts";
 import { tokenManagerEnvSchema } from "../apps/token-manager/src/env.ts";
 import { webEnvSchema } from "../apps/web/src/lib/env.ts";
 import { readDotenvEntries } from "./dotenv.ts";
@@ -10,6 +10,10 @@ const root = new URL("../", import.meta.url);
 const tokenManagerSettingNames = new Set(
   Object.keys(tokenManagerEnvSchema.entries),
 );
+const optionalCustomDomainSettings = new Set([
+  "CUSTOM_DOMAIN_CLOUDFLARE_ZONE_ID",
+  "CUSTOM_DOMAIN_CLOUDFLARE_API_TOKEN",
+]);
 const workerSettings = [
   {
     name: "web",
@@ -39,10 +43,11 @@ const workerSettings = [
 
 export const productionSecretKeys = {
   web: new Set(["SENTRY_AUTH_TOKEN"]),
-  cron: new Set(["SENTRY_DSN"]),
+  cron: new Set(["SENTRY_DSN", "CUSTOM_DOMAIN_CLOUDFLARE_API_TOKEN"]),
   server: new Set([
     "BETTER_AUTH_SECRET",
     "SCRAPPER_API_TOKEN",
+    "CUSTOM_DOMAIN_CLOUDFLARE_API_TOKEN",
     "GOOGLE_CLIENT_SECRET",
     "LINE_CLIENT_SECRET",
     "TWITTER_CLIENT_SECRET",
@@ -108,10 +113,11 @@ function validateSettingNames(
   settings: Record<string, unknown>,
   input: string,
   expectedNames: ReadonlySet<string>,
+  optionalNames?: ReadonlySet<string>,
 ): string[] {
   const errors: string[] = [];
   for (const key of expectedNames) {
-    if (!Object.hasOwn(settings, key)) {
+    if (!Object.hasOwn(settings, key) && optionalNames?.has(key) !== true) {
       errors.push(`${input} is missing setting: ${key}`);
     }
   }
@@ -151,6 +157,9 @@ function validateWorkerSettings(
     settings,
     worker.input,
     getExampleNames(worker.example),
+    worker.name === "server" || worker.name === "cron"
+      ? optionalCustomDomainSettings
+      : undefined,
   );
   const result = v.safeParse(worker.schema, settings);
   if (!result.success) {

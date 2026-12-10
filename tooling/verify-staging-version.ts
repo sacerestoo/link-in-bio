@@ -18,9 +18,30 @@ function readWrangler(
   return JSON.parse(result.stdout);
 }
 
+const versionUpload = v.object({
+  type: v.literal("version-upload"),
+  worker_name: v.string(),
+  version_id: v.pipe(v.string(), v.uuid()),
+});
+
+export function uploadedVersionId(output: string, name: string): string {
+  const uploads = output
+    .trim()
+    .split("\n")
+    .flatMap((line) => {
+      const event = v.safeParse(versionUpload, JSON.parse(line));
+      return event.success ? [event.output] : [];
+    });
+  const upload = uploads[0];
+  if (uploads.length !== 1 || upload?.worker_name !== name) {
+    throw new Error(`Expected one uploaded staging version for ${name}.`);
+  }
+  return upload.version_id;
+}
+
 export function verifyActiveVersion(
   name: string,
-  tag: string,
+  expectedVersionId: string,
   cwd: string,
   env: NodeJS.ProcessEnv,
 ): void {
@@ -36,15 +57,7 @@ export function verifyActiveVersion(
   if (deployment.versions.length !== 1 || active?.percentage !== 100) {
     throw new Error(`Expected one live staging version: ${name}.`);
   }
-  const version = v.parse(
-    v.object({ annotations: v.object({ "workers/tag": v.string() }) }),
-    readWrangler(
-      ["versions", "view", active.version_id, "--name", name],
-      cwd,
-      env,
-    ),
-  );
-  if (version.annotations["workers/tag"] !== tag) {
+  if (active.version_id !== expectedVersionId) {
     throw new Error(
       `Live staging version does not match this release: ${name}.`,
     );

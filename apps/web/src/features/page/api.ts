@@ -34,6 +34,16 @@ export const getPageInfoByHandle = async (
   return readJson(pageResponseSchema, response);
 };
 
+export const getPageInfoByCustomHostname = async (
+  hostname: string,
+  client: ApiClient,
+): Promise<PageResponse> => {
+  const response = await client.v1["custom-domains"].profile.$get({
+    query: { hostname },
+  });
+  return readJson(pageResponseSchema, response);
+};
+
 export const putProfileImage = async (
   uploadUrl: string,
   file: File,

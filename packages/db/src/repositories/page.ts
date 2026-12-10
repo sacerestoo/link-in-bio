@@ -7,13 +7,16 @@ import {
   and,
   asc,
   eq,
+  exists,
   isNull,
   notIlike,
   or,
   type InferSelectModel,
+  type SQL,
 } from "drizzle-orm";
 import type { Database } from "../client";
 import { bentoItems } from "../schema/bento-items";
+import { customDomains } from "../schema/custom-domains";
 import { pages } from "../schema/pages";
 import { listBentoItems, saveBentoBatch } from "./bento";
 
@@ -89,19 +92,6 @@ export const findOwnedPageId = async (
   return page?.id;
 };
 
-export const hasOwnedPage = async (
-  database: Database,
-  userId: string,
-  handle: string,
-): Promise<boolean> => {
-  const page = await database.query.pages.findFirst({
-    columns: { id: true },
-    where: (row, operators) =>
-      and(operators.eq(row.userId, userId), operators.eq(row.handle, handle)),
-  });
-  return page !== undefined;
-};
-
 export const findPageInfoByUserId = (
   database: Database,
   userId: string,
@@ -118,9 +108,9 @@ export const findPageInfoByUserId = (
     where: (page, { eq: equals }) => equals(page.userId, userId),
   });
 
-export const findPageInfoByHandle = async (
+const findPageInfo = async (
   database: Database,
-  handle: string,
+  condition: SQL,
 ): Promise<PageInfo | undefined> => {
   const rows = await database
     .select({
@@ -143,11 +133,9 @@ export const findPageInfoByHandle = async (
     })
     .from(pages)
     .leftJoin(bentoItems, eq(bentoItems.pageId, pages.id))
-    .where(eq(pages.handle, handle));
-
+    .where(condition);
   const firstRow = rows[0];
   if (firstRow === undefined) return undefined;
-
   return {
     ...firstRow.page,
     bento: rows.flatMap((row) =>
@@ -155,6 +143,29 @@ export const findPageInfoByHandle = async (
     ),
   };
 };
+
+export const findPageInfoByHandle = (database: Database, handle: string) =>
+  findPageInfo(database, eq(pages.handle, handle));
+
+export const findPageInfoByCustomHostname = (
+  database: Database,
+  hostname: string,
+) =>
+  findPageInfo(
+    database,
+    exists(
+      database
+        .select({ id: customDomains.id })
+        .from(customDomains)
+        .where(
+          and(
+            eq(customDomains.pageId, pages.id),
+            eq(customDomains.hostname, hostname),
+            eq(customDomains.status, "active"),
+          ),
+        ),
+    ),
+  );
 
 export const listSitemapPages = (database: Database) =>
   database

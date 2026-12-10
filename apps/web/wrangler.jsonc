@@ -8,14 +8,12 @@
   "placement": { "region": "aws:ap-southeast-1" },
   "main": "./src/server.ts",
   "routes": [{ "pattern": "foundly.cc", "custom_domain": true }],
-  // Prerendered pages are written as <path>/index.html. Serve them at the
-  // slashless URL the sitemap and canonical tags use. Slash URLs reach the Worker
-  // first (run_worker_first) so it can answer them with a permanent redirect.
+  // Enforce custom hostname routing before serving shared static assets.
   "assets": {
     "not_found_handling": "none",
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
-    "run_worker_first": ["/*/"],
+    "run_worker_first": true,
   },
   "images": {
     "binding": "IMAGES",
@@ -60,7 +58,7 @@
         "not_found_handling": "none",
         "binding": "ASSETS",
         "html_handling": "drop-trailing-slash",
-        "run_worker_first": ["/*/"],
+        "run_worker_first": true,
       },
       "images": {
         "binding": "IMAGES",

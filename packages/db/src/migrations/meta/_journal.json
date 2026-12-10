@@ -92,6 +92,13 @@
       "when": 1796635666337,
       "tag": "20261207092746_drop_provider_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796868217051,
+      "tag": "20261210020337_add_custom_domains",
+      "breakpoints": true
     }
   ]
 }

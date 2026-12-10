@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./creem": "./src/creem.ts",
+    "./entitlement": "./src/entitlement.ts",
     "./subscription-session": "./src/subscription-session.ts"
   },
   "scripts": {
