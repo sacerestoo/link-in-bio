@@ -6,11 +6,14 @@ import { BentoGridView } from "@/features/bento/ui/bento-grid-view";
 import { useLayoutMode } from "@/features/page/layout-mode";
 import { getPublicProfileRouteState } from "@/features/page/page.functions";
 import { pageQueries, usePage } from "@/features/page/queries";
-import CreateYoursLink from "@/features/page/ui/create-yours-link";
 import { PageCreatedConfetti } from "@/features/page/ui/page-created-confetti";
 import { PageEditorSession } from "@/features/page/ui/page-editor-context";
 import { Profile } from "@/features/page/ui/profile";
 import ProfileFooter from "@/features/page/ui/profile-footer";
+import {
+  ProfilePageLayout,
+  PublicProfileGrid,
+} from "@/features/page/ui/profile-page-layout";
 import { PermissionGate } from "@foundly/ui/components/permission-gate";
 import { cn } from "@foundly/ui/lib/utils";
 import { createFileRoute, notFound } from "@tanstack/react-router";
@@ -68,94 +71,74 @@ function ProfileRoute() {
   const activeMode: BentoLayoutMode =
     layout === null || layout === "compact" || isPreview ? "compact" : "wide";
   return (
-    <div
-      className={cn(
-        "isolate flex min-h-svh w-full flex-col items-center page-wide:pb-17.5",
-        isPreview ? "bg-muted page-wide:pb-0" : undefined,
-      )}
+    <ProfilePageLayout
+      isPreview={isPreview}
+      footer={
+        <>
+          <ProfileFooter
+            handle={page.handle}
+            imageSrc={page.imageSrc}
+            hasSession={hasSessionCookie}
+            isOwner={page.isOwner}
+          />
+          <PermissionGate
+            allowed={hasPageCreatedEvent}
+            whenAllowed={<PageCreatedConfetti />}
+          />
+        </>
+      }
     >
-      <div
-        data-preview={isPreview ? "" : undefined}
-        className={cn(
-          "flex w-full flex-1 flex-col items-center justify-around page-wide:flex-row page-wide:items-stretch page-wide:overflow-visible",
-          isPreview
-            ? "mt-18 mb-32 no-scrollbar h-[calc(100svh-12.5rem)] max-w-115 flex-none overflow-x-clip overflow-y-auto rounded-[3.3rem] bg-background shadow-large has-data-[image-crop-open=true]:overflow-y-hidden"
-            : undefined,
-        )}
-      >
-        <PermissionGate
-          allowed={page.isOwner}
-          whenAllowed={
-            <PageEditorSession
-              page={page}
-              onRender={(draft) => (
-                <Fragment>
-                  <div className="contents in-data-preview:flex in-data-preview:w-full in-data-preview:flex-1 in-data-preview:flex-col in-data-preview:overflow-clip">
-                    <Profile handle={page.handle} />
-                    <div
-                      aria-hidden={!isModeResolved}
-                      data-mode-pending={isModeResolved ? undefined : true}
-                      className={cn(
-                        "flex w-full flex-1 flex-col page-wide:w-max page-wide:min-w-4xl page-wide:flex-none",
-                        isModeResolved ? undefined : "invisible",
-                      )}
-                    >
-                      <BentoEditor
-                        handle={page.handle}
-                        items={draft.bento}
-                        mode={activeMode}
-                        onItemsChange={draft.setBento}
-                      />
-                    </div>
-                  </div>
-                  <BodyPortal enabled={isModeResolved}>
-                    <aside className="fixed bottom-0 left-1/2 z-10 w-max -translate-x-1/2 page-wide:bottom-0">
-                      <BentoAddToolbar
-                        handle={page.handle}
-                        items={draft.bento}
-                        onItemsChange={draft.setBento}
-                      />
-                    </aside>
-                  </BodyPortal>
-                </Fragment>
-              )}
-            />
-          }
-          whenDenied={
-            <Fragment>
-              <Profile handle={handle} />
-              <div
-                aria-hidden={!isModeResolved}
-                data-mode-pending={isModeResolved ? undefined : true}
-                className={cn(
-                  "flex w-full flex-1 flex-col page-wide:w-max page-wide:min-w-4xl page-wide:flex-none",
-                  isModeResolved ? undefined : "invisible",
-                )}
-              >
-                <BentoGridView
-                  items={page.bento}
-                  mode={activeMode}
-                />
-              </div>
-              <aside className="fixed bottom-8 left-1/2 z-40 w-max -translate-x-1/2 page-wide:bottom-8 page-wide:hidden">
-                <CreateYoursLink />
-              </aside>
-            </Fragment>
-          }
-        />
-      </div>
-
-      <ProfileFooter
-        handle={page.handle}
-        hasSession={hasSessionCookie}
-        isOwner={page.isOwner}
-      />
-
       <PermissionGate
-        allowed={hasPageCreatedEvent}
-        whenAllowed={<PageCreatedConfetti />}
+        allowed={page.isOwner}
+        whenAllowed={
+          <PageEditorSession
+            page={page}
+            onRender={(draft) => (
+              <Fragment>
+                <div className="contents in-data-preview:flex in-data-preview:w-full in-data-preview:flex-1 in-data-preview:flex-col in-data-preview:overflow-clip">
+                  <Profile handle={page.handle} />
+                  <div
+                    aria-hidden={!isModeResolved}
+                    data-mode-pending={isModeResolved ? undefined : true}
+                    className={cn(
+                      "flex w-full flex-1 flex-col page-wide:w-max page-wide:min-w-4xl page-wide:flex-none",
+                      isModeResolved ? undefined : "invisible",
+                    )}
+                  >
+                    <BentoEditor
+                      handle={page.handle}
+                      items={draft.bento}
+                      mode={activeMode}
+                      onItemsChange={draft.setBento}
+                    />
+                  </div>
+                </div>
+                <BodyPortal enabled={isModeResolved}>
+                  <aside className="fixed bottom-0 left-1/2 z-10 w-max -translate-x-1/2 page-wide:bottom-0">
+                    <BentoAddToolbar
+                      handle={page.handle}
+                      items={draft.bento}
+                      onItemsChange={draft.setBento}
+                    />
+                  </aside>
+                </BodyPortal>
+              </Fragment>
+            )}
+          />
+        }
+        whenDenied={
+          <Fragment>
+            <Profile handle={handle} />
+            <PublicProfileGrid isModeResolved={isModeResolved}>
+              <BentoGridView
+                items={page.bento}
+                mode={activeMode}
+              />
+            </PublicProfileGrid>
+          </Fragment>
+        }
       />
-    </div>
+    </ProfilePageLayout>
   );
 }
 

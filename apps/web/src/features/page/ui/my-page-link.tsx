@@ -63,7 +63,11 @@ function MyPageLinkButton({
 
 export function MyPageLink({
   hasSessionCookie,
-}: Readonly<{ hasSessionCookie: boolean }>): ReactElement | null {
+  createYoursHref,
+}: Readonly<{
+  hasSessionCookie: boolean;
+  createYoursHref?: string;
+}>): ReactElement | null {
   const { data: page, isPending } = useMyPage({
     enabled: hasSessionCookie,
   });
@@ -71,6 +75,7 @@ export function MyPageLink({
   const createYoursLink = (
     <div className="hidden page-wide:block">
       <CreateYoursLink
+        href={createYoursHref}
         size="lg"
         variant="outline"
         className="rounded-lg px-4"

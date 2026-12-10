@@ -1,6 +1,5 @@
 "use client";
 
-import type { Handle } from "@foundly/domain/page";
 import { Button } from "@foundly/ui/components/button";
 import {
   Drawer,
@@ -11,11 +10,10 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@foundly/ui/components/drawer";
-import { useLocation, useParams } from "@tanstack/react-router";
+import { useLocation } from "@tanstack/react-router";
 import { Cuer } from "cuer";
 import ShareIcon from "lucide-react/icons/share";
 import { useSyncExternalStore, type ReactElement } from "react";
-import { usePage } from "../queries";
 import { CopyProfileLinkButton } from "./copy-profile-link-button";
 
 const subscribeToLocation = (onStoreChange: () => void) => {
@@ -27,8 +25,9 @@ const subscribeToLocation = (onStoreChange: () => void) => {
 const getLocationOrigin = () => window.location.origin;
 const getServerLocationOrigin = (): undefined => undefined;
 
-export function ShareProfileDrawer() {
-  const { handle } = useParams({ from: "/$handle" });
+export function ShareProfileDrawer({
+  imageSrc,
+}: Readonly<{ imageSrc: string | undefined }>) {
   const pathname = useLocation({ select: (location) => location.pathname });
 
   return (
@@ -48,7 +47,7 @@ export function ShareProfileDrawer() {
       </DrawerTrigger>
       <DrawerContent className="gap-6 rounded-t-5xl! pb-4">
         <ShareDrawerContent
-          handle={handle}
+          imageSrc={imageSrc}
           pathname={pathname}
         />
       </DrawerContent>
@@ -57,14 +56,12 @@ export function ShareProfileDrawer() {
 }
 
 function ShareDrawerContent({
-  handle,
+  imageSrc,
   pathname,
 }: Readonly<{
-  handle: Handle;
+  imageSrc: string | undefined;
   pathname: string;
 }>): ReactElement {
-  const { data: page } = usePage(handle);
-
   return (
     <>
       <DrawerHeader className="p-0 pb-4">
@@ -74,7 +71,7 @@ function ShareDrawerContent({
         </DrawerDescription>
       </DrawerHeader>
       <ShareProfileQrCode
-        imageSrc={page?.imageSrc}
+        imageSrc={imageSrc}
         pathname={pathname}
       />
       <DrawerFooter className="ml-auto p-2 px-4">

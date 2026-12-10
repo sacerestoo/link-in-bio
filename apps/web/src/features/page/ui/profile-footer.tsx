@@ -22,18 +22,21 @@ const ProfileSaveIndicator = lazy(() => import("./saving-indicator"));
 
 interface ProfileFooterProps {
   handle: string;
+  imageSrc: string | undefined;
+  homeHref?: string;
   hasSession: boolean;
   isOwner: boolean;
 }
 
 export default function ProfileFooter({
   handle,
+  imageSrc,
+  homeHref,
   hasSession,
   isOwner,
 }: ProfileFooterProps) {
   const layout = useLayoutMode();
   const isPreview = layout === "preview";
-  const toggleLabel = isPreview ? "Laptop preview" : "Mobile preview";
 
   const footer = (
     <aside className="w-full shrink-0 bg-secondary py-16 page-wide:fixed page-wide:inset-x-0 page-wide:bottom-8 page-wide:z-10 page-wide:bg-transparent page-wide:py-0">
@@ -51,11 +54,16 @@ export default function ProfileFooter({
                 </TooltipContent>
               </Tooltip>
             }
-            whenDenied={<MyPageLink hasSessionCookie={hasSession} />}
+            whenDenied={
+              <MyPageLink
+                hasSessionCookie={hasSession}
+                createYoursHref={homeHref}
+              />
+            }
           />
           <Tooltip>
             <TooltipTrigger render={<div className="flex items-center" />}>
-              <ShareProfileDrawer />
+              <ShareProfileDrawer imageSrc={imageSrc} />
             </TooltipTrigger>
             <TooltipContent className="rounded-full bg-white text-foreground shadow-default">
               Share
@@ -76,33 +84,9 @@ export default function ProfileFooter({
           />
           <PermissionGate
             allowed={isOwner}
-            whenAllowed={
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      size={"icon-lg"}
-                      variant={"ghost"}
-                      className="hidden rounded-full text-muted-foreground page-wide:inline-flex"
-                      aria-label={toggleLabel}
-                      aria-pressed={isPreview}
-                      onClick={togglePreview}
-                    />
-                  }
-                >
-                  <PermissionGate
-                    allowed={isPreview}
-                    whenAllowed={<Laptop />}
-                    whenDenied={<Smartphone />}
-                  />
-                </TooltipTrigger>
-                <TooltipContent className="rounded-full bg-white text-foreground shadow-default">
-                  {toggleLabel}
-                </TooltipContent>
-              </Tooltip>
-            }
+            whenAllowed={<ProfilePreviewButton isPreview={isPreview} />}
           />
-          <ProfileHomeButton />
+          <ProfileHomeButton href={homeHref} />
         </TooltipProvider>
 
         <PermissionGate
@@ -121,7 +105,50 @@ export default function ProfileFooter({
     : footer;
 }
 
-function ProfileHomeButton() {
+function ProfilePreviewButton({ isPreview }: Readonly<{ isPreview: boolean }>) {
+  const toggleLabel = isPreview ? "Laptop preview" : "Mobile preview";
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            size={"icon-lg"}
+            variant={"ghost"}
+            className="hidden rounded-full text-muted-foreground page-wide:inline-flex"
+            aria-label={toggleLabel}
+            aria-pressed={isPreview}
+            onClick={togglePreview}
+          />
+        }
+      >
+        <PermissionGate
+          allowed={isPreview}
+          whenAllowed={<Laptop />}
+          whenDenied={<Smartphone />}
+        />
+      </TooltipTrigger>
+      <TooltipContent className="rounded-full bg-white text-foreground shadow-default">
+        {toggleLabel}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+function ProfileHomeButton({ href }: Readonly<{ href?: string }>) {
+  let home = (
+    <Link
+      to="/"
+      preload={false}
+    >
+      <House />
+    </Link>
+  );
+  if (href !== undefined)
+    home = (
+      <a href={href}>
+        <House />
+      </a>
+    );
   return (
     <Tooltip>
       <TooltipTrigger
@@ -133,12 +160,7 @@ function ProfileHomeButton() {
           />
         }
       >
-        <Link
-          to="/"
-          preload={false}
-        >
-          <House />
-        </Link>
+        {home}
       </TooltipTrigger>
       <TooltipContent className="rounded-full bg-white text-foreground shadow-default">
         Home
