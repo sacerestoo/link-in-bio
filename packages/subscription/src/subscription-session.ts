@@ -1,26 +1,15 @@
 import { customSession } from "better-auth/plugins/custom-session";
-type CreemSubscription = Readonly<{
-  productId: string;
-  status: string;
-  periodStart: Date | string | null;
-  periodEnd: Date | string | null;
-  cancelAtPeriodEnd: boolean | null;
-}>;
+import {
+  hasSubscriptionAccess,
+  type SubscriptionAccessInput,
+} from "./entitlement";
 
-const hasSubscriptionAccess = (
-  subscription: CreemSubscription,
-  now: number,
-): boolean => {
-  const status = subscription.status.toLowerCase();
-  if (["active", "trialing", "paid"].includes(status)) return true;
-  return (
-    ["scheduled_cancel", "past_due", "unpaid"].includes(status) &&
-    subscription.periodEnd !== null &&
-    (subscription.periodEnd instanceof Date
-      ? subscription.periodEnd.getTime()
-      : new Date(subscription.periodEnd).getTime()) > now
-  );
-};
+type CreemSubscription = SubscriptionAccessInput &
+  Readonly<{
+    productId: string;
+    periodStart: Date | string | null;
+    cancelAtPeriodEnd: boolean | null;
+  }>;
 
 const toPublicSubscription = ({
   productId,
