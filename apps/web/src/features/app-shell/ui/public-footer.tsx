@@ -7,22 +7,22 @@ const footerLink =
 
 export function PublicFooter() {
   return (
-    <footer className="bg-secondary px-4 py-6 sm:px-10">
+    <footer className="px-4 py-20 pb-4 sm:px-10">
       <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-5 sm:items-center">
         <a
           href="https://ko-fi.com/I3Z525CTG8"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex w-fit items-center gap-2 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
+          className="inline-flex w-fit items-center gap-2 text-base font-medium text-primary/90 transition-colors hover:text-foreground focus-visible:text-foreground"
         >
           <img
             src="/kofi-symbol.svg"
             alt=""
             className="h-4 w-auto shrink-0"
           />
-          <span>Buy me a coffee</span>
+          <span>Buy me a coffee if you like it.</span>
         </a>
-        <ul className="m-0 flex w-full list-none flex-wrap items-center justify-center gap-x-5 gap-y-3 p-0 text-[13px] font-semimedium text-muted-foreground sm:justify-center">
+        <ul className="m-0 flex w-full list-none flex-wrap items-center justify-center gap-x-5 gap-y-3 p-0 text-base text-primary/90 sm:justify-center">
           <li>
             <Link
               to="/"
@@ -86,19 +86,16 @@ export function PublicFooter() {
             </a>
           </li>
         </ul>
-        <p className="flex w-full flex-row items-center justify-between text-[13px] text-muted-foreground">
+        <p className="flex w-full flex-row items-center justify-between text-base text-muted-foreground">
           © 2026
-          <span>
-            built by{" "}
-            <a
-              href="https://x.com/kinwooky"
-              target="_blank"
-              rel="noreferrer"
-              className="text-foreground"
-            >
-              KINWOOKY
-            </a>
-          </span>
+          <a
+            href="https://x.com/kinwooky"
+            target="_blank"
+            rel="noreferrer"
+            className="text-foreground"
+          >
+            KINWOOKY
+          </a>
         </p>
       </div>
     </footer>
