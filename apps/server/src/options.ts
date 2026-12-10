@@ -14,7 +14,10 @@ export const createAuthOptions = (settings: ServerEnv, database: Database) => {
   return {
     ...createCoreAuthOptions(settings, database),
     user: createUserOptions(settings),
-    account: { accountLinking: { enabled: true, trustedProviders: ["line"] } },
+    account: {
+      encryptOAuthTokens: settings.BETTER_AUTH_ENCRYPT_OAUTH_TOKENS === "true",
+      accountLinking: { enabled: true, trustedProviders: ["line"] },
+    },
     databaseHooks: createDatabaseHooks(database),
     hooks: {
       ...subscription.authHooks,
