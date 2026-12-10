@@ -4,6 +4,8 @@ import {
   listPendingDeleteBentoMediaUploads,
   markExpiredBentoMediaUploadsForDeletion,
 } from "@foundly/db/repositories/bento-media";
+import type { CronEnv } from "./env";
+import { runCustomDomainCleanup } from "./custom-domain-cleanup";
 
 const R2_DELETE_BATCH_SIZE = 1000;
 
@@ -13,9 +15,9 @@ export type JobResult = Readonly<{
   usedDatabase: boolean;
 }>;
 
-export const runWeeklyJobs = async (
+const runWeeklyBentoMediaCleanup = async (
   database: Database | undefined,
-  bucket: R2Bucket,
+  bucket: Pick<R2Bucket, "delete">,
 ): Promise<readonly JobResult[]> => {
   if (database === undefined)
     return [
@@ -58,4 +60,18 @@ export const runWeeklyJobs = async (
     });
 
   return [{ job: "weekly-bento-media-cleanup", ok: true, usedDatabase: true }];
+};
+
+export const runWeeklyJobs = async (
+  database: Database | undefined,
+  bucket: Pick<R2Bucket, "delete">,
+  settings: CronEnv,
+) => {
+  const [media, domains] = await Promise.allSettled([
+    runWeeklyBentoMediaCleanup(database, bucket),
+    runCustomDomainCleanup(database, settings),
+  ]);
+  if (media.status === "rejected") throw media.reason;
+  if (domains.status === "rejected") throw domains.reason;
+  return [...media.value, domains.value];
 };

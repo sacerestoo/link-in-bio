@@ -43,10 +43,15 @@ authenticated session's user ID. Current routes:
   R2 presigned PUT URL only for the session user's page and an allowed image
   type and size.
 - `GET|POST|DELETE /v1/pages/:handle/custom-domain`: signed-in page owner.
-  Connecting requires Pro; owners can always disconnect. Status checks require
-  both Cloudflare readiness and the expected DNS CNAME before activation.
+  Connecting requires Pro; owners can always disconnect. Check DNS first, then
+  Cloudflare readiness before activation. Reading a connected domain returns its
+  saved status without external checks. For an unanswered exact CNAME lookup,
+  check Google Public DNS too; never accept a different target.
 - `POST /v1/pages/:handle/custom-domain/check`: signed-in Pro page owner;
-  request a Cloudflare validation refresh at most once every 30 seconds.
+  refresh validation or recover a pending registration at most every 30 seconds.
+  Retry creation only after a confirmed exact lookup miss. Adopting a record
+  requires a matching hostname, creation after the reservation, and a
+  reservation-specific DNS TXT proof. Never adopt a pre-existing record.
 - `POST /v1/pages/handle`: no permission; public lookup returns only whether the
   handle is available.
 - `GET /v1/metadata`: signed-in session in production; development bypasses

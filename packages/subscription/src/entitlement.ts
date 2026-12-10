@@ -3,14 +3,22 @@ export type SubscriptionAccessInput = Readonly<{
   periodEnd: Date | string | null;
 }>;
 
+export const subscriptionAccessStatuses: Readonly<{
+  unconditional: readonly string[];
+  withinPaidPeriod: readonly string[];
+}> = {
+  unconditional: ["active", "trialing", "paid"],
+  withinPaidPeriod: ["scheduled_cancel", "past_due", "unpaid"],
+};
+
 export const hasSubscriptionAccess = (
   subscription: SubscriptionAccessInput,
   now: number,
 ): boolean => {
   const status = subscription.status.toLowerCase();
-  if (["active", "trialing", "paid"].includes(status)) return true;
+  if (subscriptionAccessStatuses.unconditional.includes(status)) return true;
   return (
-    ["scheduled_cancel", "past_due", "unpaid"].includes(status) &&
+    subscriptionAccessStatuses.withinPaidPeriod.includes(status) &&
     subscription.periodEnd !== null &&
     (subscription.periodEnd instanceof Date
       ? subscription.periodEnd.getTime()

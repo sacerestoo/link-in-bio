@@ -1,6 +1,8 @@
 import * as v from "valibot";
 
 export const customDomainCnameTarget = "domains.foundly.cc";
+const cloudflareDns = "https://cloudflare-dns.com/dns-query";
+const googleDns = "https://dns.google/resolve";
 
 const dnsAnswer = v.object({
   Status: v.number(),
@@ -20,13 +22,17 @@ const dnsAnswer = v.object({
 const normalizeDnsName = (name: string) =>
   name.toLowerCase().replace(/\.$/u, "");
 
-export const hasFoundlyCname = async (hostname: string): Promise<boolean> => {
-  const url = new URL("https://cloudflare-dns.com/dns-query");
-  url.searchParams.set("name", hostname);
-  url.searchParams.set("type", "CNAME");
+const readDns = async (
+  name: string,
+  type: "CNAME" | "TXT",
+  resolver = cloudflareDns,
+) => {
+  const url = new URL(resolver);
+  url.searchParams.set("name", name);
+  url.searchParams.set("type", type);
   const response = await fetch(url.toString(), {
     headers: { Accept: "application/dns-json" },
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(5_000),
   });
   if (!response.ok) throw new Error("DNS lookup failed.");
@@ -35,14 +41,39 @@ export const hasFoundlyCname = async (hostname: string): Promise<boolean> => {
   if (!parsed.success || parsed.output.TC)
     throw new Error("Invalid DNS response.");
   const { Status, Answer } = parsed.output;
-  // NXDOMAIN means the CNAME is absent, not that the resolver failed.
-  if (Status === 3) return false;
+  if (Status === 3) return [];
   if (Status !== 0) throw new Error("DNS resolver could not answer.");
-
-  return Answer.some(
-    (answer) =>
-      answer.type === 5 &&
-      normalizeDnsName(answer.name) === hostname &&
-      normalizeDnsName(answer.data) === customDomainCnameTarget,
-  );
+  return Answer;
 };
+
+const readCnameTarget = async (hostname: string, resolver: string) => {
+  const record = (await readDns(hostname, "CNAME", resolver)).find(
+    (answer) => answer.type === 5 && normalizeDnsName(answer.name) === hostname,
+  );
+  return record === undefined ? undefined : normalizeDnsName(record.data);
+};
+
+export const hasFoundlyCname = async (hostname: string) => {
+  // A resolver may still cache a missing record. Don't override a different target.
+  const target =
+    (await readCnameTarget(hostname, cloudflareDns)) ??
+    (await readCnameTarget(hostname, googleDns));
+  return target === customDomainCnameTarget;
+};
+
+export const registrationProof = (hostname: string, reservationId: string) => ({
+  // A UUID is short enough to use as a single DNS TXT value.
+  name: `_foundly.${hostname}`,
+  value: `foundly=${reservationId}`,
+});
+
+export const hasRegistrationProof = async ({
+  name,
+  value,
+}: ReturnType<typeof registrationProof>) =>
+  (await readDns(name, "TXT")).some(
+    (answer) =>
+      answer.type === 16 &&
+      normalizeDnsName(answer.name) === name &&
+      answer.data === `"${value}"`,
+  );

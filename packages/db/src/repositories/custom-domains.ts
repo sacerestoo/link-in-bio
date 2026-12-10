@@ -1,6 +1,21 @@
-import { and, eq, isNotNull, isNull, lte, ne, or } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  ne,
+  notExists,
+  or,
+  sql,
+} from "drizzle-orm";
 import type { Database } from "../client";
+import { creem_subscription } from "../schema/auth";
 import { customDomains } from "../schema/custom-domains";
+import { pages } from "../schema/pages";
 
 type CustomDomain = typeof customDomains.$inferSelect;
 type RoutableStatus = Exclude<CustomDomain["status"], "disconnecting">;
@@ -19,6 +34,7 @@ export const findCustomDomain = (database: Database, pageId: string) =>
       hostname: true,
       cloudflareHostnameId: true,
       status: true,
+      createdAt: true,
     },
     where: (domain, { eq: equals }) => equals(domain.pageId, pageId),
   });
@@ -90,6 +106,10 @@ export const claimCustomDomainRefresh = async (
         ne(customDomains.status, "disconnecting"),
         isNotNull(customDomains.pageId),
         or(
+          isNotNull(customDomains.cloudflareHostnameId),
+          lte(customDomains.createdAt, previousCheckCutoff),
+        ),
+        or(
           isNull(customDomains.lastCheckedAt),
           lte(customDomains.lastCheckedAt, previousCheckCutoff),
         ),
@@ -131,5 +151,78 @@ export const deleteCustomDomain = async (
           ? isNull(customDomains.cloudflareHostnameId)
           : undefined,
       ),
+    );
+};
+
+export const markUnentitledCustomDomainsDisconnecting = async (
+  database: Database,
+  now: Date,
+  access: Readonly<{
+    unconditional: readonly string[];
+    withinPaidPeriod: readonly string[];
+  }>,
+): Promise<number> => {
+  const subscription = creem_subscription;
+  const status = sql<string>`lower(${subscription.status})`;
+  const ownerStillHasAccess = database
+    .select({ id: subscription.id })
+    .from(pages)
+    .innerJoin(subscription, eq(subscription.referenceId, pages.userId))
+    .where(
+      and(
+        eq(pages.id, customDomains.pageId),
+        or(
+          inArray(status, access.unconditional),
+          and(
+            inArray(status, access.withinPaidPeriod),
+            gt(subscription.periodEnd, now),
+          ),
+        ),
+      ),
+    );
+
+  const result = await database
+    .update(customDomains)
+    .set({ status: "disconnecting" })
+    .where(
+      and(
+        ne(customDomains.status, "disconnecting"),
+        // An ID-less reservation could still be registering. It cannot be served.
+        isNotNull(customDomains.cloudflareHostnameId),
+        notExists(ownerStillHasAccess),
+      ),
+    );
+  return result.rowCount ?? 0;
+};
+
+export const listDisconnectingCustomDomains = (
+  database: Database,
+  limit: number,
+) =>
+  database
+    .select({
+      id: customDomains.id,
+      cloudflareHostnameId: customDomains.cloudflareHostnameId,
+    })
+    .from(customDomains)
+    .where(
+      and(
+        eq(customDomains.status, "disconnecting"),
+        isNotNull(customDomains.cloudflareHostnameId),
+      ),
+    )
+    .orderBy(asc(customDomains.updatedAt), asc(customDomains.id))
+    .limit(limit);
+
+export const postponeCustomDomainCleanup = async (
+  database: Database,
+  id: string,
+): Promise<void> => {
+  // Send failures to the back of the queue so existing bad records cannot starve newer ones.
+  await database
+    .update(customDomains)
+    .set({ updatedAt: new Date() })
+    .where(
+      and(eq(customDomains.id, id), eq(customDomains.status, "disconnecting")),
     );
 };

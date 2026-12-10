@@ -25,8 +25,10 @@
       "name": "@foundly/cron",
       "version": "0.0.0",
       "dependencies": {
+        "@foundly/cloudflare": "workspace:*",
         "@foundly/db": "workspace:*",
         "@foundly/shared": "workspace:*",
+        "@foundly/subscription": "workspace:*",
         "@sentry/cloudflare": "catalog:",
         "evlog": "catalog:",
         "valibot": "catalog:",
@@ -52,6 +54,7 @@
       "name": "@foundly/server",
       "version": "0.0.0",
       "dependencies": {
+        "@foundly/cloudflare": "workspace:*",
         "@foundly/contracts": "workspace:*",
         "@foundly/db": "workspace:*",
         "@foundly/domain": "workspace:*",
@@ -135,6 +138,13 @@
       "version": "0.0.0",
       "devDependencies": {
         "vite-plus": "catalog:",
+      },
+    },
+    "packages/cloudflare": {
+      "name": "@foundly/cloudflare",
+      "version": "0.0.0",
+      "dependencies": {
+        "valibot": "catalog:",
       },
     },
     "packages/contracts": {
@@ -453,6 +463,8 @@
     "@fontsource-variable/inter": ["@fontsource-variable/inter@5.3.0", "", {}, "sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA=="],
 
     "@foundly/analytics": ["@foundly/analytics@workspace:packages/analytics"],
+
+    "@foundly/cloudflare": ["@foundly/cloudflare@workspace:packages/cloudflare"],
 
     "@foundly/contracts": ["@foundly/contracts@workspace:packages/contracts"],
 

@@ -13,8 +13,10 @@
     "typegen": "wrangler types --include-runtime=false"
   },
   "dependencies": {
+    "@foundly/cloudflare": "workspace:*",
     "@foundly/db": "workspace:*",
     "@foundly/shared": "workspace:*",
+    "@foundly/subscription": "workspace:*",
     "@sentry/cloudflare": "catalog:",
     "evlog": "catalog:",
     "valibot": "catalog:"

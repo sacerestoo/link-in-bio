@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vite-plus/test";
-import { createCloudflareCustomHostnames } from "../cloudflare-custom-hostnames";
+import { createCloudflareCustomHostnames } from "../custom-hostnames";
 
 const endpoint =
   "https://api.cloudflare.com/client/v4/zones/zone/custom_hostnames";
@@ -13,7 +13,7 @@ const activeResult = {
 
 const setup = (payload: unknown, status = 200) => {
   const onFetch = vi
-    .fn<typeof fetch>()
+    .fn<Parameters<typeof createCloudflareCustomHostnames>[1]>()
     .mockImplementation(() =>
       Promise.resolve(Response.json(payload, { status })),
     );
@@ -35,7 +35,7 @@ describe("Cloudflare custom hostnames", () => {
       endpoint,
       expect.objectContaining({
         method: "POST",
-        redirect: "error",
+        redirect: "manual",
         headers: {
           Authorization: "Bearer test-token",
           "Content-Type": "application/json",
@@ -105,9 +105,54 @@ describe("Cloudflare custom hostnames", () => {
     );
     expect(onFetch).toHaveBeenCalledOnce();
   });
+
+  it("does not follow redirects that could forward the API token", async () => {
+    const { client, onFetch } = setup(null, 302);
+    await expect(client.findExact(hostname)).rejects.toThrow(
+      "Cloudflare redirected",
+    );
+    expect(onFetch).toHaveBeenCalledOnce();
+    expect(onFetch).toHaveBeenCalledWith(
+      expect.stringContaining(endpoint),
+      expect.objectContaining({ redirect: "manual" }),
+    );
+  });
 });
 
 describe("validating Cloudflare custom hostname identities", () => {
+  it("uses an exact, read-only lookup and preserves the creation time", async () => {
+    const createdAt = "2026-12-10T08:00:01Z";
+    const { client, onFetch } = setup({
+      success: true,
+      result: [{ ...activeResult, created_at: createdAt }],
+    });
+    await expect(client.findExact(hostname)).resolves.toMatchObject({
+      hostname,
+      createdAt,
+    });
+    expect(onFetch).toHaveBeenCalledWith(
+      `${endpoint}?hostname.exact=${hostname}&per_page=2`,
+      expect.objectContaining({ method: "GET" }),
+    );
+  });
+
+  it("distinguishes a missing hostname from mismatched or ambiguous results", async () => {
+    await expect(
+      setup({ success: true, result: [] }).client.findExact(hostname),
+    ).resolves.toBeUndefined();
+    await expect(
+      setup({ success: true, result: [activeResult] }).client.findExact(
+        "other.example.com",
+      ),
+    ).rejects.toThrow("different custom hostname");
+    await expect(
+      setup({
+        success: true,
+        result: [activeResult, activeResult],
+      }).client.findExact(hostname),
+    ).rejects.toThrow("ambiguous hostname lookup");
+  });
+
   it.each([".", "..", "with/slash", "with%2Fescape"])(
     "rejects unsafe zone and hostname IDs before sending a request (%s)",
     async (unsafeId) => {

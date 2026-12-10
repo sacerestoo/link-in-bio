@@ -10,7 +10,7 @@ const root = new URL("../", import.meta.url);
 const tokenManagerSettingNames = new Set(
   Object.keys(tokenManagerEnvSchema.entries),
 );
-const optionalServerSettings = new Set([
+const optionalCustomDomainSettings = new Set([
   "CUSTOM_DOMAIN_CLOUDFLARE_ZONE_ID",
   "CUSTOM_DOMAIN_CLOUDFLARE_API_TOKEN",
 ]);
@@ -43,7 +43,7 @@ const workerSettings = [
 
 export const productionSecretKeys = {
   web: new Set(["SENTRY_AUTH_TOKEN"]),
-  cron: new Set(["SENTRY_DSN"]),
+  cron: new Set(["SENTRY_DSN", "CUSTOM_DOMAIN_CLOUDFLARE_API_TOKEN"]),
   server: new Set([
     "BETTER_AUTH_SECRET",
     "SCRAPPER_API_TOKEN",
@@ -157,7 +157,9 @@ function validateWorkerSettings(
     settings,
     worker.input,
     getExampleNames(worker.example),
-    worker.name === "server" ? optionalServerSettings : undefined,
+    worker.name === "server" || worker.name === "cron"
+      ? optionalCustomDomainSettings
+      : undefined,
   );
   const result = v.safeParse(worker.schema, settings);
   if (!result.success) {

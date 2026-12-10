@@ -34,7 +34,11 @@ export default Sentry.withSentry(
         versionId: env.CF_VERSION_METADATA.id,
       });
       try {
-        const results = await runWeeklyJobs(database, env.R2_BUCKET);
+        const results = await runWeeklyJobs(database, env.R2_BUCKET, settings);
+        if (results.some((result) => !result.ok)) {
+          log.set({ results });
+          throw new Error("Foundly scheduled jobs completed with failures.");
+        }
         log.emit({ ok: true, results });
         Sentry.logger.info("Foundly scheduled jobs completed");
       } catch (error) {

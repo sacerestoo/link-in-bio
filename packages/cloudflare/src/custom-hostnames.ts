@@ -6,6 +6,7 @@ const validId = (id: string) =>
 const statusResponse = v.object({
   id: v.pipe(v.string(), v.check(validId)),
   hostname: v.string(),
+  created_at: v.optional(v.string()),
   status: v.optional(v.string()),
   ssl: v.optional(v.object({ status: v.optional(v.string()) })),
 });
@@ -38,7 +39,7 @@ const getStatus = (
     throw new Error("Cloudflare returned an invalid custom hostname.");
   }
 
-  const { id, hostname, status, ssl } = parsed.output;
+  const { id, hostname, status, ssl, created_at: createdAt } = parsed.output;
   if (
     (expected.id !== undefined && id !== expected.id) ||
     (expected.hostname !== undefined &&
@@ -49,15 +50,16 @@ const getStatus = (
   return {
     id,
     hostname,
+    createdAt,
     status,
     sslStatus: ssl?.status,
     activeAtCloudflare: status === "active" && ssl?.status === "active",
   };
 };
 
-export const createCloudflareCustomHostnames = (
+const createRequest = (
   { zoneId, apiToken }: CloudflareHostnameOptions,
-  onFetch: typeof fetch = fetch,
+  onFetch: (url: string, init: RequestInit) => Promise<Response>,
 ) => {
   if (!validId(zoneId)) {
     throw new Error("Invalid Cloudflare zone ID.");
@@ -65,37 +67,46 @@ export const createCloudflareCustomHostnames = (
 
   const endpoint = `https://api.cloudflare.com/client/v4/zones/${zoneId}/custom_hostnames`;
 
-  const request = async (
-    method: "POST" | "GET" | "PATCH" | "DELETE",
-    id?: string,
-    body?: object,
-  ): Promise<unknown> => {
+  return async ({
+    method,
+    id,
+    body,
+    query,
+  }: Readonly<{
+    method: "POST" | "GET" | "PATCH" | "DELETE";
+    id?: string;
+    body?: object;
+    query?: URLSearchParams;
+  }>): Promise<unknown> => {
     if (id !== undefined && !validId(id)) {
       throw new Error("Invalid Cloudflare custom hostname ID.");
     }
 
     let response: Response;
     let payload: unknown;
+    const url = new URL(id === undefined ? endpoint : `${endpoint}/${id}`);
+    if (query !== undefined) url.search = query.toString();
     try {
-      response = await onFetch(
-        id === undefined ? endpoint : `${endpoint}/${id}`,
-        {
-          method,
-          headers: {
-            Authorization: `Bearer ${apiToken}`,
-            ...(body === undefined
-              ? {}
-              : { "Content-Type": "application/json" }),
-          },
-          body: body === undefined ? undefined : JSON.stringify(body),
-          redirect: "error",
-          signal: AbortSignal.timeout(10_000),
+      response = await onFetch(url.toString(), {
+        method,
+        headers: {
+          Authorization: `Bearer ${apiToken}`,
+          ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         },
-      );
-      payload = await response.json();
+        body: body === undefined ? undefined : JSON.stringify(body),
+        redirect: "manual",
+        signal: AbortSignal.timeout(10_000),
+      });
+      payload =
+        response.status >= 300 && response.status < 400
+          ? undefined
+          : await response.json();
     } catch {
       throw new Error("Couldn't read the Cloudflare custom hostname response.");
     }
+
+    if (response.status >= 300 && response.status < 400)
+      throw new Error("Cloudflare redirected the custom hostname request.");
 
     const parsed = v.safeParse(envelope, payload);
     if (!parsed.success) {
@@ -131,21 +142,43 @@ export const createCloudflareCustomHostnames = (
 
     return result;
   };
+};
+
+export const createCloudflareCustomHostnames = (
+  options: CloudflareHostnameOptions,
+  onFetch: (url: string, init: RequestInit) => Promise<Response>,
+) => {
+  const request = createRequest(options, onFetch);
 
   return {
+    findExact: async (hostname: string) => {
+      const result = await request({
+        method: "GET",
+        query: new URLSearchParams({
+          "hostname.exact": hostname,
+          per_page: "2",
+        }),
+      });
+      if (!Array.isArray(result) || result.length > 1)
+        throw new Error("Cloudflare returned an ambiguous hostname lookup.");
+      return result.length === 0
+        ? undefined
+        : getStatus(result[0], { hostname });
+    },
     register: async (hostname: string) =>
       getStatus(
-        await request("POST", undefined, {
-          hostname,
-          ssl: sslSettings,
-        }),
+        await request({ method: "POST", body: { hostname, ssl: sslSettings } }),
         { hostname },
       ),
-    get: async (id: string) => getStatus(await request("GET", id), { id }),
+    get: async (id: string) =>
+      getStatus(await request({ method: "GET", id }), { id }),
     refresh: async (id: string) =>
-      getStatus(await request("PATCH", id, { ssl: sslSettings }), { id }),
+      getStatus(
+        await request({ method: "PATCH", id, body: { ssl: sslSettings } }),
+        { id },
+      ),
     remove: async (id: string): Promise<void> => {
-      await request("DELETE", id);
+      await request({ method: "DELETE", id });
     },
   };
 };
