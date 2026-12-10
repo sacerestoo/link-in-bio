@@ -19,6 +19,11 @@ type WorkerEnv = {
 const isRead = (request: Request) =>
   request.method === "GET" || request.method === "HEAD";
 
+const isApiRequest = (request: Request, path: string) =>
+  path === `/${API_VERSION}` ||
+  path.startsWith(`/${API_VERSION}/`) ||
+  (path === "/api/auth/creem/webhook" && request.method === "POST");
+
 const serveCustomDomain = async (
   request: Request,
   url: URL,
@@ -53,12 +58,7 @@ const serveFoundly = async (request: Request, url: URL, env: WorkerEnv) => {
       return new Response("Expected Upgrade: websocket", { status: 426 });
     return env.LIVE_VISITORS.getByName("site").fetch(request);
   }
-  if (
-    path === `/${API_VERSION}` ||
-    path.startsWith(`/${API_VERSION}/`) ||
-    (path === "/api/auth/creem/webhook" && request.method === "POST")
-  )
-    return env.SERVER.fetch(request);
+  if (isApiRequest(request, path)) return env.SERVER.fetch(request);
 
   const redirect = trailingSlashRedirect(url);
   if (redirect !== null) return redirect;
@@ -81,6 +81,16 @@ const appWorker = {
     if (response.status >= 500)
       Sentry.logger.error("Foundly web returned a server error");
     const headers = new Headers(response.headers);
+    const contentType = headers.get("Content-Type")?.split(";")[0]?.trim();
+    if (
+      contentType?.toLowerCase() === "text/html" &&
+      !isApiRequest(request, url.pathname)
+    ) {
+      headers.append(
+        "Content-Security-Policy",
+        "base-uri 'none'; object-src 'none'",
+      );
+    }
     headers.set("x-worker-version", env.CF_VERSION_METADATA.id);
     if (custom || url.hostname === "staging.foundly.cc")
       headers.set("X-Robots-Tag", "noindex");
