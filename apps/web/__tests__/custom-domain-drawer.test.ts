@@ -161,3 +161,48 @@ it("shows DNS confirmation as pending after a DNS lookup has not matched", async
   expect(screen.queryByText(/Add a DNS-only CNAME/u)).toBeNull();
   expect(screen.getByRole("button", { name: "Check now" })).toBeDefined();
 });
+
+it("automatically confirms ready DNS and HTTPS once with POST", async () => {
+  const ready = {
+    ...pending,
+    dnsReady: true,
+    cloudflareReady: true,
+    recovery: null,
+  };
+  fetchFixture
+    .mockResolvedValueOnce(reply(ready))
+    .mockResolvedValueOnce(reply({ ...ready, status: "active" }));
+
+  open();
+
+  expect(await screen.findByText("Connected")).toBeDefined();
+  expect(fetchFixture).toHaveBeenCalledTimes(2);
+  expect(fetchFixture.mock.calls[1]?.[0]).toContain("/custom-domain/check");
+  expect(fetchFixture.mock.calls[1]?.[1]?.method).toBe("POST");
+});
+
+it("keeps the manual check available without repeatedly posting after a failed automatic confirmation", async () => {
+  fetchFixture
+    .mockResolvedValueOnce(
+      reply({
+        ...pending,
+        dnsReady: true,
+        cloudflareReady: true,
+        recovery: null,
+      }),
+    )
+    .mockResolvedValueOnce(
+      Response.json(
+        { title: "Wait 30 seconds before checking again." },
+        { status: 429 },
+      ),
+    );
+
+  open();
+
+  expect((await screen.findByRole("alert")).textContent).toBe(
+    "Wait 30 seconds before checking again.",
+  );
+  expect(fetchFixture).toHaveBeenCalledTimes(2);
+  expect(screen.getByRole("button", { name: "Check now" })).toBeDefined();
+});

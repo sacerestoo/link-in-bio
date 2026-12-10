@@ -43,6 +43,8 @@ function renderInstructions(domain: Domain, cnameTarget: string) {
     );
   if (status === "active") return <p>Connected</p>;
   if (status === "disconnecting") return <p>Disconnecting</p>;
+  if (domain.cloudflareReady === true)
+    return <p>DNS and HTTPS are ready. Check now to finish connecting.</p>;
   if (domain.dnsReady === true)
     return <p>DNS is connected. Waiting for Cloudflare to activate HTTPS.</p>;
   if (domain.dnsReady === false)

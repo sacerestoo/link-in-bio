@@ -66,11 +66,11 @@ export const makeRequest = (
   {
     path = "",
     body,
-    origin,
+    origin = method === "GET" ? null : bindings.BETTER_AUTH_URL,
   }: {
     path?: string;
     body?: unknown;
-    origin?: string;
+    origin?: string | null;
   } = {},
 ) =>
   app.request(
@@ -79,7 +79,7 @@ export const makeRequest = (
       method,
       headers: {
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-        ...(origin === undefined ? {} : { Origin: origin }),
+        ...(origin === null ? {} : { Origin: origin }),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     },

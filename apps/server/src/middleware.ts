@@ -23,6 +23,15 @@ export const requireSession = defineMiddleware<SessionEnv>(async (c, next) => {
   if (session === null)
     throw new HTTPException(401, { message: "Unauthorized" });
 
+  const method = c.req.method;
+  if (
+    method !== "GET" &&
+    method !== "HEAD" &&
+    method !== "OPTIONS" &&
+    c.req.header("Origin") !== new URL(c.env.BETTER_AUTH_URL).origin
+  )
+    throw new HTTPException(403, { message: "Untrusted origin." });
+
   c.set("session", session);
   await next();
 });
