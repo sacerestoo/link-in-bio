@@ -21,6 +21,12 @@ class URLNormalizationError(ValueError):
     pass
 
 
+def _is_public_address(address: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+        address = address.ipv4_mapped
+    return address.is_global and not address.is_multicast and not address.is_reserved
+
+
 def _normalize_host(host: str) -> str:
     host = host.rstrip(".")
     if not host or "%" in host:
@@ -45,7 +51,7 @@ def _normalize_host(host: str) -> str:
             raise URLNormalizationError("Only public website URLs are allowed.")
         return ascii_host
 
-    if not address.is_global:
+    if not _is_public_address(address):
         raise URLNormalizationError("Only public IP addresses are allowed.")
     return address.compressed.casefold()
 
@@ -89,7 +95,7 @@ def normalize_url(value: object) -> str:
     return urlunsplit((scheme, host_for_url, parts.path or "/", parts.query, ""))
 
 
-def validate_public_url(value: object) -> str:
+def resolve_public_url(value: object) -> tuple[str, tuple[str, ...]]:
     normalized_url = normalize_url(value)
     parts = urlsplit(normalized_url)
     host = parts.hostname
@@ -97,41 +103,36 @@ def validate_public_url(value: object) -> str:
         raise MetadataRequestError("The URL must include a hostname.")
 
     try:
-        address = ipaddress.ip_address(host)
+        ipaddress.ip_address(host)
     except ValueError:
-        port = parts.port or (443 if parts.scheme == "https" else 80)
         try:
-            records = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+            records = socket.getaddrinfo(
+                host, _DEFAULT_PORTS[parts.scheme], type=socket.SOCK_STREAM
+            )
         except OSError:
             raise MetadataRequestError("Could not resolve the URL hostname.") from None
 
-        found_public_address = False
+        addresses: dict[str, None] = {}
         for record in records:
-            sockaddr_host = record[4][0]
-            if not isinstance(sockaddr_host, str):
-                continue
-            address_text = sockaddr_host.split("%", 1)[0]
             try:
-                address = ipaddress.ip_address(address_text)
+                address = ipaddress.ip_address(record[4][0])
             except ValueError:
                 continue
-
-            ipv4_mapped = getattr(address, "ipv4_mapped", None)
-            policy_address = ipv4_mapped or address
-            if not policy_address.is_global:
+            if not _is_public_address(address) or "%" in str(address):
                 raise MetadataRequestError(
                     "Only URLs that resolve to public IP addresses are allowed.",
                     403,
                 )
-            found_public_address = True
+            addresses[address.compressed] = None
 
-        if not found_public_address:
+        if not addresses:
             raise MetadataRequestError("Could not resolve the URL hostname.")
-        return normalized_url
+        return normalized_url, tuple(addresses)
 
-    if not address.is_global:
-        raise MetadataRequestError(
-            "Only URLs that resolve to public IP addresses are allowed.",
-            403,
-        )
+    # The validated literal goes in the URL itself and needs no DNS override.
+    return normalized_url, ()
+
+
+def validate_public_url(value: object) -> str:
+    normalized_url, _ = resolve_public_url(value)
     return normalized_url
