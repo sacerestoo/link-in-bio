@@ -1,11 +1,11 @@
 import * as v from "valibot";
-import { bentoItemSchema } from "./bento-item";
+import { bentoItemResponseSchema, bentoItemSchema } from "./bento-item";
 import { bentoItemIdSchema } from "./bento-item-base";
 import { bentoLayoutSchema } from "./bento-layout";
 import { BENTO_MEDIA_OBJECT_KEY_PREFIX } from "./bento-media";
 
 export const parseBentoItem = (value: unknown): BentoItem =>
-  v.parse(bentoItemSchema, value);
+  v.parse(bentoItemResponseSchema, value);
 
 export const bentoBatchRequestSchema = v.pipe(
   v.strictObject({

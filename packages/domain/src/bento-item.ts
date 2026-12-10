@@ -1,9 +1,12 @@
 import * as v from "valibot";
 import { bentoLinkItemSchema } from "./bento-link";
 import { bentoMapItemSchema } from "./bento-map";
-import { bentoMediaItemSchema } from "./bento-media";
+import {
+  bentoMediaItemResponseSchema,
+  bentoMediaItemSchema,
+} from "./bento-media";
 import { bentoSectionItemSchema } from "./bento-section";
-import { bentoTextItemSchema } from "./bento-text";
+import { bentoTextItemResponseSchema, bentoTextItemSchema } from "./bento-text";
 
 export const bentoItemSchema = v.variant("type", [
   bentoTextItemSchema,
@@ -13,4 +16,11 @@ export const bentoItemSchema = v.variant("type", [
   bentoLinkItemSchema,
 ]);
 
-export const bentoItemResponseSchema = bentoItemSchema;
+// Older stored items may have links that the write schema now rejects.
+export const bentoItemResponseSchema = v.variant("type", [
+  bentoTextItemResponseSchema,
+  bentoMediaItemResponseSchema,
+  bentoMapItemSchema,
+  bentoSectionItemSchema,
+  bentoLinkItemSchema,
+]);

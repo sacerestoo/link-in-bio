@@ -132,7 +132,7 @@ LIVE_TARGET_URLS = {
     "rss": {
         "feed": "https://xkcd.com/rss.xml",
         "rss_path": "https://blog.cloudflare.com/rss/",
-        "feed_path": "https://www.joelonsoftware.com/feed/",
+        "feed_path": "https://wordpress.org/news/feed/",
         "atom_feed": "https://simonwillison.net/atom/everything/",
     },
     "reddit": {

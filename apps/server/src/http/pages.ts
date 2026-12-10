@@ -25,7 +25,7 @@ import * as v from "valibot";
 import type { ServerBindings } from "../env";
 import { assertBentoMediaBatchIsReady } from "../bento-media";
 import { withDomainErrors } from "../domain-error";
-import { optionalSession, requireSession } from "../middleware";
+import { limitUpload, optionalSession, requireSession } from "../middleware";
 import { readOwnedPage, requireOwnedPageId } from "../owned-page";
 import {
   createProfileImageUpload,
@@ -98,6 +98,7 @@ export const pagesRoute = new Hono<{
   .post(
     "/:handle/image-upload",
     requireSession,
+    limitUpload,
     sValidator("param", v.object({ handle: handleSchema }), (result) => {
       if (!result.success)
         throw new HTTPException(400, {
@@ -113,7 +114,7 @@ export const pagesRoute = new Hono<{
     (c) =>
       withDomainErrors(async () => {
         const { handle } = c.req.valid("param");
-        const { contentType } = c.req.valid("json");
+        const { contentType, size } = c.req.valid("json");
         const userId = c.get("session").user.id;
         await readOwnedPage(c.env, userId, handle);
 
@@ -122,6 +123,7 @@ export const pagesRoute = new Hono<{
           c.req.url,
           userId,
           contentType,
+          size,
         );
         if (upload === null)
           throw new HTTPException(503, {

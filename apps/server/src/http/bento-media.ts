@@ -16,7 +16,7 @@ import * as v from "valibot";
 import type { ServerBindings } from "../env";
 import { inspectBentoMediaObject } from "../bento-media";
 import { withDomainErrors } from "../domain-error";
-import { requireSession } from "../middleware";
+import { limitUpload, requireSession } from "../middleware";
 import { readOwnedPage } from "../owned-page";
 import { signR2Request } from "../r2";
 
@@ -25,6 +25,7 @@ export const bentoMediaRoute = new Hono<{
 }>().post(
   "/:handle/bento-media-upload",
   requireSession,
+  limitUpload,
   sValidator("param", v.object({ handle: handleSchema }), (result) => {
     if (!result.success)
       throw new HTTPException(400, {
@@ -102,6 +103,7 @@ export const bentoMediaRoute = new Hono<{
         renewedAsset.objectKey,
         {
           "Content-Type": request.contentType,
+          "Content-Length": String(request.size),
           "If-None-Match": "*",
         },
       );

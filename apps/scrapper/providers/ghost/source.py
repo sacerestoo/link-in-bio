@@ -8,8 +8,9 @@ from urllib.parse import quote, urlencode, urljoin, urlsplit
 from xml.etree import ElementTree
 
 from contracts.response import ExtractedMetadata
-from sources.fetcher import FetchMode, fetch_page
+from contracts.source import FetchMode
 from sources.html_metadata import extract_metadata as extract_html_metadata
+from sources.public_http import fetch_public_page
 
 logger = logging.getLogger(__name__)
 _MAX_API_BYTES = 1_000_000
@@ -225,7 +226,7 @@ def _api_url(page: Any, key: str) -> tuple[str, str]:
 
 
 def fetch_ghost_page(url: str, mode: FetchMode, headers=None):
-    html_page = fetch_page(url, mode, headers=headers)
+    html_page = fetch_public_page(url, mode, headers=headers)
     if not 200 <= html_page.status < 300:
         return html_page
     key = _api_key(html_page)
@@ -233,7 +234,7 @@ def fetch_ghost_page(url: str, mode: FetchMode, headers=None):
         return html_page
     api_url, resource_type = _api_url(html_page, key)
     try:
-        response = fetch_page(
+        response = fetch_public_page(
             api_url,
             mode,
             headers={**(headers or {}), "Accept": "application/json"},
@@ -265,7 +266,7 @@ def _rss_is_ghost(
         return False
     feed_url = urljoin(final_url or requested_url, href)
     try:
-        feed = fetch_page(
+        feed = fetch_public_page(
             feed_url,
             mode,
             headers={"Accept": "application/rss+xml, application/xml, text/xml;q=0.9"},

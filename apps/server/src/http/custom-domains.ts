@@ -60,6 +60,8 @@ const checkStatus = async (
       })
     : undefined;
   const cloudflareReady = provider?.activeAtCloudflare ?? null;
+  if (!refresh) return publicDomain(domain, dnsReady, cloudflareReady);
+
   const nextStatus = cloudflareReady === true ? "active" : "pending";
 
   const statusConfirmed =
@@ -95,23 +97,14 @@ const validateDomain = sValidator(
 );
 const routePath = "/:handle/custom-domain";
 
-const protectDomainRequest = defineMiddleware<{ Bindings: ServerBindings }>(
-  async (c, next) => {
-    c.header("Cache-Control", "no-store");
-    const origin = c.req.header("Origin");
-    if (
-      c.req.method !== "GET" &&
-      origin !== undefined &&
-      origin !== new URL(readServerEnv(c.env).BETTER_AUTH_URL).origin
-    )
-      throw new HTTPException(403, { message: "Untrusted origin." });
-    await next();
-  },
-);
+const preventDomainCaching = defineMiddleware(async (c, next) => {
+  c.header("Cache-Control", "no-store");
+  await next();
+});
 
 export const customDomainsRoute = new Hono<{ Bindings: ServerBindings }>()
-  .use(routePath, protectDomainRequest)
-  .use(`${routePath}/check`, protectDomainRequest)
+  .use(routePath, preventDomainCaching)
+  .use(`${routePath}/check`, preventDomainCaching)
   .get(routePath, requireSession, validateHandle, async (c) => {
     const { id, hasAccessGranted } = c.get("session").user;
     const { database, pageId } = await readOwnedPage(

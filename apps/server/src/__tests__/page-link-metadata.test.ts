@@ -34,7 +34,10 @@ const requestSave = (metadata: unknown) =>
     "/v1/pages/wooky",
     {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://foundly.cc",
+      },
       body: JSON.stringify({
         bento: {
           deletes: [],
@@ -50,7 +53,10 @@ const requestSave = (metadata: unknown) =>
         },
       }),
     },
-    { HYPERDRIVE: { connectionString: "test" } },
+    {
+      HYPERDRIVE: { connectionString: "test" },
+      BETTER_AUTH_URL: "https://foundly.cc",
+    },
   );
 
 describe("PATCH /v1/pages/:handle Bento link metadata", () => {

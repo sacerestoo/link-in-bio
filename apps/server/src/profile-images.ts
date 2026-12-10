@@ -8,18 +8,27 @@ import { HTTPException } from "hono/http-exception";
 import type { ServerBindings } from "./env";
 import { signR2Request } from "./r2";
 
+const profileImageFilename =
+  /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.(?:gif|jpg|png)$/u;
+
 export const isProfileImageKeyOwnedByUser = (
   userId: string,
   imageKey: string | null | undefined,
-): imageKey is string =>
-  typeof imageKey === "string" &&
-  imageKey.startsWith(`profile-images/${userId}/`);
+): imageKey is string => {
+  const prefix = `profile-images/${userId}/`;
+  return (
+    typeof imageKey === "string" &&
+    imageKey.startsWith(prefix) &&
+    profileImageFilename.test(imageKey.slice(prefix.length))
+  );
+};
 
 export const createProfileImageUpload = async (
   env: ServerBindings,
   requestUrl: string,
   userId: string,
   contentType: ProfileImageContentType,
+  size: number,
 ): Promise<{ imageKey: string; uploadUrl: string } | null> => {
   const extension =
     contentType === "image/gif"
@@ -30,6 +39,7 @@ export const createProfileImageUpload = async (
   const imageKey = `profile-images/${userId}/${crypto.randomUUID()}.${extension}`;
   const uploadUrl = await signR2Request(env, requestUrl, "PUT", imageKey, {
     "Content-Type": contentType,
+    "Content-Length": String(size),
     "Cache-Control": PROFILE_IMAGE_CACHE_CONTROL,
   });
   if (uploadUrl === null) return null;
