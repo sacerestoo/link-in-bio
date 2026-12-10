@@ -8,17 +8,17 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import * as v from "valibot";
 import { migrateStaging } from "./migrate-database.ts";
 import { assertNoSourceMaps } from "./sentry-artifacts.ts";
 import { prepareSentryArtifact } from "./sentry-upload.ts";
+import { readStagingSettings } from "./staging-settings.ts";
 import {
   keepExistingImagesSettings,
   verifyActiveVersion,
 } from "./verify-staging-version.ts";
 
-const root = fileURLToPath(new URL("../", import.meta.url));
+const root = join(import.meta.dir, "..");
 const stagingUrl = "https://staging.foundly.cc";
 const hyperdrive = "b645324e7cbe4a9c96e5ffddb23de57d";
 const workers = [
@@ -47,18 +47,6 @@ function run(
   const result = spawnSync(command, args, { cwd, env, stdio: "inherit" });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`${command} failed.`);
-}
-
-function settings(
-  prefix: string,
-  keys: readonly string[],
-): Record<string, string> {
-  return Object.fromEntries(
-    keys.flatMap((key) => {
-      const value = process.env[`${prefix}__${key}`];
-      return value === undefined || value === "" ? [] : [[key, value]];
-    }),
-  );
 }
 
 type StageApp = (typeof workers)[number][0];
@@ -225,7 +213,7 @@ async function main(): Promise<void> {
   ) {
     throw new Error("Staging deployment requires Doppler foundly/stg.");
   }
-  const server = settings("SERVER", [
+  const server = readStagingSettings("SERVER", [
     "SCRAPPER_API_TOKEN",
     "BETTER_AUTH_URL",
     "BETTER_AUTH_SECRET",
@@ -268,7 +256,7 @@ async function main(): Promise<void> {
   if (!server.RESEND_API_KEY?.trim() || !server.RESEND_FROM_EMAIL?.trim()) {
     throw new Error("Staging Resend sending settings are missing.");
   }
-  const web = settings(
+  const web = readStagingSettings(
     "WEB",
     [
       ["VITE_SENTRY_DSN", "VITE_R2_PUBLIC_URL", "VITE_MAPBOX_ACCESS_TOKEN"],
