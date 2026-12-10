@@ -51,7 +51,7 @@ it.each([
           body: JSON.stringify({ contentType: "image/png", uploadId, size }),
           headers: { "Content-Type": "application/json", Origin: origin },
         },
-        { R2_BUCKET_NAME: "test-upload" },
+        { BETTER_AUTH_URL: origin, R2_BUCKET_NAME: "test-upload" },
       );
 
     const allowed = await onRequest(limit);

@@ -25,15 +25,19 @@ vi.mock("@foundly/db/repositories/page", async (importOriginal) => ({
 }));
 vi.mock("../r2", () => ({ signR2Request: vi.fn() }));
 
-const pagePath = "/v1/pages/wooky";
-const bindings = { HYPERDRIVE: { connectionString: "test" } };
+const origin = "http://localhost:3000";
+const pagePath = `${origin}/v1/pages/wooky`;
+const bindings = {
+  BETTER_AUTH_URL: origin,
+  HYPERDRIVE: { connectionString: "test" },
+};
 const imageId = "9db4b509-1cc2-4d21-91ef-de4ec632ef85";
 const requestImageSave = (imageKey: string) =>
   app.request(
     pagePath,
     {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Origin: origin },
       body: JSON.stringify({ page: { imageKey } }),
     },
     bindings,
@@ -61,7 +65,7 @@ it.each([
       pagePath + "/image-upload",
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Origin: origin },
         body: JSON.stringify({ contentType, size: 100 }),
       },
       bindings,
