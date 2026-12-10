@@ -40,12 +40,13 @@ it("does not let a free account connect a domain", async () => {
   expect(onFetch).not.toHaveBeenCalled();
 });
 
-it("rejects a different browser origin before performing mutations", async () => {
-  expect(
-    (await makeRequest("DELETE", { origin: "https://other.example" })).status,
-  ).toBe(403);
-  expect(beginCustomDomainDisconnect).not.toHaveBeenCalled();
-});
+it.each([null, "https://other.example"])(
+  "requires the trusted page origin before performing mutations (%s)",
+  async (origin) => {
+    expect((await makeRequest("DELETE", { origin })).status).toBe(403);
+    expect(beginCustomDomainDisconnect).not.toHaveBeenCalled();
+  },
+);
 
 it("validates an apex and reserves the normalized hostname before sending the Cloudflare request", async () => {
   expect((await connect("example.com")).status).toBe(400);
@@ -120,14 +121,9 @@ it.each([
   { dns: true, ssl: "pending_validation", expected: "pending" },
   { dns: true, ssl: "active", expected: "active" },
 ] as const)(
-  "combines Cloudflare and DNS checks ($dns, $ssl)",
+  "reports Cloudflare and DNS readiness without activating ($dns, $ssl)",
   async ({ dns, ssl, expected }) => {
-    vi.mocked(findCustomDomain)
-      .mockResolvedValueOnce(record)
-      .mockResolvedValueOnce({
-        ...record,
-        status: expected,
-      });
+    vi.mocked(findCustomDomain).mockResolvedValueOnce(record);
     onFetch
       .mockResolvedValueOnce(dnsResponse(dns))
       .mockResolvedValueOnce(dns ? cfResponse(ssl) : dnsResponse(false));
@@ -135,14 +131,12 @@ it.each([
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       domain: {
-        status: expected,
+        status: "pending",
         dnsReady: dns,
-        cloudflareReady: dns ? ssl === "active" : null,
+        cloudflareReady: dns ? expected === "active" : null,
       },
     });
-    expect(setCustomDomainStatus).toHaveBeenCalledTimes(
-      expected === "active" ? 1 : 0,
-    );
+    expect(setCustomDomainStatus).not.toHaveBeenCalled();
     if (!dns)
       expect(onFetch).not.toHaveBeenCalledWith(
         expect.stringContaining("/custom_hostnames"),
@@ -208,7 +202,7 @@ it("does not activate a hostname when a disconnect won the race", async () => {
   onFetch
     .mockResolvedValueOnce(dnsResponse(true))
     .mockResolvedValueOnce(cfResponse());
-  const response = await makeRequest("GET");
+  const response = await makeRequest("POST", { path: "/check" });
   expect(await response.json()).toMatchObject({
     domain: { status: "disconnecting", dnsReady: null },
   });

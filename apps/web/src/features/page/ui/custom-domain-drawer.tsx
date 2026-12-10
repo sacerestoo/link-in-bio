@@ -12,7 +12,7 @@ import { PermissionGate } from "@foundly/ui/components/permission-gate";
 import { Skeleton } from "@foundly/ui/components/skeleton";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Globe from "lucide-react/icons/globe";
-import { Fragment, useId, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { customDomainMutations, type CustomDomainAction } from "../mutations";
 import { customDomainQueries, type CustomDomainData } from "../queries";
 import { DomainInstructions } from "./custom-domain-instructions";
@@ -54,11 +54,49 @@ export function CustomDomainDrawer({ handle }: Readonly<{ handle: string }>) {
   );
 }
 
-function CustomDomainPanel({ handle }: Readonly<{ handle: string }>) {
-  const query = useQuery(customDomainQueries.detail(handle));
+function useCustomDomainAction(
+  handle: string,
+  settings: CustomDomainData | undefined,
+) {
   const action = useMutation(customDomainMutations.update(handle));
 
+  const domain = settings?.domain ?? null;
+  const readyHostname =
+    settings?.hasAccessGranted === true &&
+    domain?.status === "pending" &&
+    domain.recovery === null &&
+    domain.dnsReady === true &&
+    domain.cloudflareReady === true
+      ? domain.hostname
+      : undefined;
+  const attemptedHostname = useRef<string | undefined>(undefined);
+  const { mutate, isPending } = action;
+  useEffect(() => {
+    if (
+      readyHostname === undefined ||
+      attemptedHostname.current === readyHostname ||
+      isPending
+    )
+      return;
+
+    attemptedHostname.current = readyHostname;
+    mutate("check");
+  }, [readyHostname, isPending, mutate]);
+
+  const onAction = (input: CustomDomainAction) => {
+    if (typeof input === "object") attemptedHostname.current = undefined;
+    if (input === "check" && readyHostname !== undefined)
+      attemptedHostname.current = readyHostname;
+    mutate(input);
+  };
+  return { action, onAction };
+}
+
+function CustomDomainPanel({ handle }: Readonly<{ handle: string }>) {
+  const query = useQuery(customDomainQueries.detail(handle));
   const settings = query.data;
+  const { action, onAction } = useCustomDomainAction(handle, settings);
+
   if (!settings) {
     if (query.isPending)
       return (
@@ -87,9 +125,6 @@ function CustomDomainPanel({ handle }: Readonly<{ handle: string }>) {
   }
 
   const { domain, cnameTarget, hasAccessGranted } = settings;
-  const onAction = (input: CustomDomainAction) => {
-    action.mutate(input);
-  };
   return (
     <div className="mt-8 space-y-4 text-sm">
       <PermissionGate

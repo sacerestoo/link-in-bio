@@ -85,10 +85,16 @@ it.each([
           ? {}
           : {
               body: JSON.stringify(body),
-              headers: { "Content-Type": "application/json" },
+              headers: {
+                "Content-Type": "application/json",
+                Origin: "https://foundly.cc",
+              },
             }),
       },
-      { HYPERDRIVE: { connectionString: "test" } },
+      {
+        HYPERDRIVE: { connectionString: "test" },
+        BETTER_AUTH_URL: "https://foundly.cc",
+      },
     );
     expect(findOwnedPageId).toHaveBeenCalledExactlyOnceWith(
       undefined,
@@ -98,6 +104,24 @@ it.each([
     expect(response.status).toBe(404);
     expect(await response.json()).toMatchObject({ title });
     expect(reserveBentoMediaUpload).not.toHaveBeenCalled();
+    expect(createProfileImageUpload).not.toHaveBeenCalled();
+    expect(savePageForUser).not.toHaveBeenCalled();
+  },
+);
+
+it.each(["POST", "PATCH"])(
+  "checks the origin centrally before page writes (%s)",
+  async (method) => {
+    const path =
+      method === "POST" ? "/v1/pages/wooky/image-upload" : "/v1/pages/wooky";
+    const response = await app.request(
+      path,
+      { method },
+      { BETTER_AUTH_URL: "https://foundly.cc" },
+    );
+
+    expect(response.status).toBe(403);
+    expect(findOwnedPageId).not.toHaveBeenCalled();
     expect(createProfileImageUpload).not.toHaveBeenCalled();
     expect(savePageForUser).not.toHaveBeenCalled();
   },
