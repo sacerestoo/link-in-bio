@@ -120,8 +120,7 @@ export const connectCustomDomain = async (
     })
   )
     throw new HTTPException(409, {
-      message:
-        "Remove the existing Foundly CNAME before connecting this domain.",
+      message: "Remove the existing CNAME before connecting this domain.",
     });
 
   const reservation = await reserveCustomDomain(database, pageId, hostname);
