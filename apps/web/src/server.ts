@@ -53,7 +53,11 @@ const serveFoundly = async (request: Request, url: URL, env: WorkerEnv) => {
       return new Response("Expected Upgrade: websocket", { status: 426 });
     return env.LIVE_VISITORS.getByName("site").fetch(request);
   }
-  if (path === `/${API_VERSION}` || path.startsWith(`/${API_VERSION}/`))
+  if (
+    path === `/${API_VERSION}` ||
+    path.startsWith(`/${API_VERSION}/`) ||
+    (path === "/api/auth/creem/webhook" && request.method === "POST")
+  )
     return env.SERVER.fetch(request);
 
   const redirect = trailingSlashRedirect(url);
