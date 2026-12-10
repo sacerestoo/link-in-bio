@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
-import { getProductionKeyErrors } from "./check-prod-keys.ts";
+import {
+  getProductionKeyErrors,
+  productionSecretKeys,
+} from "./check-prod-keys.ts";
 import { readDotenvEntries } from "./dotenv.ts";
 
 function settingsFromExample(path: string): Record<string, string> {
@@ -45,6 +48,24 @@ const validBindings = {
 describe("getProductionKeyErrors accepts", (): void => {
   it("complete settings matching all Worker examples", (): void => {
     expect(getProductionKeyErrors(validBindings)).toEqual([]);
+  });
+
+  it("allows production to omit the custom-domain credentials", (): void => {
+    const settings = serverProductionSettings();
+    delete settings.CUSTOM_DOMAIN_CLOUDFLARE_ZONE_ID;
+    delete settings.CUSTOM_DOMAIN_CLOUDFLARE_API_TOKEN;
+    expect(
+      getProductionKeyErrors({
+        ...validBindings,
+        SERVER_ENV_PRODUCTION: dotenv(settings),
+      }),
+    ).toEqual([]);
+  });
+
+  it("treats a custom-domain API token as a secret when configured", (): void => {
+    expect(
+      productionSecretKeys.server.has("CUSTOM_DOMAIN_CLOUDFLARE_API_TOKEN"),
+    ).toBe(true);
   });
 });
 

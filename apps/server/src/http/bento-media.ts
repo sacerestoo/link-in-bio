@@ -1,9 +1,7 @@
-import { createDatabase } from "@foundly/db";
 import {
   renewPendingBentoMediaUpload,
   reserveBentoMediaUpload,
 } from "@foundly/db/repositories/bento-media";
-import { findOwnedPageId, PageError } from "@foundly/db/repositories/page";
 import {
   bentoMediaUploadRequestSchema,
   bentoMediaUploadResponseSchema,
@@ -19,6 +17,7 @@ import type { ServerBindings } from "../env";
 import { inspectBentoMediaObject } from "../bento-media";
 import { withDomainErrors } from "../domain-error";
 import { requireSession } from "../middleware";
+import { readOwnedPage } from "../owned-page";
 import { signR2Request } from "../r2";
 
 export const bentoMediaRoute = new Hono<{
@@ -42,10 +41,7 @@ export const bentoMediaRoute = new Hono<{
     withDomainErrors(async () => {
       const { handle } = c.req.valid("param");
       const userId = c.get("session").user.id;
-      const database = createDatabase(c.env.HYPERDRIVE.connectionString);
-      const pageId = await findOwnedPageId(database, userId, handle);
-      if (pageId === undefined)
-        throw new PageError("not-found", "Page not found");
+      const { database, pageId } = await readOwnedPage(c.env, userId, handle);
 
       const request = c.req.valid("json");
       const asset = await reserveBentoMediaUpload(

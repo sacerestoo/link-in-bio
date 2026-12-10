@@ -27,6 +27,8 @@ type CloudflareHostnameOptions = Readonly<{
   apiToken: string;
 }>;
 
+export class CloudflareCustomHostnameRejection extends Error {}
+
 const getStatus = (
   result: unknown,
   expected: { id?: string; hostname?: string },
@@ -113,6 +115,15 @@ export const createCloudflareCustomHostnames = (
       return undefined;
     }
     if (!response.ok || !success) {
+      if (
+        !success &&
+        response.status >= 400 &&
+        response.status < 500 &&
+        response.status !== 408
+      )
+        throw new CloudflareCustomHostnameRejection(
+          `Cloudflare custom hostname request failed (HTTP ${response.status}).`,
+        );
       throw new Error(
         `Cloudflare custom hostname request failed (HTTP ${response.status}).`,
       );

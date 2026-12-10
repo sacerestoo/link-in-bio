@@ -89,19 +89,6 @@ export const findOwnedPageId = async (
   return page?.id;
 };
 
-export const hasOwnedPage = async (
-  database: Database,
-  userId: string,
-  handle: string,
-): Promise<boolean> => {
-  const page = await database.query.pages.findFirst({
-    columns: { id: true },
-    where: (row, operators) =>
-      and(operators.eq(row.userId, userId), operators.eq(row.handle, handle)),
-  });
-  return page !== undefined;
-};
-
 export const findPageInfoByUserId = (
   database: Database,
   userId: string,

@@ -8,6 +8,7 @@ import { trimTrailingSlash } from "hono/trailing-slash";
 import type { ServerBindings } from "./env";
 import { authRoute } from "./http/auth";
 import { bentoMediaRoute } from "./http/bento-media";
+import { customDomainsRoute } from "./http/custom-domains";
 import { healthRoute } from "./http/health";
 import { metadataRoute } from "./http/metadata";
 import { pagesRoute } from "./http/pages";
@@ -55,6 +56,7 @@ const app = new Hono<{
   .route("/metadata", metadataRoute)
   .route("/pages", pagesRoute)
   .route("/pages", bentoMediaRoute)
+  .route("/pages", customDomainsRoute)
   .route("/auth", authRoute);
 
 export type AppType = typeof app;

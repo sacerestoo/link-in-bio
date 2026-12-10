@@ -40,6 +40,11 @@ authenticated session's user ID. Current routes:
 - `POST /v1/pages/:handle/image-upload`: signed-in session; issue a short-lived
   R2 presigned PUT URL only for the session user's page and an allowed image
   type and size.
+- `GET|POST|DELETE /v1/pages/:handle/custom-domain`: signed-in page owner.
+  Connecting requires Pro; owners can always disconnect. Status checks require
+  both Cloudflare readiness and the expected DNS CNAME before activation.
+- `POST /v1/pages/:handle/custom-domain/check`: signed-in Pro page owner;
+  request a Cloudflare validation refresh at most once every 30 seconds.
 - `POST /v1/pages/handle`: no permission; public lookup returns only whether the
   handle is available.
 - `GET /v1/metadata`: signed-in session in production; development bypasses

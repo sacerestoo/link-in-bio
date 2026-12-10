@@ -1,11 +1,9 @@
 import { isScrapperMetadataResponse } from "@foundly/contracts/metadata";
 import { createDatabase } from "@foundly/db";
 import {
-  findOwnedPageId,
   findOwnedPageImageKey,
   findPageInfoByHandle,
   findPageInfoByUserId,
-  hasOwnedPage,
   isPageHandleAvailable,
   PageError,
   savePageForUser,
@@ -28,6 +26,7 @@ import type { ServerBindings } from "../env";
 import { assertBentoMediaBatchIsReady } from "../bento-media";
 import { withDomainErrors } from "../domain-error";
 import { optionalSession, requireSession } from "../middleware";
+import { readOwnedPage, requireOwnedPageId } from "../owned-page";
 import {
   createProfileImageUpload,
   deleteProfileImageObject,
@@ -116,9 +115,7 @@ export const pagesRoute = new Hono<{
         const { handle } = c.req.valid("param");
         const { contentType } = c.req.valid("json");
         const userId = c.get("session").user.id;
-        const database = createDatabase(c.env.HYPERDRIVE.connectionString);
-        if (!(await hasOwnedPage(database, userId, handle)))
-          throw new PageError("not-found", "Page not found");
+        await readOwnedPage(c.env, userId, handle);
 
         const upload = await createProfileImageUpload(
           c.env,
@@ -230,13 +227,11 @@ export const pagesRoute = new Hono<{
               (item) => getBentoMediaObjectKey(item) !== undefined,
             )
           ) {
-            const pageId = await findOwnedPageId(
+            const pageId = await requireOwnedPageId(
               database,
               userId,
               currentHandle,
             );
-            if (pageId === undefined)
-              throw new PageError("not-found", "Page not found");
             await assertBentoMediaBatchIsReady(
               c.env,
               c.req.url,
