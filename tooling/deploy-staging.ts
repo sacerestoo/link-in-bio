@@ -159,7 +159,7 @@ function prepareWorkers(
   }
 }
 
-function publishWorkers(temp: string): void {
+async function publishWorkers(temp: string): Promise<void> {
   const tag = `staging-${crypto.randomUUID()}`;
   for (const [app, output, name] of workers) {
     const path = join(root, "apps", app, "dist", output, "wrangler.json");
@@ -207,7 +207,7 @@ function publishWorkers(temp: string): void {
       ],
       cloudflare,
     );
-    verifyActiveVersion(name, versionId, root, cloudflare);
+    await verifyActiveVersion(name, versionId, root, cloudflare);
   }
 }
 
@@ -285,7 +285,7 @@ async function main(): Promise<void> {
     prepareWorkers(temp, server, web);
     if (process.argv[2] === "--check") return;
     await migrateStaging(process.env.ROOT__STAGING_DATABASE_URL);
-    publishWorkers(temp);
+    await publishWorkers(temp);
   } finally {
     rmSync(temp, { force: true, recursive: true });
   }

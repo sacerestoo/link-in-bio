@@ -87,6 +87,23 @@ it("does not allow writes on a custom hostname", async () => {
   expect(server).not.toHaveBeenCalled();
 });
 
+it("forwards the configured Creem webhook unchanged to the API Worker", async () => {
+  server.mockResolvedValueOnce(new Response(null, { status: 204 }));
+  const request = new Request("https://foundly.cc/api/auth/creem/webhook", {
+    method: "POST",
+    headers: { "creem-signature": "test-signature" },
+    body: "test provider event",
+  });
+
+  const response = await worker.fetch(request, env);
+
+  expect(response.status).toBe(204);
+  expect(server.mock.calls[0]?.[0]).toBe(request);
+  expect(request.bodyUsed).toBe(false);
+  expect(assets).not.toHaveBeenCalled();
+  expect(onRender).not.toHaveBeenCalled();
+});
+
 it("keeps serving Foundly's existing prerendered homepage", async () => {
   assets.mockResolvedValueOnce(new Response("Foundly home"));
   const response = await worker.fetch(new Request("https://foundly.cc/"), env);
