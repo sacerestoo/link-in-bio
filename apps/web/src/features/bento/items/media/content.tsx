@@ -3,6 +3,8 @@ import type { BentoLayoutMode } from "@foundly/domain/bento-layout";
 import { Button } from "@foundly/ui/components/button";
 import { Input } from "@foundly/ui/components/input";
 import { LinkBroken } from "@foundly/ui/components/link-broken";
+import { PermissionGate } from "@foundly/ui/components/permission-gate";
+import { cn } from "@foundly/ui/lib/utils";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
 import { useState, type ReactElement } from "react";
 import type { BentoCommand } from "../../commands";
@@ -42,39 +44,42 @@ function MediaCaption({
   const [caption, setCaption] = useState(item.data.caption ?? "");
   const trimmedCaption = caption.trim();
 
-  if (isInteractive) {
-    return (
-      <Input
-        data-bento-item-drag-cancel="true"
-        value={caption}
-        placeholder="caption"
-        aria-label="Media caption"
-        className="pointer-events-auto h-8 w-fit max-w-[calc(100%-2.75rem)] min-w-20 shrink-0 rounded-md bg-background px-2 py-0 text-sm font-medium text-foreground shadow-none outline-1 outline-black/10 outline-solid not-focus-visible:hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:hover:bg-background"
-        onChange={(event) => {
-          setCaption(event.currentTarget.value);
-        }}
-        onBlur={() => {
-          onCommand?.({
-            type: "update-data",
-            id: item.id,
-            itemType: "media",
-            data: { ...item.data, caption: trimmedCaption || undefined },
-          });
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") event.currentTarget.blur();
-        }}
-      />
-    );
-  }
+  if (!isInteractive && trimmedCaption === "") return null;
 
-  return trimmedCaption === "" ? null : (
-    <p
+  return (
+    <div
       data-bento-item-drag-cancel="true"
-      className="pointer-events-auto flex h-8 w-fit max-w-[calc(100%-2.75rem)] min-w-20 shrink-0 items-center truncate rounded-md bg-background/90 px-2 text-sm font-medium text-foreground"
+      className="pointer-events-auto relative h-8 w-fit max-w-[calc(100%-2.75rem)] min-w-20 shrink-0 rounded-md bg-background/90 text-sm leading-8 font-medium text-foreground"
     >
-      {item.data.caption}
-    </p>
+      <p className={cn("truncate px-2", isInteractive ? "invisible" : "")}>
+        {caption}
+      </p>
+      <PermissionGate
+        allowed={isInteractive}
+        whenAllowed={
+          <Input
+            value={caption}
+            placeholder="caption"
+            aria-label="Media caption"
+            className="absolute inset-0 h-full w-full rounded-[inherit] bg-background px-2 py-0 text-sm font-medium shadow-none outline-1 outline-black/10 outline-solid not-focus-visible:hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:hover:bg-background"
+            onChange={(event) => {
+              setCaption(event.currentTarget.value);
+            }}
+            onBlur={() => {
+              onCommand?.({
+                type: "update-data",
+                id: item.id,
+                itemType: "media",
+                data: { ...item.data, caption: trimmedCaption || undefined },
+              });
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }}
+          />
+        }
+      />
+    </div>
   );
 }
 
