@@ -3,7 +3,6 @@ import type { BentoLayoutMode } from "@foundly/domain/bento-layout";
 import { Button } from "@foundly/ui/components/button";
 import { Input } from "@foundly/ui/components/input";
 import { LinkBroken } from "@foundly/ui/components/link-broken";
-import { PermissionGate } from "@foundly/ui/components/permission-gate";
 import { cn } from "@foundly/ui/lib/utils";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
 import { useState, type ReactElement } from "react";
@@ -44,42 +43,39 @@ function MediaCaption({
   const [caption, setCaption] = useState(item.data.caption ?? "");
   const trimmedCaption = caption.trim();
 
-  if (!isInteractive && trimmedCaption === "") return null;
-
-  return (
-    <div
-      data-bento-item-drag-cancel="true"
-      className="pointer-events-auto relative h-8 w-fit max-w-[calc(100%-2.75rem)] min-w-20 shrink-0 rounded-md bg-background/90 text-sm leading-8 font-medium text-foreground"
-    >
-      <p className={cn("truncate px-2", isInteractive ? "invisible" : "")}>
-        {caption}
-      </p>
-      <PermissionGate
-        allowed={isInteractive}
-        whenAllowed={
-          <Input
-            value={caption}
-            placeholder="caption"
-            aria-label="Media caption"
-            className="absolute inset-0 h-full w-full rounded-[inherit] bg-background px-2 py-0 text-sm font-medium shadow-none outline-1 outline-black/10 outline-solid not-focus-visible:hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:hover:bg-background"
-            onChange={(event) => {
-              setCaption(event.currentTarget.value);
-            }}
-            onBlur={() => {
-              onCommand?.({
-                type: "update-data",
-                id: item.id,
-                itemType: "media",
-                data: { ...item.data, caption: trimmedCaption || undefined },
-              });
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") event.currentTarget.blur();
-            }}
-          />
-        }
+  if (isInteractive) {
+    return (
+      <Input
+        data-bento-item-drag-cancel="true"
+        value={caption}
+        placeholder="caption"
+        aria-label="Media caption"
+        className="pointer-events-auto h-8 w-fit max-w-[calc(100%-2.5rem)] min-w-24 rounded-md bg-background px-2 py-0 text-sm font-medium text-foreground shadow-none outline-1 outline-black/10 outline-solid not-focus-visible:hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:hover:bg-background"
+        onChange={(event) => {
+          setCaption(event.currentTarget.value);
+        }}
+        onBlur={() => {
+          onCommand?.({
+            type: "update-data",
+            id: item.id,
+            itemType: "media",
+            data: { ...item.data, caption: trimmedCaption || undefined },
+          });
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+        }}
       />
-    </div>
+    );
+  }
+
+  return trimmedCaption === "" ? null : (
+    <p
+      data-bento-item-drag-cancel="true"
+      className="pointer-events-auto h-8 w-full max-w-[calc(100%-2.5rem)] min-w-24 truncate rounded-md bg-background/90 px-2 text-sm leading-8 font-medium text-foreground"
+    >
+      {caption}
+    </p>
   );
 }
 
@@ -93,7 +89,7 @@ function MediaLinkButton({
       nativeButton={false}
       size={"icon"}
       className={
-        "pointer-events-auto absolute right-0 bottom-0 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-item-action text-background transition-colors hover:bg-item-action/90 focus-visible:outline-2 focus-visible:outline-ring"
+        "pointer-events-auto absolute right-1 bottom-0 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-item-action text-background transition-colors hover:bg-item-action/90 focus-visible:outline-2 focus-visible:outline-ring"
       }
       render={
         <a
@@ -131,13 +127,15 @@ export function MediaContent({
       onCommand={onCommand}
       onError={onError}
     >
-      <div className="absolute right-4 bottom-4 left-4 z-20 flex items-center justify-between gap-3">
-        <MediaCaption
-          key={`${item.id}:${item.data.caption ?? ""}`}
-          item={item}
-          isInteractive={isEditing}
-          onCommand={onCommand}
-        />
+      <div className="absolute right-3 bottom-4 left-4 z-20 flex items-center justify-between gap-3">
+        <div className={cn("min-w-0", isEditing ? "" : "w-44 max-w-full")}>
+          <MediaCaption
+            key={`${item.id}:${item.data.caption ?? ""}`}
+            item={item}
+            isInteractive={isEditing}
+            onCommand={onCommand}
+          />
+        </div>
         <MediaLinkButton url={item.data.url} />
       </div>
     </MediaFrame>
