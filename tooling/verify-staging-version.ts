@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
+import { setTimeout } from "node:timers/promises";
 import * as v from "valibot";
 
 function readWrangler(
@@ -39,29 +40,46 @@ export function uploadedVersionId(output: string, name: string): string {
   return upload.version_id;
 }
 
-export function verifyActiveVersion(
+const deploymentStatus = v.object({
+  versions: v.array(
+    v.object({ version_id: v.string(), percentage: v.number() }),
+  ),
+});
+
+export async function waitForActiveVersion(
+  name: string,
+  expectedVersionId: string,
+  onReadStatus: () => unknown,
+  onWait: () => Promise<void> = () => setTimeout(2_000),
+): Promise<void> {
+  // A successful deploy can precede the updated deployments status response.
+  for (let attempt = 0; attempt <= 10; attempt++) {
+    const { versions } = v.parse(deploymentStatus, onReadStatus());
+    const active = versions[0];
+    if (
+      versions.length === 1 &&
+      active?.percentage === 100 &&
+      active.version_id === expectedVersionId
+    ) {
+      return;
+    }
+
+    if (attempt < 10) await onWait();
+  }
+  throw new Error(
+    `Live staging version does not match this release: ${name} (expected ${expectedVersionId} at 100%).`,
+  );
+}
+
+export async function verifyActiveVersion(
   name: string,
   expectedVersionId: string,
   cwd: string,
   env: NodeJS.ProcessEnv,
-): void {
-  const deployment = v.parse(
-    v.object({
-      versions: v.array(
-        v.object({ version_id: v.string(), percentage: v.number() }),
-      ),
-    }),
+): Promise<void> {
+  await waitForActiveVersion(name, expectedVersionId, () =>
     readWrangler(["deployments", "status", "--name", name], cwd, env),
   );
-  const active = deployment.versions[0];
-  if (deployment.versions.length !== 1 || active?.percentage !== 100) {
-    throw new Error(`Expected one live staging version: ${name}.`);
-  }
-  if (active.version_id !== expectedVersionId) {
-    throw new Error(
-      `Live staging version does not match this release: ${name}.`,
-    );
-  }
   process.stdout.write(`Verified active staging version for ${name}.\n`);
 }
 
