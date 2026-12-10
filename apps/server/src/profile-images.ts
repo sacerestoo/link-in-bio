@@ -20,6 +20,7 @@ export const createProfileImageUpload = async (
   requestUrl: string,
   userId: string,
   contentType: ProfileImageContentType,
+  size: number,
 ): Promise<{ imageKey: string; uploadUrl: string } | null> => {
   const extension =
     contentType === "image/gif"
@@ -30,6 +31,7 @@ export const createProfileImageUpload = async (
   const imageKey = `profile-images/${userId}/${crypto.randomUUID()}.${extension}`;
   const uploadUrl = await signR2Request(env, requestUrl, "PUT", imageKey, {
     "Content-Type": contentType,
+    "Content-Length": String(size),
     "Cache-Control": PROFILE_IMAGE_CACHE_CONTROL,
   });
   if (uploadUrl === null) return null;
