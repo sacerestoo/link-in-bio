@@ -60,7 +60,7 @@ function ensureMediaUrlUsesHttps(url: string): string {
   return `https://${trimmedUrl.replace(/^http:\/\//iu, "")}`;
 }
 
-function selectPageFields(page: PageResponse) {
+export const selectPageFields = (page: PageResponse) => {
   return {
     ...selectProfileFields(page),
     bento: page.bento.map((item) =>
@@ -75,7 +75,7 @@ function selectPageFields(page: PageResponse) {
         : item,
     ),
   };
-}
+};
 
 export const pageQueries = {
   all: () => ["page"] as const,

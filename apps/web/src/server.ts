@@ -3,36 +3,82 @@ import { sentryPrivacyOptions } from "@foundly/shared/observability";
 import * as Sentry from "@sentry/cloudflare";
 import handler from "@tanstack/react-start/server-entry";
 import { LIVE_VISITORS_WS_PATH } from "./features/live-visitors/ws-path";
-import { trailingSlashRedirect } from "./lib/seo";
+import { isCustomDomainHost } from "./lib/custom-domain-host";
+import { robotsResponse, trailingSlashRedirect } from "./lib/seo";
 
-type WorkerEnv = Env & {
+type WorkerEnv = {
+  ASSETS: Pick<Env["ASSETS"], "fetch">;
+  SERVER: Pick<Env["SERVER"], "fetch">;
+  LIVE_VISITORS: Pick<Env["LIVE_VISITORS"], "getByName">;
+  CF_VERSION_METADATA: Pick<Env["CF_VERSION_METADATA"], "id">;
   VITE_SENTRY_DSN?: string;
   SENTRY_ENVIRONMENT?: string;
   SENTRY_RELEASE?: string;
 };
 
+const isRead = (request: Request) =>
+  request.method === "GET" || request.method === "HEAD";
+
+const serveCustomDomain = async (
+  request: Request,
+  url: URL,
+  env: WorkerEnv,
+) => {
+  if (!isRead(request))
+    return new Response("Method Not Allowed", {
+      status: 405,
+      headers: { Allow: "GET, HEAD" },
+    });
+  if (url.pathname === "/robots.txt") return robotsResponse(url);
+  if (url.pathname.startsWith("/assets/") || url.pathname === "/favicon.svg")
+    return env.ASSETS.fetch(request);
+  if (url.pathname !== "/") return Response.redirect(new URL("/", url), 308);
+
+  const headers = new Headers(request.headers);
+  headers.delete("cookie");
+  headers.delete("authorization");
+  const page = await handler.fetch(new Request(request, { headers }));
+  const responseHeaders = new Headers(page.headers);
+  responseHeaders.set("Cache-Control", "no-store");
+  return new Response(page.body, {
+    status: page.status,
+    headers: responseHeaders,
+  });
+};
+
+const serveFoundly = async (request: Request, url: URL, env: WorkerEnv) => {
+  const path = url.pathname;
+  if (path === LIVE_VISITORS_WS_PATH) {
+    if (request.headers.get("Upgrade") !== "websocket")
+      return new Response("Expected Upgrade: websocket", { status: 426 });
+    return env.LIVE_VISITORS.getByName("site").fetch(request);
+  }
+  if (path === `/${API_VERSION}` || path.startsWith(`/${API_VERSION}/`))
+    return env.SERVER.fetch(request);
+
+  const redirect = trailingSlashRedirect(url);
+  if (redirect !== null) return redirect;
+  if (isRead(request) && env.ASSETS !== undefined) {
+    const assets = await env.ASSETS.fetch(request);
+    if (assets.status !== 404) return assets;
+  }
+  return handler.fetch(request);
+};
+
 const appWorker = {
   async fetch(request: Request, env: WorkerEnv) {
     const url = new URL(request.url);
-    const path = url.pathname;
-    if (path === LIVE_VISITORS_WS_PATH) {
-      if (request.headers.get("Upgrade") !== "websocket") {
-        return new Response("Expected Upgrade: websocket", { status: 426 });
-      }
-      return env.LIVE_VISITORS.getByName("site").fetch(request);
-    }
-    const isApi =
-      path === `/${API_VERSION}` || path.startsWith(`/${API_VERSION}/`);
-    const redirect = isApi ? null : trailingSlashRedirect(url);
-    if (redirect) return redirect;
-    const response = isApi
-      ? await env.SERVER.fetch(request)
-      : await handler.fetch(request);
+    const custom = isCustomDomainHost(url.hostname);
+    const response = custom
+      ? await serveCustomDomain(request, url, env)
+      : await serveFoundly(request, url, env);
+    if (response.status === 101) return response;
+
     if (response.status >= 500)
       Sentry.logger.error("Foundly web returned a server error");
     const headers = new Headers(response.headers);
     headers.set("x-worker-version", env.CF_VERSION_METADATA.id);
-    if (url.hostname === "staging.foundly.cc")
+    if (custom || url.hostname === "staging.foundly.cc")
       headers.set("X-Robots-Tag", "noindex");
     return new Response(response.body, {
       status: response.status,
