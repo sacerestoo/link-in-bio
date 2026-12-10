@@ -93,6 +93,9 @@ it.each([
       },
       {
         HYPERDRIVE: { connectionString: "test" },
+        UPLOAD_RATE_LIMITER: {
+          limit: () => Promise.resolve({ success: true }),
+        },
         BETTER_AUTH_URL: "https://foundly.cc",
       },
     );

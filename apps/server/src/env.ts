@@ -1,4 +1,4 @@
-import type { Hyperdrive } from "@cloudflare/workers-types";
+import type { Hyperdrive, RateLimit } from "@cloudflare/workers-types";
 import type { TokenManager } from "@foundly/token-manager/token-manager";
 import * as v from "valibot";
 
@@ -46,6 +46,9 @@ export const serverEnvSchema = v.object({
 
 export type ServerBindings = {
   HYPERDRIVE: Hyperdrive;
+  METADATA_RATE_LIMITER: RateLimit;
+  UPLOAD_RATE_LIMITER: RateLimit;
+  OTP_RATE_LIMITER: RateLimit;
   SENTRY_ENVIRONMENT?: string;
   SENTRY_RELEASE?: string;
   BETTER_AUTH_URL: string;

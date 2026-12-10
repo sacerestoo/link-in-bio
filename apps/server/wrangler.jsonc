@@ -20,6 +20,23 @@
       },
     ],
   },
+  "ratelimits": [
+    {
+      "name": "METADATA_RATE_LIMITER",
+      "namespace_id": "49821001",
+      "simple": { "limit": 30, "period": 60 },
+    },
+    {
+      "name": "UPLOAD_RATE_LIMITER",
+      "namespace_id": "49821002",
+      "simple": { "limit": 20, "period": 60 },
+    },
+    {
+      "name": "OTP_RATE_LIMITER",
+      "namespace_id": "49821003",
+      "simple": { "limit": 3, "period": 60 },
+    },
+  ],
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
@@ -33,6 +50,23 @@
       "workers_dev": false,
       "preview_urls": false,
       "routes": [],
+      "ratelimits": [
+        {
+          "name": "METADATA_RATE_LIMITER",
+          "namespace_id": "49821101",
+          "simple": { "limit": 30, "period": 60 },
+        },
+        {
+          "name": "UPLOAD_RATE_LIMITER",
+          "namespace_id": "49821102",
+          "simple": { "limit": 20, "period": 60 },
+        },
+        {
+          "name": "OTP_RATE_LIMITER",
+          "namespace_id": "49821103",
+          "simple": { "limit": 3, "period": 60 },
+        },
+      ],
       "hyperdrive": [
         { "binding": "HYPERDRIVE", "id": "b645324e7cbe4a9c96e5ffddb23de57d" },
       ],

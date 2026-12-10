@@ -30,6 +30,7 @@ const pagePath = `${origin}/v1/pages/wooky`;
 const bindings = {
   BETTER_AUTH_URL: origin,
   HYPERDRIVE: { connectionString: "test" },
+  UPLOAD_RATE_LIMITER: { limit: () => Promise.resolve({ success: true }) },
 };
 const imageId = "9db4b509-1cc2-4d21-91ef-de4ec632ef85";
 const requestImageSave = (imageKey: string) =>
