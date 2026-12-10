@@ -3,6 +3,7 @@ import type {
   PageProfileResponse,
   PageResponse,
 } from "@foundly/domain/page";
+import { api } from "@/lib/api-client";
 import { getPublicMediaUrl } from "@/lib/public-media-url";
 import {
   queryOptions,
@@ -125,3 +126,28 @@ export const usePage = (handle: Handle) =>
   useSuspenseQuery(pageQueries.detail(handle));
 
 export type ProfilePageData = NonNullable<ReturnType<typeof usePage>["data"]>;
+
+const getCustomDomain = async (handle: Handle) =>
+  (
+    await api.v1.pages[":handle"]["custom-domain"].$get({
+      param: { handle },
+    })
+  ).json();
+
+export type CustomDomainData = Awaited<ReturnType<typeof getCustomDomain>>;
+
+export const customDomainQueries = {
+  byHandle: (handle: Handle) => ["custom-domain", handle] as const,
+  detail: (handle: Handle) =>
+    queryOptions({
+      queryKey: customDomainQueries.byHandle(handle),
+      queryFn: () => getCustomDomain(handle),
+      refetchOnWindowFocus: false,
+      refetchInterval: ({ state }) => {
+        const domain = state.data?.domain;
+        if (domain?.status !== "pending" || domain.recovery !== null)
+          return false;
+        return state.dataUpdateCount <= 8 ? 15_000 : 60_000;
+      },
+    }),
+};

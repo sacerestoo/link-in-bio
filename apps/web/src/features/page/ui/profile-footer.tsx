@@ -13,6 +13,7 @@ import Smartphone from "lucide-react/icons/smartphone";
 import { lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { togglePreview, useLayoutMode } from "../layout-mode";
+import { CustomDomainDrawer } from "./custom-domain-drawer";
 import { MyPageLink } from "./my-page-link";
 import { ProfileActions } from "./profile-actions";
 import { ShareProfileDrawer } from "./share-profile-drawer";
@@ -20,11 +21,13 @@ import { ShareProfileDrawer } from "./share-profile-drawer";
 const ProfileSaveIndicator = lazy(() => import("./saving-indicator"));
 
 interface ProfileFooterProps {
+  handle: string;
   hasSession: boolean;
   isOwner: boolean;
 }
 
 export default function ProfileFooter({
+  handle,
   hasSession,
   isOwner,
 }: ProfileFooterProps) {
@@ -62,6 +65,19 @@ export default function ProfileFooter({
             allowed={isOwner}
             whenAllowed={
               <Tooltip>
+                <TooltipTrigger render={<div className="flex items-center" />}>
+                  <CustomDomainDrawer handle={handle} />
+                </TooltipTrigger>
+                <TooltipContent className="rounded-full bg-white text-foreground shadow-default">
+                  Connect domain
+                </TooltipContent>
+              </Tooltip>
+            }
+          />
+          <PermissionGate
+            allowed={isOwner}
+            whenAllowed={
+              <Tooltip>
                 <TooltipTrigger
                   render={
                     <Button
@@ -86,27 +102,7 @@ export default function ProfileFooter({
               </Tooltip>
             }
           />
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  size={"icon-lg"}
-                  variant={"ghost"}
-                  className="rounded-full text-muted-foreground"
-                />
-              }
-            >
-              <Link
-                to="/"
-                preload={false}
-              >
-                <House />
-              </Link>
-            </TooltipTrigger>
-            <TooltipContent className="rounded-full bg-white text-foreground shadow-default">
-              Home
-            </TooltipContent>
-          </Tooltip>
+          <ProfileHomeButton />
         </TooltipProvider>
 
         <PermissionGate
@@ -123,4 +119,30 @@ export default function ProfileFooter({
   return layout === "wide" || isPreview
     ? createPortal(footer, document.body)
     : footer;
+}
+
+function ProfileHomeButton() {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            size={"icon-lg"}
+            variant={"ghost"}
+            className="rounded-full text-muted-foreground"
+          />
+        }
+      >
+        <Link
+          to="/"
+          preload={false}
+        >
+          <House />
+        </Link>
+      </TooltipTrigger>
+      <TooltipContent className="rounded-full bg-white text-foreground shadow-default">
+        Home
+      </TooltipContent>
+    </Tooltip>
+  );
 }

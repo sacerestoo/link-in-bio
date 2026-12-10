@@ -67,7 +67,6 @@ function ProfileRoute() {
   const isModeResolved = layout !== null;
   const activeMode: BentoLayoutMode =
     layout === null || layout === "compact" || isPreview ? "compact" : "wide";
-
   return (
     <div
       className={cn(
@@ -147,6 +146,7 @@ function ProfileRoute() {
       </div>
 
       <ProfileFooter
+        handle={page.handle}
         hasSession={hasSessionCookie}
         isOwner={page.isOwner}
       />
