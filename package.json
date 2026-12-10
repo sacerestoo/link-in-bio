@@ -31,6 +31,7 @@
     "verify": "bun run check && bun run check:env && vp run -r typecheck && vp run -r test && vp run -r build && bun run check:bundle"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "catalog:",
     "@tailwindcss/cli": "4.3.5",
     "@tanstack/eslint-plugin-query": "^5.107.1",
     "@types/bun": "^1.4.4",
