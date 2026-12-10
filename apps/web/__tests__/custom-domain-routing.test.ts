@@ -36,7 +36,11 @@ it.each([
 });
 
 it("keeps the custom hostname and root path, ignores session headers and blocks indexing", async () => {
-  onRender.mockResolvedValueOnce(new Response("Read-only profile"));
+  onRender.mockResolvedValueOnce(
+    new Response("Read-only profile", {
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    }),
+  );
   const response = await worker.fetch(
     new Request(customOrigin, {
       headers: { Cookie: "session=ignored", Authorization: "Bearer ignored" },
@@ -52,6 +56,9 @@ it("keeps the custom hostname and root path, ignores session headers and blocks 
   expect(request.headers.has("cookie")).toBe(false);
   expect(request.headers.has("authorization")).toBe(false);
   expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
+  expect(response.headers.get("Content-Security-Policy")).toBe(
+    "base-uri 'none'; object-src 'none'",
+  );
   expect(response.headers.get("Cache-Control")).toBe("no-store");
   expect(assets).not.toHaveBeenCalled();
   expect(server).not.toHaveBeenCalled();
@@ -75,6 +82,7 @@ it("serves custom-domain bundle assets without rendering a profile", async () =>
     env,
   );
   expect(await response.text()).toBe("styles");
+  expect(response.headers.has("Content-Security-Policy")).toBe(false);
   expect(onRender).not.toHaveBeenCalled();
 });
 
@@ -105,8 +113,35 @@ it("forwards the configured Creem webhook unchanged to the API Worker", async ()
 });
 
 it("keeps serving Foundly's existing prerendered homepage", async () => {
-  assets.mockResolvedValueOnce(new Response("Foundly home"));
+  assets.mockResolvedValueOnce(
+    new Response("Foundly home", {
+      headers: {
+        "Content-Type": "text/html",
+        "Cache-Control": "public, max-age=60",
+        "Content-Security-Policy": "frame-ancestors 'self'",
+      },
+    }),
+  );
   const response = await worker.fetch(new Request("https://foundly.cc/"), env);
   expect(await response.text()).toBe("Foundly home");
+  expect(response.headers.get("Cache-Control")).toBe("public, max-age=60");
+  expect(response.headers.get("Content-Security-Policy")).toBe(
+    "frame-ancestors 'self', base-uri 'none'; object-src 'none'",
+  );
   expect(onRender).not.toHaveBeenCalled();
+});
+
+it("does not change an HTML response forwarded from the API Worker", async () => {
+  server.mockResolvedValueOnce(
+    new Response("Unavailable", {
+      status: 503,
+      headers: { "Content-Type": "text/html" },
+    }),
+  );
+  const response = await worker.fetch(
+    new Request("https://foundly.cc/v1/health"),
+    env,
+  );
+  expect(response.status).toBe(503);
+  expect(response.headers.has("Content-Security-Policy")).toBe(false);
 });
