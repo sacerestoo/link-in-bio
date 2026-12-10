@@ -62,7 +62,6 @@ function settings(
 }
 
 type StageApp = (typeof workers)[number][0];
-
 function assertStagingConfig(app: StageApp, name: string, path: string): void {
   const config = v.parse(
     v.object({
@@ -198,8 +197,7 @@ function publishWorkers(temp: string): void {
         );
     }
     run("bunx", args, cloudflare);
-    // The staging custom domain was attached during bootstrap. Keep routing
-    // unchanged during releases so CI needs no zone-wide permission.
+    // Keep the bootstrap route unchanged so CI needs no zone-wide permission.
     run(
       "bunx",
       [
@@ -231,6 +229,8 @@ async function main(): Promise<void> {
     "SCRAPPER_API_TOKEN",
     "BETTER_AUTH_URL",
     "BETTER_AUTH_SECRET",
+    "CUSTOM_DOMAIN_CLOUDFLARE_ZONE_ID",
+    "CUSTOM_DOMAIN_CLOUDFLARE_API_TOKEN",
     "GOOGLE_CLIENT_ID",
     "GOOGLE_CLIENT_SECRET",
     "LINE_CLIENT_ID",
