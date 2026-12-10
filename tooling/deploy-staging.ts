@@ -15,6 +15,7 @@ import { prepareSentryArtifact } from "./sentry-upload.ts";
 import { readStagingSettings } from "./staging-settings.ts";
 import {
   keepExistingImagesSettings,
+  uploadedVersionId,
   verifyActiveVersion,
 } from "./verify-staging-version.ts";
 
@@ -168,6 +169,8 @@ function publishWorkers(temp: string): void {
       "upload",
       "--config",
       path,
+      "--name",
+      name,
       "--tag",
       tag,
     ];
@@ -184,7 +187,9 @@ function publishWorkers(temp: string): void {
           `SENTRY_RELEASE:foundly-${app}-staging@${process.env.GITHUB_SHA}`,
         );
     }
-    run("bunx", args, cloudflare);
+    const receipt = join(temp, `${app}-upload.jsonl`);
+    run("bunx", args, { ...cloudflare, WRANGLER_OUTPUT_FILE_PATH: receipt });
+    const versionId = uploadedVersionId(readFileSync(receipt, "utf8"), name);
     // Keep the bootstrap route unchanged so CI needs no zone-wide permission.
     run(
       "bunx",
@@ -194,15 +199,15 @@ function publishWorkers(temp: string): void {
         "deploy",
         "--config",
         path,
-        "--version-tag",
-        tag,
+        "--version-id",
+        versionId,
         "--percentage",
         "100",
         "--yes",
       ],
       cloudflare,
     );
-    verifyActiveVersion(name, tag, root, cloudflare);
+    verifyActiveVersion(name, versionId, root, cloudflare);
   }
 }
 
