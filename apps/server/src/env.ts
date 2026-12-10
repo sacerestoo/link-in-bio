@@ -12,6 +12,7 @@ const optionalSetting = v.optional(
 export const serverEnvSchema = v.object({
   BETTER_AUTH_URL: v.pipe(v.string(), v.url()),
   BETTER_AUTH_SECRET: v.pipe(v.string(), v.minLength(32)),
+  BETTER_AUTH_ENCRYPT_OAUTH_TOKENS: v.optional(v.picklist(["true", "false"])),
   GOOGLE_CLIENT_ID: optionalSetting,
   GOOGLE_CLIENT_SECRET: optionalSetting,
   LINE_CLIENT_ID: optionalSetting,
@@ -53,6 +54,7 @@ export type ServerBindings = {
   SENTRY_RELEASE?: string;
   BETTER_AUTH_URL: string;
   BETTER_AUTH_SECRET: string;
+  BETTER_AUTH_ENCRYPT_OAUTH_TOKENS?: "true" | "false";
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   LINE_CLIENT_ID?: string;

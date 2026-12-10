@@ -17,7 +17,9 @@ function settingsFromExample(path: string): Record<string, string> {
           ? "http://localhost:3002/api/metadata"
           : key === "BETTER_AUTH_SECRET"
             ? "test-secret-that-is-at-least-32-characters"
-            : key === "CREEM_TEST_MODE" || key === "CRON_DRY_RUN"
+            : key === "CREEM_TEST_MODE" ||
+                key === "CRON_DRY_RUN" ||
+                key === "BETTER_AUTH_ENCRYPT_OAUTH_TOKENS"
               ? "false"
               : "configured-test-value",
     ]),
