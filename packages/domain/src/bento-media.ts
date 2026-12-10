@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { bentoItemBaseFields } from "./bento-item-base";
+import { bentoItemBaseFields, optionalHttpsUrlSchema } from "./bento-item-base";
 import { imageCropSchema } from "./image-crop";
 
 export const BENTO_MEDIA_CONTENT_TYPES = [
@@ -47,7 +47,7 @@ const bentoMediaDataSchema = v.strictObject({
   objectKey: v.pipe(v.string(), v.minLength(1)),
   mimeType: v.picklist(BENTO_MEDIA_CONTENT_TYPES),
   caption: v.optional(v.string()),
-  url: v.optional(v.string()),
+  url: optionalHttpsUrlSchema,
 });
 
 const bentoMediaStyleSchema = v.strictObject({
@@ -65,6 +65,15 @@ export const bentoMediaItemSchema = v.strictObject({
   type: v.literal("media"),
   data: bentoMediaDataSchema,
   style: bentoMediaStyleSchema,
+});
+
+export const bentoMediaItemResponseSchema = v.strictObject({
+  ...bentoMediaItemSchema.entries,
+  data: v.strictObject({
+    ...bentoMediaDataSchema.entries,
+    // oxlint-disable-next-line unicorn/no-useless-undefined -- omit invalid legacy links.
+    url: v.fallback(optionalHttpsUrlSchema, undefined),
+  }),
 });
 
 export const bentoMediaUploadRequestSchema = v.strictObject({

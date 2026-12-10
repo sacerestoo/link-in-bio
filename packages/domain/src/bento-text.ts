@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import type { BentoSizePreset } from "./bento-layout";
-import { bentoItemBaseFields } from "./bento-item-base";
+import { bentoItemBaseFields, optionalHttpsUrlSchema } from "./bento-item-base";
 
 export const BENTO_TEXT_ALIGNMENTS = ["left", "center", "right"] as const;
 export const BENTO_VERTICAL_ALIGNMENTS = ["top", "center", "bottom"] as const;
@@ -122,7 +122,7 @@ const bentoTextStyleFields = {
 
 const bentoTextDataSchema = v.strictObject({
   text: v.pipe(v.string(), v.trim()),
-  url: v.optional(v.string()),
+  url: optionalHttpsUrlSchema,
 });
 
 export const bentoTextItemSchema = v.strictObject({
@@ -130,6 +130,15 @@ export const bentoTextItemSchema = v.strictObject({
   type: v.literal("text"),
   data: bentoTextDataSchema,
   style: v.strictObject(bentoTextStyleFields),
+});
+
+export const bentoTextItemResponseSchema = v.strictObject({
+  ...bentoTextItemSchema.entries,
+  data: v.strictObject({
+    ...bentoTextDataSchema.entries,
+    // oxlint-disable-next-line unicorn/no-useless-undefined -- omit invalid legacy links.
+    url: v.fallback(optionalHttpsUrlSchema, undefined),
+  }),
 });
 
 export const getTextBackgroundStyle = (
