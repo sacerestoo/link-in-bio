@@ -45,7 +45,7 @@ function HomePage() {
             </span>
           </h1>
 
-          <div className="text-base font-medium text-muted-foreground/60">
+          <div className="mt-4 text-base font-medium text-muted-foreground/60">
             <p>Skip the list of links.</p>
             <p>You deserve a beautiful page of your own.</p>
           </div>
@@ -74,18 +74,7 @@ function HomePage() {
           />
         </figure>
         {/*<PlanComparison />*/}
-        <section aria-labelledby="plan-availability-heading">
-          <h2
-            id="plan-availability-heading"
-            className="mb-3 text-lg font-medium"
-          >
-            Foundly is free to use.
-          </h2>
-          <div className="space-y-1 text-muted-foreground">
-            <p>We're working on a paid plan.</p>
-            <p>The free plan will still be available when it launches.</p>
-          </div>
-        </section>
+        <FreePlanAvailability />
 
         <p className="mx-auto my-12 h-2 w-10 rounded-full bg-secondary" />
         <section
@@ -127,6 +116,32 @@ function HomePage() {
       </main>
       <PublicFooter />
     </div>
+  );
+}
+
+function FreePlanAvailability() {
+  return (
+    <section
+      aria-labelledby="plan-availability-heading"
+      className="space-y-4"
+    >
+      <h2
+        id="plan-availability-heading"
+        className="text-lg font-medium"
+      >
+        <span>Foundly is free to use.</span>
+        <span className="block text-muted-foreground">
+          Unlimited images, videos.
+        </span>
+        <span className="block text-muted-foreground">
+          Clean widget with link, map, text.
+        </span>
+      </h2>
+      <div className="text-base font-medium text-muted-foreground/60">
+        <p>We're working on a paid plan.</p>
+        <p>The free plan will still be available when it launches.</p>
+      </div>
+    </section>
   );
 }
 
