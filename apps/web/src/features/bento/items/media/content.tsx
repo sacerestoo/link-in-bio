@@ -34,12 +34,10 @@ function MediaUnavailable(): ReactElement {
 function MediaCaption({
   item,
   isInteractive,
-  hasLinkAction,
   onCommand,
 }: Readonly<{
   item: MediaItem;
   isInteractive: boolean;
-  hasLinkAction: boolean;
   onCommand: ((command: BentoCommand) => void) | undefined;
 }>): ReactElement | null {
   const [caption, setCaption] = useState(item.data.caption ?? "");
@@ -52,7 +50,7 @@ function MediaCaption({
         value={caption}
         placeholder="caption"
         aria-label="Media caption"
-        className="pointer-events-auto h-8 w-fit max-w-[calc(100%-2.75rem)] min-w-20 shrink-0 rounded-md bg-background px-2 py-0 text-sm font-medium text-foreground shadow-none outline-1 outline-black/10 outline-solid not-focus-visible:hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:hover:bg-background"
+        className="pointer-events-auto h-8 w-fit max-w-[calc(100%-2.5rem)] min-w-24 rounded-md bg-background px-2 py-0 text-sm font-medium text-foreground shadow-none outline-1 outline-black/10 outline-solid not-focus-visible:hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:hover:bg-background"
         onChange={(event) => {
           setCaption(event.currentTarget.value);
         }}
@@ -74,12 +72,9 @@ function MediaCaption({
   return trimmedCaption === "" ? null : (
     <p
       data-bento-item-drag-cancel="true"
-      className={cn(
-        "pointer-events-auto ml-auto flex h-8 w-fit max-w-[calc(100%-2.75rem)] min-w-20 shrink-0 items-center truncate rounded-md bg-background/90 px-2 text-sm font-medium text-foreground",
-        hasLinkAction ? "mr-11" : "",
-      )}
+      className="pointer-events-auto h-8 w-full max-w-[calc(100%-2.5rem)] min-w-24 truncate rounded-md bg-background/90 px-2 text-sm leading-8 font-medium text-foreground"
     >
-      {item.data.caption}
+      {caption}
     </p>
   );
 }
@@ -94,7 +89,7 @@ function MediaLinkButton({
       nativeButton={false}
       size={"icon"}
       className={
-        "pointer-events-auto absolute right-0 bottom-0 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-item-action text-background transition-colors hover:bg-item-action/90 focus-visible:outline-2 focus-visible:outline-ring"
+        "pointer-events-auto absolute right-1 bottom-0 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-item-action text-background transition-colors hover:bg-item-action/90 focus-visible:outline-2 focus-visible:outline-ring"
       }
       render={
         <a
@@ -132,14 +127,15 @@ export function MediaContent({
       onCommand={onCommand}
       onError={onError}
     >
-      <div className="absolute right-4 bottom-4 left-4 z-20 flex items-center justify-between gap-3">
-        <MediaCaption
-          key={`${item.id}:${item.data.caption ?? ""}`}
-          item={item}
-          isInteractive={isEditing}
-          hasLinkAction={item.data.url !== undefined}
-          onCommand={onCommand}
-        />
+      <div className="absolute right-3 bottom-4 left-4 z-20 flex items-center justify-between gap-3">
+        <div className={cn("min-w-0", isEditing ? "" : "w-44 max-w-full")}>
+          <MediaCaption
+            key={`${item.id}:${item.data.caption ?? ""}`}
+            item={item}
+            isInteractive={isEditing}
+            onCommand={onCommand}
+          />
+        </div>
         <MediaLinkButton url={item.data.url} />
       </div>
     </MediaFrame>

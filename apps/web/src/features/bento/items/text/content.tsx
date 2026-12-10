@@ -123,7 +123,7 @@ function TextContentBody({
         />
       }
       whenDenied={
-        <p className="w-full min-w-0 wrap-break-word whitespace-pre-wrap">
+        <p className="min-h-0 w-full min-w-0 overflow-y-auto overscroll-contain wrap-break-word whitespace-pre-wrap">
           {item.data.text}
         </p>
       }
