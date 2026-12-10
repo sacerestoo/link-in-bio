@@ -14,6 +14,10 @@ const optionalCustomDomainSettings = new Set([
   "CUSTOM_DOMAIN_CLOUDFLARE_ZONE_ID",
   "CUSTOM_DOMAIN_CLOUDFLARE_API_TOKEN",
 ]);
+const optionalServerSettings = new Set([
+  ...optionalCustomDomainSettings,
+  "BETTER_AUTH_ENCRYPT_OAUTH_TOKENS",
+]);
 const workerSettings = [
   {
     name: "web",
@@ -157,9 +161,11 @@ function validateWorkerSettings(
     settings,
     worker.input,
     getExampleNames(worker.example),
-    worker.name === "server" || worker.name === "cron"
-      ? optionalCustomDomainSettings
-      : undefined,
+    worker.name === "server"
+      ? optionalServerSettings
+      : worker.name === "cron"
+        ? optionalCustomDomainSettings
+        : undefined,
   );
   const result = v.safeParse(worker.schema, settings);
   if (!result.success) {

@@ -12,7 +12,10 @@ import * as v from "valibot";
 import { migrateStaging } from "./migrate-database.ts";
 import { assertNoSourceMaps } from "./sentry-artifacts.ts";
 import { prepareSentryArtifact } from "./sentry-upload.ts";
-import { readStagingSettings } from "./staging-settings.ts";
+import {
+  readStagingServerSettings,
+  readStagingSettings,
+} from "./staging-settings.ts";
 import {
   keepExistingImagesSettings,
   uploadedVersionId,
@@ -218,28 +221,7 @@ async function main(): Promise<void> {
   ) {
     throw new Error("Staging deployment requires Doppler foundly/stg.");
   }
-  const server = readStagingSettings("SERVER", [
-    "SCRAPPER_API_TOKEN",
-    "BETTER_AUTH_URL",
-    "BETTER_AUTH_SECRET",
-    "CUSTOM_DOMAIN_CLOUDFLARE_ZONE_ID",
-    "CUSTOM_DOMAIN_CLOUDFLARE_API_TOKEN",
-    "GOOGLE_CLIENT_ID",
-    "GOOGLE_CLIENT_SECRET",
-    "LINE_CLIENT_ID",
-    "LINE_CLIENT_SECRET",
-    "TWITTER_CLIENT_ID",
-    "TWITTER_CLIENT_SECRET",
-    "SENTRY_DSN",
-    "RESEND_API_KEY",
-    "RESEND_FROM_EMAIL",
-    "CREEM_PRO_MONTHLY_PRODUCT_ID",
-    "CREEM_PRO_YEARLY_PRODUCT_ID",
-    "R2_ACCOUNT_ID",
-    "R2_ACCESS_KEY_ID",
-    "R2_SECRET_ACCESS_KEY",
-    "R2_BUCKET_NAME",
-  ]);
+  const server = readStagingServerSettings();
   const preview = process.env.SCRAPPER_PREVIEW_URL ?? "";
   if (
     !/^https:\/\/scrapper-[a-z0-9]+-kinmongsang\.vercel\.app\/api\/metadata$/u.test(

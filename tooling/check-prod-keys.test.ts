@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   getProductionKeyErrors,
   productionSecretKeys,
+  splitServerSettings,
 } from "./check-prod-keys.ts";
 import { readDotenvEntries } from "./dotenv.ts";
 
@@ -17,7 +18,9 @@ function settingsFromExample(path: string): Record<string, string> {
           ? "http://localhost:3002/api/metadata"
           : key === "BETTER_AUTH_SECRET"
             ? "test-secret-that-is-at-least-32-characters"
-            : key === "CREEM_TEST_MODE" || key === "CRON_DRY_RUN"
+            : key === "CREEM_TEST_MODE" ||
+                key === "CRON_DRY_RUN" ||
+                key === "BETTER_AUTH_ENCRYPT_OAUTH_TOKENS"
               ? "false"
               : "configured-test-value",
     ]),
@@ -62,6 +65,33 @@ describe("getProductionKeyErrors accepts", (): void => {
     ).toEqual([]);
   });
 
+  it("allows the production server OAuth encryption option to be omitted", () => {
+    const settings = serverProductionSettings();
+    delete settings.BETTER_AUTH_ENCRYPT_OAUTH_TOKENS;
+    expect(
+      getProductionKeyErrors({
+        ...validBindings,
+        SERVER_ENV_PRODUCTION: dotenv(settings),
+      }),
+    ).toEqual([]);
+  });
+
+  it("keeps explicit OAuth encryption on the production server, not token manager", () => {
+    const settings = {
+      ...serverProductionSettings(),
+      BETTER_AUTH_ENCRYPT_OAUTH_TOKENS: "true",
+    };
+    expect(
+      getProductionKeyErrors({
+        ...validBindings,
+        SERVER_ENV_PRODUCTION: dotenv(settings),
+      }),
+    ).toEqual([]);
+    const split = splitServerSettings(settings);
+    expect(split.server.BETTER_AUTH_ENCRYPT_OAUTH_TOKENS).toBe("true");
+    expect(split.tokenManager.BETTER_AUTH_ENCRYPT_OAUTH_TOKENS).toBeUndefined();
+  });
+
   it("treats a custom-domain API token as a secret when configured", (): void => {
     expect(
       productionSecretKeys.server.has("CUSTOM_DOMAIN_CLOUDFLARE_API_TOKEN"),
@@ -92,6 +122,20 @@ describe("getProductionKeyErrors reports", (): void => {
 });
 
 describe("getProductionKeyErrors rejects", (): void => {
+  it("rejects an invalid explicit production server OAuth encryption option", () => {
+    expect(
+      getProductionKeyErrors({
+        ...validBindings,
+        SERVER_ENV_PRODUCTION: dotenv({
+          ...serverProductionSettings(),
+          BETTER_AUTH_ENCRYPT_OAUTH_TOKENS: "invalid",
+        }),
+      }),
+    ).toContain(
+      "SERVER_ENV_PRODUCTION has an invalid setting: BETTER_AUTH_ENCRYPT_OAUTH_TOKENS (picklist)",
+    );
+  });
+
   it("undeclared, blank, and invalidly formatted settings", (): void => {
     const serverSettings = {
       ...serverProductionSettings(),
