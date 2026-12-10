@@ -3,7 +3,6 @@ import type { BentoLayoutMode } from "@foundly/domain/bento-layout";
 import { Button } from "@foundly/ui/components/button";
 import { Input } from "@foundly/ui/components/input";
 import { LinkBroken } from "@foundly/ui/components/link-broken";
-import { cn } from "@foundly/ui/lib/utils";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
 import { useState, type ReactElement } from "react";
 import type { BentoCommand } from "../../commands";
@@ -34,12 +33,10 @@ function MediaUnavailable(): ReactElement {
 function MediaCaption({
   item,
   isInteractive,
-  hasLinkAction,
   onCommand,
 }: Readonly<{
   item: MediaItem;
   isInteractive: boolean;
-  hasLinkAction: boolean;
   onCommand: ((command: BentoCommand) => void) | undefined;
 }>): ReactElement | null {
   const [caption, setCaption] = useState(item.data.caption ?? "");
@@ -74,10 +71,7 @@ function MediaCaption({
   return trimmedCaption === "" ? null : (
     <p
       data-bento-item-drag-cancel="true"
-      className={cn(
-        "pointer-events-auto ml-auto flex h-8 w-fit max-w-[calc(100%-2.75rem)] min-w-20 shrink-0 items-center truncate rounded-md bg-background/90 px-2 text-sm font-medium text-foreground",
-        hasLinkAction ? "mr-11" : "",
-      )}
+      className="pointer-events-auto flex h-8 w-fit max-w-[calc(100%-2.75rem)] min-w-20 shrink-0 items-center truncate rounded-md bg-background/90 px-2 text-sm font-medium text-foreground"
     >
       {item.data.caption}
     </p>
@@ -137,7 +131,6 @@ export function MediaContent({
           key={`${item.id}:${item.data.caption ?? ""}`}
           item={item}
           isInteractive={isEditing}
-          hasLinkAction={item.data.url !== undefined}
           onCommand={onCommand}
         />
         <MediaLinkButton url={item.data.url} />
