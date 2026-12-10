@@ -102,6 +102,7 @@ export const bentoMediaRoute = new Hono<{
         renewedAsset.objectKey,
         {
           "Content-Type": request.contentType,
+          "Content-Length": String(request.size),
           "If-None-Match": "*",
         },
       );

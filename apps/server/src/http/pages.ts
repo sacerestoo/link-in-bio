@@ -113,7 +113,7 @@ export const pagesRoute = new Hono<{
     (c) =>
       withDomainErrors(async () => {
         const { handle } = c.req.valid("param");
-        const { contentType } = c.req.valid("json");
+        const { contentType, size } = c.req.valid("json");
         const userId = c.get("session").user.id;
         await readOwnedPage(c.env, userId, handle);
 
@@ -122,6 +122,7 @@ export const pagesRoute = new Hono<{
           c.req.url,
           userId,
           contentType,
+          size,
         );
         if (upload === null)
           throw new HTTPException(503, {
