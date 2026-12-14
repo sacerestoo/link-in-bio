@@ -10,12 +10,14 @@ import {
   Fragment,
   lazy,
   Suspense,
+  useContext,
   useEffect,
   useRef,
   useState,
   type ReactElement,
 } from "react";
 import type { BentoCommand } from "../../commands";
+import { BentoDemoContext } from "../../demo-context";
 import { useBentoMapInteraction } from "./interaction";
 
 type MapItem = Extract<BentoItem, { type: "map" }>;
@@ -86,6 +88,7 @@ export function MapContent({
   isEditing,
   onCommand,
 }: MapContentProps): ReactElement {
+  const isDemo = useContext(BentoDemoContext);
   const mapboxAccessToken = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN ?? "";
   const frameRef = useRef<HTMLDivElement>(null);
   const [isNearViewport, setIsNearViewport] = useState(false);
@@ -157,7 +160,7 @@ export function MapContent({
                   onCommand={onCommand}
                 />
               </div>
-              <MapExternalAction item={item} />
+              {!isDemo && <MapExternalAction item={item} />}
             </div>
           </Fragment>
         }

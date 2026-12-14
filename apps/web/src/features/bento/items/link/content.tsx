@@ -65,8 +65,7 @@ export function LinkContent({
   const metadata = getScrapperMetadata(item.data.metadata);
   const preset = getLinkCardPreset(item.layouts[mode].preset);
   const view = getLinkView(metadata, preset);
-  const isEditable =
-    isEditing && handle !== undefined && onCommand !== undefined;
+  const isEditable = isEditing && onCommand !== undefined;
 
   return (
     <PermissionGate

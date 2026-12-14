@@ -3,7 +3,8 @@ import {
   getOptimizedPublicImageUrl,
   getPublicMediaUrl,
 } from "@/lib/public-media-url";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useContext, useCallback, useEffect, useRef, useState } from "react";
+import { BentoDemoContext } from "../demo-context";
 
 type MediaItem = Extract<BentoItem, { type: "media" }>;
 
@@ -49,7 +50,8 @@ export const useDisplayedMediaUrl = (
   onError: () => void;
 }> => {
   const isVideo = item.data.mimeType.startsWith("video/");
-  const isLocalPreview = isLocalPreviewUrl(item.data.objectKey);
+  const isLocalPreview =
+    useContext(BentoDemoContext) || isLocalPreviewUrl(item.data.objectKey);
   const originalSrc = isLocalPreview
     ? item.data.objectKey
     : getPublicMediaUrl(item.data.objectKey);

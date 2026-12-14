@@ -25,11 +25,15 @@ function initializeSentry(): void {
 export function Providers({
   children,
   queryClient,
+  enableMonitoring = true,
 }: {
   children: ReactNode;
   queryClient: QueryClient;
+  enableMonitoring?: boolean;
 }): ReactNode {
-  useEffect(initializeSentry, []);
+  useEffect(() => {
+    if (enableMonitoring) initializeSentry();
+  }, [enableMonitoring]);
   return (
     <DrawerProvider>
       <div className="drawer-indent-root">
