@@ -70,11 +70,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 );
 
 function RootComponent(): ReactNode {
+  const demo = useMatch({ from: "/demo", shouldThrow: false });
   const { queryClient } = Route.useRouteContext();
   return (
-    <Providers queryClient={queryClient}>
+    <Providers
+      queryClient={queryClient}
+      enableMonitoring={!demo}
+    >
       <Outlet />
-      <AuthRouteDialog myPageQuery={myPageQueryOptions} />
+      {!demo && <AuthRouteDialog myPageQuery={myPageQueryOptions} />}
     </Providers>
   );
 }
@@ -82,6 +86,7 @@ function RootComponent(): ReactNode {
 function RootDocument({
   children,
 }: Readonly<{ children: ReactNode }>): ReactNode {
+  const demo = useMatch({ from: "/demo", shouldThrow: false });
   const hasCustomProfile = useMatch({
     from: "/",
     shouldThrow: false,
@@ -100,7 +105,7 @@ function RootDocument({
           }}
         />
         {children}
-        {hasCustomProfile !== true && <AnalyticsPrivacy />}
+        {!demo && hasCustomProfile !== true && <AnalyticsPrivacy />}
         <Scripts />
       </body>
     </html>

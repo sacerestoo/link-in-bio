@@ -20,6 +20,7 @@ import {
 import { ReactGridLayout } from "react-grid-layout";
 import { fastVerticalCompactor } from "react-grid-layout/extras";
 import type { BentoCommand } from "../commands";
+import { BentoDemoContext } from "../demo-context";
 import { useBentoDragPointer } from "../hooks/use-bento-drag-pointer";
 import { BentoMapEditorFrame } from "../items/map/editor-frame";
 import {
@@ -37,12 +38,13 @@ import {
   getBentoItemRadius,
 } from "./bento-item-view-frame";
 
-type BentoEditorProps = Readonly<{
-  handle: Handle;
-  items: readonly BentoItem[];
-  mode: BentoLayoutMode;
-  onItemsChange: (items: readonly BentoItem[]) => void;
-}>;
+type BentoEditorProps = Readonly<
+  {
+    items: readonly BentoItem[];
+    mode: BentoLayoutMode;
+    onItemsChange: (items: readonly BentoItem[]) => void;
+  } & ({ handle: Handle; isDemo?: never } | { handle?: never; isDemo: true })
+>;
 
 type BentoEditorItemProps = Readonly<{
   item: BentoItem;
@@ -137,7 +139,7 @@ function getPlaceholderRadius(
 
 type BentoEditorGridProps = Readonly<{
   items: readonly BentoItem[];
-  handle: Handle;
+  handle?: Handle;
   mode: BentoLayoutMode;
   onCommand: (command: BentoCommand) => void;
 }>;
@@ -232,6 +234,7 @@ function BentoEditorGrid({
 }
 
 export function BentoEditor({
+  isDemo,
   handle,
   items,
   mode,
@@ -251,11 +254,13 @@ export function BentoEditor({
   }, []);
 
   return (
-    <BentoEditorGrid
-      handle={handle}
-      items={items}
-      mode={mode}
-      onCommand={onCommand}
-    />
+    <BentoDemoContext value={isDemo ?? false}>
+      <BentoEditorGrid
+        handle={handle}
+        items={items}
+        mode={mode}
+        onCommand={onCommand}
+      />
+    </BentoDemoContext>
   );
 }

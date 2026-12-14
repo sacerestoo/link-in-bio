@@ -3,7 +3,8 @@ import { getProviderIconUrl } from "@foundly/contracts/provider-icon-url";
 import { Link } from "@foundly/ui/components/link";
 import { PermissionGate } from "@foundly/ui/components/permission-gate";
 import { cn } from "@foundly/ui/lib/utils";
-import { useState, type ReactElement } from "react";
+import { useContext, useState, type ReactElement } from "react";
+import { BentoDemoContext } from "../../demo-context";
 
 type ProviderIconProps = Readonly<{
   metadata: ScrapperMetadataResponse | undefined;
@@ -19,6 +20,7 @@ export function ProviderIcon({
   url,
   isEditing,
 }: ProviderIconProps): ReactElement {
+  const isDemo = useContext(BentoDemoContext);
   const providerIconUrl =
     metadata === undefined ? undefined : getProviderIconUrl(metadata.provider);
   const hasFavicon =
@@ -79,7 +81,7 @@ export function ProviderIcon({
 
   return (
     <PermissionGate
-      allowed={isEditing}
+      allowed={isEditing && !isDemo}
       whenAllowed={
         <a
           href={url}

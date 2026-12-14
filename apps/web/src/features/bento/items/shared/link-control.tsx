@@ -10,11 +10,13 @@ import {
 } from "@foundly/ui/components/popover";
 import { overlay, useOverlayData } from "overlay-kit";
 import {
+  useContext,
   useRef,
   useState,
   type ComponentProps,
   type ReactElement,
 } from "react";
+import { BentoDemoContext } from "../../demo-context";
 import { normalizeBentoLinkUrl } from "../../link-url";
 
 type BentoLinkControlProps = Readonly<{
@@ -29,10 +31,11 @@ export function BentoLinkControl({
   value,
   onKeyboardDismiss,
   onCommit,
-}: BentoLinkControlProps): ReactElement {
+}: BentoLinkControlProps): ReactElement | null {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [activeOverlayId, setActiveOverlayId] = useState<string | null>(null);
   const overlays = useOverlayData();
+  if (useContext(BentoDemoContext)) return null;
   const isOpen =
     activeOverlayId !== null && (overlays[activeOverlayId]?.isOpen ?? false);
 

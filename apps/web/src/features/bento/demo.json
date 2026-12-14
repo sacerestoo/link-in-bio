@@ -1,0 +1,331 @@
+{
+  "handle": "demo",
+  "name": "Nora Ellis",
+  "bio": "I work at a bookshop in Amsterdam. On weekends I sketch and collect postcards from museums.",
+  "image": "/demo-assets/436532.jpg",
+  "artworkSources": {
+    "436532": "https://www.metmuseum.org/art/collection/search/436532",
+    "436535": "https://www.metmuseum.org/art/collection/search/436535",
+    "436528": "https://www.metmuseum.org/art/collection/search/436528",
+    "436121": "https://www.metmuseum.org/art/collection/search/436121",
+    "45434": "https://www.metmuseum.org/art/collection/search/45434"
+  },
+  "items": [
+    {
+      "id": "87265d3b-ff65-42d2-b0ed-fcbb1b060346",
+      "type": "media",
+      "data": {
+        "objectKey": "/demo-assets/436535.jpg",
+        "mimeType": "image/jpeg",
+        "caption": "Cypresses"
+      },
+      "style": {},
+      "layouts": {
+        "wide": {
+          "x": 0,
+          "y": 0,
+          "preset": "squareLarge"
+        },
+        "compact": {
+          "x": 0,
+          "y": 0,
+          "preset": "landscape"
+        }
+      }
+    },
+    {
+      "id": "eedd3bde-4eb0-429e-9479-80f4d13355f2",
+      "type": "text",
+      "data": {
+        "text": "Sunday, 9:30\nSketching by the pond."
+      },
+      "style": {
+        "backgroundColor": "#fff0c2",
+        "verticalAlign": "center",
+        "textAlign": "center"
+      },
+      "layouts": {
+        "wide": {
+          "x": 2,
+          "y": 0,
+          "preset": "landscape"
+        },
+        "compact": {
+          "x": 0,
+          "y": 2,
+          "preset": "landscape"
+        }
+      }
+    },
+    {
+      "id": "fec09b95-121d-487e-abc3-bc8d8e4756a9",
+      "type": "media",
+      "data": {
+        "objectKey": "/demo-assets/436528.jpg",
+        "mimeType": "image/jpeg",
+        "caption": "Irises"
+      },
+      "style": {},
+      "layouts": {
+        "wide": {
+          "x": 2,
+          "y": 2,
+          "preset": "squareSmall"
+        },
+        "compact": {
+          "x": 0,
+          "y": 4,
+          "preset": "squareSmall"
+        }
+      }
+    },
+    {
+      "id": "ea90de48-928c-404d-be1c-7daf5038befe",
+      "type": "media",
+      "data": {
+        "objectKey": "/demo-assets/436121.jpg",
+        "mimeType": "image/jpeg",
+        "caption": "Degas"
+      },
+      "style": {},
+      "layouts": {
+        "wide": {
+          "x": 3,
+          "y": 2,
+          "preset": "squareSmall"
+        },
+        "compact": {
+          "x": 1,
+          "y": 4,
+          "preset": "squareSmall"
+        }
+      }
+    },
+    {
+      "id": "a922fbf2-101f-40da-aa23-984d36e0db9a",
+      "type": "map",
+      "data": {
+        "latitude": 52.3579,
+        "longitude": 4.881,
+        "caption": "Museumplein"
+      },
+      "style": {},
+      "layouts": {
+        "wide": {
+          "x": 0,
+          "y": 4,
+          "preset": "landscape"
+        },
+        "compact": {
+          "x": 0,
+          "y": 6,
+          "preset": "landscape"
+        }
+      }
+    },
+    {
+      "id": "33d59204-6f2a-43b4-b4f7-aeda22195b9f",
+      "type": "link",
+      "data": {
+        "url": "https://www.vangoghmuseum.nl/en",
+        "metadata": {
+          "requested_url": "https://www.vangoghmuseum.nl/en",
+          "final_url": "https://www.vangoghmuseum.nl/en",
+          "provider": "generic",
+          "http_status": 200,
+          "title": "The Museum about Vincent van Gogh in Amsterdam",
+          "description": "Be moved by Vincent van Gogh’s extraordinary life story and Van Gogh's iconic masterpieces such as Sunflowers, Almond Blossom, The Bedroom and many more at the Van Gogh Museum in Amsterdam. Enjoy art exhibitions, workshops and tours. Book tickets at tickets.vangoghmuseum.com.",
+          "image_url": "/demo-assets/van-gogh.jpg",
+          "site_name": "Van Gogh Museum",
+          "type": "website",
+          "canonical_url": null,
+          "favicon_url": "/demo-assets/van-gogh.ico",
+          "target_type": "webpage",
+          "provider_data": {},
+          "fetcher": "Fetcher",
+          "is_fallback": false
+        }
+      },
+      "style": {},
+      "layouts": {
+        "wide": {
+          "x": 2,
+          "y": 4,
+          "preset": "squareLarge"
+        },
+        "compact": {
+          "x": 0,
+          "y": 8,
+          "preset": "squareLarge"
+        }
+      }
+    },
+    {
+      "id": "11e17bd0-87ca-42ab-80af-25707eb0d7ff",
+      "type": "link",
+      "data": {
+        "url": "https://www.rijksmuseum.nl/en",
+        "metadata": {
+          "requested_url": "https://www.rijksmuseum.nl/en",
+          "final_url": "https://www.rijksmuseum.nl/en",
+          "provider": "generic",
+          "http_status": 200,
+          "title": "Rijksmuseum Amsterdam, home of Dutch master pieces",
+          "description": "The museum of the Netherlands, in Amsterdam. 800 years of Dutch history, with the great Dutch masters as Rembrandt, Vermeer and Van Gogh.",
+          "image_url": "/demo-assets/rijksmuseum.jpg",
+          "site_name": "Rijksmuseum.nl",
+          "type": "website",
+          "canonical_url": "https://www.rijksmuseum.nl/en",
+          "favicon_url": "/demo-assets/rijksmuseum.svg",
+          "target_type": "webpage",
+          "provider_data": {},
+          "fetcher": "Fetcher",
+          "is_fallback": false
+        }
+      },
+      "style": {},
+      "layouts": {
+        "wide": {
+          "x": 0,
+          "y": 6,
+          "preset": "landscape"
+        },
+        "compact": {
+          "x": 0,
+          "y": 12,
+          "preset": "landscape"
+        }
+      }
+    },
+    {
+      "id": "1c9d312e-9fa7-492c-9283-90eee743a29c",
+      "type": "media",
+      "data": {
+        "objectKey": "/demo-assets/45434.jpg",
+        "mimeType": "image/jpeg",
+        "caption": "Great Wave"
+      },
+      "style": {},
+      "layouts": {
+        "wide": {
+          "x": 0,
+          "y": 8,
+          "preset": "landscape"
+        },
+        "compact": {
+          "x": 0,
+          "y": 14,
+          "preset": "landscape"
+        }
+      }
+    },
+    {
+      "id": "95727fe9-8123-4606-898f-20ae66d7def0",
+      "type": "link",
+      "data": {
+        "url": "https://www.stedelijk.nl/en",
+        "metadata": {
+          "requested_url": "https://www.stedelijk.nl/en",
+          "final_url": "https://www.stedelijk.nl/en",
+          "provider": "generic",
+          "http_status": 200,
+          "title": "Stedelijk Museum Amsterdam",
+          "description": "Welcome to the must-see museum for modern and contemporary art and design in Amsterdam. Rich collection with Piet Mondrian, Marc Chagall, Karel Appel, Yayoi Kusama, Marlene Dumas, Rineke Dijkstra, Picasso, Yves Klein and many more. Open daily from 10 am -",
+          "image_url": "/demo-assets/stedelijk.png",
+          "site_name": "www.stedelijk.nl",
+          "type": "website",
+          "canonical_url": "https://www.stedelijk.nl/en",
+          "favicon_url": "/demo-assets/stedelijk.ico",
+          "target_type": "webpage",
+          "provider_data": {},
+          "fetcher": "Fetcher",
+          "is_fallback": false
+        }
+      },
+      "style": {},
+      "layouts": {
+        "wide": {
+          "x": 2,
+          "y": 8,
+          "preset": "portrait"
+        },
+        "compact": {
+          "x": 0,
+          "y": 16,
+          "preset": "portrait"
+        }
+      }
+    },
+    {
+      "id": "69cacbf5-a682-4581-a6c7-bf6abf6f5035",
+      "type": "text",
+      "data": {
+        "text": "Next study: water in ink"
+      },
+      "style": {
+        "backgroundColor": "#dceaf6",
+        "textAlign": "center",
+        "verticalAlign": "center"
+      },
+      "layouts": {
+        "wide": {
+          "x": 0,
+          "y": 10,
+          "preset": "landscape"
+        },
+        "compact": {
+          "x": 0,
+          "y": 20,
+          "preset": "landscape"
+        }
+      }
+    },
+    {
+      "type": "link",
+      "id": "a2a964db-6908-4803-8d6e-63f935932db0",
+      "style": {},
+      "data": {
+        "url": "https://www.holland.com/global/tourism/discover-the-netherlands/visit-the-cities/amsterdam",
+        "metadata": {
+          "requested_url": "https://www.holland.com/global/tourism/discover-the-netherlands/visit-the-cities/amsterdam",
+          "final_url": "https://www.holland.com/global/tourism/visit-the-netherlands/visit-the-cities/amsterdam",
+          "provider": "generic",
+          "http_status": 200,
+          "title": "Amsterdam: tips, canals, pride & more",
+          "description": "Explore Amsterdam: its iconic canals, rich history, and vibrant cultural scene make it one of the world's most lively cities.",
+          "image_url": "/demo-assets/amsterdam.jpg",
+          "site_name": "www.holland.com",
+          "type": "website",
+          "canonical_url": "https://www.holland.com/global/tourism/visit-the-netherlands/visit-the-cities/amsterdam",
+          "favicon_url": "/demo-assets/amsterdam.png",
+          "target_type": "webpage",
+          "provider_data": {},
+          "fetcher": "Fetcher",
+          "is_fallback": false
+        }
+      },
+      "layouts": {
+        "wide": {
+          "x": 3,
+          "y": 8,
+          "preset": "portrait"
+        },
+        "compact": {
+          "x": 1,
+          "y": 16,
+          "preset": "portrait"
+        }
+      }
+    }
+  ],
+  "linkAssetSources": {
+    "/demo-assets/van-gogh.jpg": "https://www.vangoghmuseum.nl/assets/f236bb90-6f87-4280-9c86-13b18c371cbd?w=1280&h=720&x=287&y=117&cropWidth=3514&cropHeight=2426&c=ac26219e089f05744ff9a8e940cde9ad9ae09a2a4aaad66396a2c116698cdf91",
+    "/demo-assets/van-gogh.ico": "https://www.vangoghmuseum.nl/statics/favicon.ico?v=IxnKZTfWtCvTPnXFiIJSEh-MS__ml-8Q9WaRlQ4codI",
+    "/demo-assets/rijksmuseum.jpg": "https://www.rijksmuseum.nl/assets/147dde9e-c250-4ed9-b941-39800085a4e3?w=1200&h=630&fx=1190&fy=1235&c=1de78fe252e416bcb8dde5fbe6e4670754263e0d229415b1e0521f35e77b5b99",
+    "/demo-assets/rijksmuseum.svg": "https://www.rijksmuseum.nl/favicon.svg",
+    "/demo-assets/stedelijk.png": "https://s3-eu-west-1.amazonaws.com/production-static-stedelijk/images/HOME%20NL/Schermafdruk%202019-09-26%2014.15.26.png",
+    "/demo-assets/stedelijk.ico": "https://www.stedelijk.nl/favicon.ico",
+    "/demo-assets/amsterdam.jpg": "https://www.holland.com/upload_mm/2/3/6/75601_fullimage_aerial%20view%20of%20downtown%20amsterdam%2C%20the%20netherlands%20during%20a%20dramatic%20beautiful%20sunset%20foto%20repistu%20via%20istock.jpg",
+    "/demo-assets/amsterdam.png": "https://www.holland.com/favicons/favicon-32x32.png"
+  }
+}
