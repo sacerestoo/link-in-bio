@@ -29,6 +29,7 @@ export const Route = createFileRoute("/$handle")({
       ]);
       return {
         ...routeState,
+        title: page.name?.trim() || page.handle,
         ogImage: page.hasImage
           ? `https://foundly.cc/og/${page.handle}?v=${Date.parse(page.updatedAt)}`
           : undefined,
@@ -45,17 +46,23 @@ export const Route = createFileRoute("/$handle")({
       throw error;
     }
   },
-  head: ({ loaderData }) => ({
-    meta:
-      loaderData?.ogImage === undefined
-        ? []
-        : [
-            { property: "og:image", content: loaderData.ogImage },
-            { property: "og:image:width", content: "1200" },
-            { property: "og:image:height", content: "630" },
-            { name: "twitter:image", content: loaderData.ogImage },
-          ],
-  }),
+  head: ({ loaderData }) => {
+    if (loaderData === undefined) return {};
+    return {
+      meta: [
+        { title: loaderData.title },
+        { property: "og:title", content: loaderData.title },
+        ...(loaderData.ogImage === undefined
+          ? []
+          : [
+              { property: "og:image", content: loaderData.ogImage },
+              { property: "og:image:width", content: "1200" },
+              { property: "og:image:height", content: "630" },
+              { name: "twitter:image", content: loaderData.ogImage },
+            ]),
+      ],
+    };
+  },
   headers: () => ({ "Cache-Control": "private, no-store" }),
   component: ProfileRoute,
   notFoundComponent: NotFound,
