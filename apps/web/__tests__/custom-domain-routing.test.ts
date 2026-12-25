@@ -127,7 +127,7 @@ it("keeps serving Foundly's existing prerendered homepage", async () => {
   );
   const response = await worker.fetch(new Request("https://foundly.cc/"), env);
   expect(await response.text()).toBe("Foundly home");
-  expect(response.headers.get("Cache-Control")).toBe("public, max-age=60");
+  expect(response.headers.get("Cache-Control")).toBe("no-store");
   expect(response.headers.get("Content-Security-Policy")).toContain(
     "frame-ancestors 'self', base-uri 'none'; object-src 'none'",
   );
@@ -189,6 +189,26 @@ it("gives the renderer a different server-controlled script nonce on every reque
     );
   }
   expect(nonces.size).toBe(2);
+});
+
+it("replaces prerendered script nonces without duplicating attributes", async () => {
+  assets.mockResolvedValueOnce(
+    new Response('<script nonce="old" type="module">start()</script>', {
+      headers: { "Content-Type": "text/html", "Cache-Control": "public" },
+    }),
+  );
+  const response = await worker.fetch(
+    new Request("https://staging.foundly.cc/"),
+    env,
+  );
+  const nonce = response.headers
+    .get("Content-Security-Policy")
+    ?.match(/nonce-([a-f0-9]+)/u)?.[1];
+  expect(nonce).toBeDefined();
+  expect(await response.text()).toBe(
+    `<script nonce="${nonce}" type="module">start()</script>`,
+  );
+  expect(response.headers.get("Cache-Control")).toBe("no-store");
 });
 
 it("rejects a cross-origin visitor connection before calling the binding", async () => {

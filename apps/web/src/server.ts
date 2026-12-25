@@ -60,7 +60,14 @@ async function authorizeStaticScripts(response: Response, nonce: string) {
   headers.delete("content-length");
   headers.delete("etag");
   return new Response(
-    html.replaceAll(/<script\b/giu, `<script nonce="${nonce}"`),
+    html.replaceAll(/<script\b[^>]*>/giu, (tag) => {
+      const attributes = tag.slice(7, -1);
+      const withoutNonce = attributes.replaceAll(
+        /\snonce(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/giu,
+        "",
+      );
+      return `<script nonce="${nonce}"${withoutNonce}>`;
+    }),
     { status: response.status, headers },
   );
 }
@@ -130,6 +137,7 @@ const appWorker = {
       contentType?.toLowerCase() === "text/html" &&
       !isApiRequest(request, url.pathname)
     ) {
+      headers.set("Cache-Control", "no-store");
       headers.append(
         "Content-Security-Policy",
         `base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'nonce-${nonce}' https://www.googletagmanager.com`,
