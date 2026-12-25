@@ -127,6 +127,10 @@ it("checks and saves an uploaded profile image with an issued owner key", async 
 
   expect(response.status).toBe(200);
   expect(await response.json()).toMatchObject({ imageKey });
+  expect(fetch).toHaveBeenCalledWith(expect.any(String), {
+    method: "GET",
+    redirect: "manual",
+  });
   expect(vi.mocked(signR2Request).mock.calls[0]?.slice(2)).toEqual([
     "GET",
     imageKey,

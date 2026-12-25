@@ -72,7 +72,7 @@ export const validateProfileImageObject = async (
 
   const readUrl = await signR2Request(env, requestUrl, "GET", imageKey);
   if (readUrl === null) return "unavailable";
-  const response = await fetch(readUrl, { method: "GET", redirect: "error" });
+  const response = await fetch(readUrl, { method: "GET", redirect: "manual" });
   if (!response.ok) return "uploadMissing";
 
   const contentType = response.headers.get("content-type");

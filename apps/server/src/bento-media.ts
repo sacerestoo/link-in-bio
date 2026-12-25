@@ -79,7 +79,7 @@ export const inspectBentoMediaObject = async (
 
   let response: Response;
   try {
-    response = await fetch(readUrl, { method: "GET", redirect: "error" });
+    response = await fetch(readUrl, { method: "GET", redirect: "manual" });
   } catch {
     throw new BentoMediaError(
       "media-confirmation-failed",
