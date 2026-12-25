@@ -11,6 +11,19 @@ export const createCoreAuthOptions = (
   basePath: `/${API_VERSION}/auth`,
   secret: settings.BETTER_AUTH_SECRET,
   database: drizzleAdapter(database, { provider: "pg", schema }),
+  advanced: settings.BETTER_AUTH_URL.startsWith("https:")
+    ? {
+        // Better Auth otherwise prepends __Secure- before the required __Host- name.
+        useSecureCookies: false,
+        cookiePrefix: "__Host-better-auth",
+        defaultCookieAttributes: { secure: true, path: "/" },
+      }
+    : {},
+  session: {
+    expiresIn: 7 * 86400,
+    disableSessionRefresh: true,
+    freshAge: 300,
+  },
   emailAndPassword: {
     enabled: settings.SENTRY_ENVIRONMENT === "staging",
     disableSignUp: true,

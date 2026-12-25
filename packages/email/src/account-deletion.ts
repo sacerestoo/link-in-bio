@@ -4,19 +4,18 @@ export const sendAccountDeletionEmail = async ({
   apiKey,
   from,
   email,
-  url,
+  token,
 }: Readonly<{
   apiKey: string;
   from: string;
   email: string;
-  url: string;
+  token: string;
 }>): Promise<void> => {
   const { error } = await new Resend(apiKey).emails.send({
     from,
     to: email,
     subject: "Delete your Foundly account",
-    html: `<p>Click <a href="${url.replaceAll("&", "&amp;")}">this link</a> to permanently delete your Foundly account.</p><p>If you did not request this, you can ignore this email.</p>`,
-    text: `Open this link to permanently delete your Foundly account: ${url}\n\nIf you did not request this, you can ignore this email.`,
+    text: `Enter this code in Foundly settings to permanently delete your account.\n\n${token}\n\nIf you did not request this, ignore this email.`,
   });
 
   if (error !== null)

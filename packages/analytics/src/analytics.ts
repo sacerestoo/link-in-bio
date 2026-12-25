@@ -5,7 +5,10 @@ type AnalyticsWindow = Window & {
   gtag?: GoogleTag;
 };
 
-const consentCookie = "foundly_analytics_consent";
+const consentCookie = () =>
+  window.location.protocol === "https:"
+    ? "__Host-foundly_analytics_consent"
+    : "foundly_analytics_consent";
 const consentMaxAge = 180 * 24 * 60 * 60;
 const legacyConsentKey = "foundly:analytics-consent:v1";
 const productionOrigin = "https://foundly.cc";
@@ -58,7 +61,7 @@ function parseConsent(
 
 function readConsentCookie(): AnalyticsConsent | null {
   try {
-    const prefix = `${consentCookie}=`;
+    const prefix = `${consentCookie()}=`;
     const entry = document.cookie
       .split(";")
       .map((part) => part.trimStart())
@@ -88,7 +91,7 @@ function clearLegacyConsent(): void {
 function saveConsentCookie(choice: AnalyticsConsent): boolean {
   try {
     const secure = window.location.protocol === "https:" ? "; Secure" : "";
-    document.cookie = `${consentCookie}=${choice}; Max-Age=${consentMaxAge}; Path=/; SameSite=Lax${secure}`;
+    document.cookie = `${consentCookie()}=${choice}; Max-Age=${consentMaxAge}; Path=/; SameSite=Lax${secure}`;
     return readConsentCookie() === choice;
   } catch {
     return false;

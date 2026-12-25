@@ -33,6 +33,7 @@
     "better-auth": "catalog:",
     "evlog": "catalog:",
     "hono": "^5.0.0",
+    "jose": "6.2.17",
     "valibot": "catalog:"
   },
   "devDependencies": {

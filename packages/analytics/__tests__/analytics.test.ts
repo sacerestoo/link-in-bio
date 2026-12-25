@@ -137,7 +137,7 @@ describe("GA4 privacy controls", () => {
     expect(browser["ga-disable-G-ABC123"]).toBe(true);
     expect(browser.dataLayer).toHaveLength(queued);
     expect(cookies).toEqual([
-      "foundly_analytics_consent=deny; Max-Age=15552000; Path=/; SameSite=Lax; Secure",
+      "__Host-foundly_analytics_consent=deny; Max-Age=15552000; Path=/; SameSite=Lax; Secure",
       "_ga=; Max-Age=0; Path=/; Secure",
       "_ga=; Max-Age=0; Path=/; Secure; Domain=foundly.cc",
       "_ga_ABC123=; Max-Age=0; Path=/; Secure",
@@ -166,7 +166,7 @@ describe("GA4 privacy controls", () => {
     analytics.migrateLegacyAnalyticsConsent();
     expect(storage.has(legacy)).toBe(false);
     expect(cookies).toEqual([
-      "foundly_analytics_consent=allow; Max-Age=15552000; Path=/; SameSite=Lax; Secure",
+      "__Host-foundly_analytics_consent=allow; Max-Age=15552000; Path=/; SameSite=Lax; Secure",
     ]);
 
     analytics.storeAnalyticsConsent("deny");

@@ -2,8 +2,8 @@ import type { Handle } from "@foundly/domain/page";
 import { createApiClient, createServerApiClient } from "@/lib/api-client";
 import { isCustomDomainHost } from "@/lib/custom-domain-host";
 import { getServerBinding } from "@/lib/env.server";
+import { getSessionCookie } from "@/lib/session-cookie.server";
 import { notFound } from "@tanstack/react-router";
-import { getSessionCookie } from "better-auth/cookies";
 import { DetailedError } from "hono/client";
 import {
   getCurrentUserPageInfo,

@@ -13,13 +13,18 @@ export const socialProviders: ReadonlyArray<{
 ];
 
 export const getAuthCallbackURL = (redirectTo?: string): string => {
-  if (redirectTo === undefined || !redirectTo.startsWith("/")) {
+  if (
+    redirectTo === undefined ||
+    !redirectTo.startsWith("/") ||
+    redirectTo.startsWith("//")
+  ) {
     return "/sign-in";
   }
 
   try {
     const destination = new URL(redirectTo, window.location.origin);
-    return destination.origin === window.location.origin
+    return destination.origin === window.location.origin &&
+      !destination.pathname.startsWith("//")
       ? `${destination.pathname}${destination.search}${destination.hash}`
       : "/sign-in";
   } catch {

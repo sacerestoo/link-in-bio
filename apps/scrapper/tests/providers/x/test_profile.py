@@ -23,6 +23,10 @@ def test_x_profile_live_response_matches_contract(mode, expected_fetcher, caplog
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "x"
+    assert response["is_fallback"] is False
+    assert response["title"] == "OpenAI (@OpenAI) on X"
+    assert response["canonical_url"] == "https://x.com/OpenAI"
+    assert response["image_url"]
     provider_data = response["provider_data"]
     assert "follower_count" in provider_data
     assert response["target_type"] == "profile"
@@ -32,6 +36,7 @@ def test_x_profile_live_response_matches_contract(mode, expected_fetcher, caplog
     assert type(provider_data.get("follower_count_approximate")) is bool
     recent_posts = provider_data.get("recent_posts")
     assert isinstance(recent_posts, list) and len(recent_posts) <= 8
+    assert recent_posts, "The live OpenAI profile should return recent media."
     assert all(
         isinstance(post, dict)
         and as_str(post.get("thumbnail_url")).startswith("https://pbs.twimg.com/")

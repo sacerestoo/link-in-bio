@@ -2,7 +2,7 @@ import pytest
 
 from application.metadata_service import process_metadata_request
 from tests.live_urls import LIVE_TARGET_URLS
-from tests.response_contract import assert_common_response
+from tests.response_contract import as_str, assert_common_response
 
 LIVE_URL = LIVE_TARGET_URLS["x"]["tweet"]
 REQUIRED_PROVIDER_DATA = {
@@ -29,6 +29,10 @@ def test_x_tweet_live_response_matches_contract(mode, expected_fetcher):
 
     assert_common_response(response, LIVE_URL)
     assert response["provider"] == "x"
+    assert response["is_fallback"] is False
+    assert response["title"]
+    assert response["description"]
+    assert as_str(response["canonical_url"]).endswith("/status/2040511285998313827")
     provider_data = response["provider_data"]
     assert "entities" in provider_data
     assert "id_str" in provider_data
@@ -43,3 +47,7 @@ def test_x_tweet_live_response_matches_contract(mode, expected_fetcher):
     assert isinstance(provider_data["user"], dict)
     assert isinstance(provider_data["entities"], dict)
     assert isinstance(provider_data["media_details"], list)
+    assert provider_data["media_details"]
+    assert response["image_url"] == provider_data["media_details"][0].get(
+        "media_url_https"
+    )

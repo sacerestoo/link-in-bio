@@ -1,3 +1,4 @@
+import type { EvlogVariables } from "evlog/hono";
 import { defineMiddleware } from "hono/handler";
 import { HTTPException } from "hono/http-exception";
 import { isIP } from "node:net";
@@ -9,22 +10,22 @@ type Session = NonNullable<Awaited<ReturnType<Auth["api"]["getSession"]>>>;
 
 type SessionEnv = {
   Bindings: ServerBindings;
-  Variables: { session: Session };
+  Variables: EvlogVariables["Variables"] & { session: Session };
 };
 
 type OptionalSessionEnv = {
   Bindings: ServerBindings;
-  Variables: { session: Session | null };
+  Variables: EvlogVariables["Variables"] & { session: Session | null };
 };
 
-const readSession = (headers: Headers, bindings: ServerBindings) =>
-  getAuth(bindings).api.getSession({ headers });
-
 export const requireSession = defineMiddleware<SessionEnv>(async (c, next) => {
-  const session = await readSession(c.req.raw.headers, c.env);
+  const session = await getAuth(c.env).api.getSession({
+    headers: c.req.raw.headers,
+  });
   if (session === null)
     throw new HTTPException(401, { message: "Unauthorized" });
 
+  c.get("log").set({ actorId: session.user.id });
   const method = c.req.method;
   if (
     method !== "GET" &&
@@ -46,10 +47,13 @@ export const requireSessionUnlessDevelopment =
       return;
     }
 
-    const session = await readSession(c.req.raw.headers, c.env);
+    const session = await getAuth(c.env).api.getSession({
+      headers: c.req.raw.headers,
+    });
     if (session === null)
       throw new HTTPException(401, { message: "Unauthorized" });
 
+    c.get("log").set({ actorId: session.user.id });
     c.set("session", session);
     await next();
   });
@@ -85,7 +89,11 @@ export const limitOtp = defineMiddleware<{ Bindings: ServerBindings }>(
 
 export const optionalSession = defineMiddleware<OptionalSessionEnv>(
   async (c, next) => {
-    c.set("session", await readSession(c.req.raw.headers, c.env));
+    const session = await getAuth(c.env).api.getSession({
+      headers: c.req.raw.headers,
+    });
+    if (session) c.get("log").set({ actorId: session.user.id });
+    c.set("session", session);
     await next();
   },
 );

@@ -54,6 +54,7 @@ export const putProfileImage = async (
     headers: {
       "Content-Type": contentType,
       "Cache-Control": PROFILE_IMAGE_CACHE_CONTROL,
+      "If-None-Match": "*",
     },
     body: file,
   });

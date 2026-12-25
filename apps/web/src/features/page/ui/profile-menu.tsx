@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { authClient } from "@/lib/auth-client";
+import { useSignOut } from "@/lib/use-sign-out";
 import { Button } from "@foundly/ui/components/button";
 import {
   DropdownMenu,
@@ -9,34 +9,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@foundly/ui/components/dropdown-menu";
-import { toast } from "@foundly/ui/components/toast";
-import { type QueryClient, useQueryClient } from "@tanstack/react-query";
-import { Link, useParams, useRouter } from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
 import Settings2 from "lucide-react/icons/settings-2";
 import { overlay } from "overlay-kit";
 import { ChangeHandleDialog } from "./change-handle-dialog";
-
-async function handleSignOut(
-  queryClient: QueryClient,
-  onRefresh: () => Promise<void>,
-): Promise<void> {
-  try {
-    const result = await authClient.signOut();
-    if (result.error) throw new Error("Sign out failed");
-    queryClient.clear();
-    await onRefresh();
-  } catch {
-    toast.add({
-      title: "Log out failed",
-      description: "Please try again.",
-      type: "error",
-    });
-  }
-}
-
 export function ProfileMenu(): ReactElement {
-  const router = useRouter();
-  const queryClient = useQueryClient();
+  const onSignOut = useSignOut();
 
   return (
     <DropdownMenu>
@@ -61,11 +39,7 @@ export function ProfileMenu(): ReactElement {
             />
           ));
         }}
-        onSignOut={() => {
-          void handleSignOut(queryClient, () => {
-            return router.invalidate();
-          });
-        }}
+        onSignOut={onSignOut}
       />
     </DropdownMenu>
   );

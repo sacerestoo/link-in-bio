@@ -68,6 +68,13 @@ function DeleteAccountOverlay({
 
   function onConfirm(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (sending) return;
+    if (sent) {
+      const code = new FormData(event.currentTarget).get("code");
+      if (typeof code === "string" && code.trim())
+        void requestDeletion(setSending, setSent, setError, code.trim());
+      return;
+    }
     const nextCount = clickCount + 1;
     setClickCount(Math.min(nextCount, 3));
     if (nextCount >= 4) {
@@ -110,13 +117,12 @@ async function requestDeletion(
   onSendingChange: (sending: boolean) => void,
   onSentChange: (sent: boolean) => void,
   onErrorChange: (error?: string) => void,
+  token?: string,
 ) {
   onSendingChange(true);
   onErrorChange();
   try {
-    const { data, error } = await requestAccountDeletion(
-      `${window.location.origin}/sign-in`,
-    );
+    const { data, error } = await requestAccountDeletion(token);
     if (error) throw new Error(error.message);
     if (data.message === "User deleted") {
       window.location.assign("/sign-in");

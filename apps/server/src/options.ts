@@ -24,7 +24,15 @@ export const createAuthOptions = (settings: ServerEnv, database: Database) => {
       after: createAccountAfterHook(database),
     },
     socialProviders: createSocialProviders(settings),
-    disabledPaths: subscription.disabledPaths,
+    disabledPaths: [
+      ...subscription.disabledPaths,
+      "/delete-user/callback",
+      "/revoke-session",
+      "/revoke-sessions",
+      "/revoke-other-sessions",
+      "/list-sessions",
+      "/update-session",
+    ],
     plugins: createAuthPlugins(settings, subscription.creem),
   } satisfies BetterAuthOptions;
 };

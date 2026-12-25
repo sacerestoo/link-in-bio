@@ -1,8 +1,8 @@
+import { getSessionCookie } from "@/lib/session-cookie.server";
 import {
   PAGE_CREATED_COOKIE_NAME,
   PAGE_CREATED_COOKIE_VALUE,
 } from "@foundly/shared/event";
-import { getSessionCookie } from "better-auth/cookies";
 
 export type PublicProfileRouteState = Readonly<{
   hasPageCreatedEvent: boolean;
@@ -22,10 +22,14 @@ const getCookieValue = (headers: Headers, name: string): string | undefined => {
 };
 
 export const loadPublicProfileRouteState = (
-  requestHeaders: Headers,
+  request: Request,
 ): PublicProfileRouteState => ({
   hasPageCreatedEvent:
-    getCookieValue(requestHeaders, PAGE_CREATED_COOKIE_NAME) ===
-    PAGE_CREATED_COOKIE_VALUE,
-  hasSessionCookie: getSessionCookie(requestHeaders) !== null,
+    getCookieValue(
+      request.headers,
+      new URL(request.url).protocol === "https:"
+        ? "__Host-" + PAGE_CREATED_COOKIE_NAME
+        : PAGE_CREATED_COOKIE_NAME,
+    ) === PAGE_CREATED_COOKIE_VALUE,
+  hasSessionCookie: getSessionCookie(request.headers) !== null,
 });

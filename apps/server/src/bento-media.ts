@@ -6,11 +6,11 @@ import {
   isBentoMediaContentType,
   type BentoMediaContentType,
 } from "@foundly/domain/bento-media";
-import type { ServerBindings } from "./env";
-import { signR2Request } from "./r2";
+import { matchesMediaSignature } from "./media-signature";
+import { signR2Request, type R2Bindings } from "./r2";
 
 export const assertBentoMediaBatchIsReady = async (
-  env: ServerBindings,
+  env: R2Bindings,
   requestUrl: string,
   pageId: string,
   items: readonly BentoItem[],
@@ -66,12 +66,12 @@ export type BentoMediaInspection =
   | Readonly<{ status: "uploaded"; contentType: BentoMediaContentType }>;
 
 export const inspectBentoMediaObject = async (
-  env: ServerBindings,
+  env: R2Bindings,
   requestUrl: string,
   objectKey: string,
 ): Promise<BentoMediaInspection> => {
-  const headUrl = await signR2Request(env, requestUrl, "HEAD", objectKey);
-  if (headUrl === null)
+  const readUrl = await signR2Request(env, requestUrl, "GET", objectKey);
+  if (readUrl === null)
     throw new BentoMediaError(
       "media-upload-unavailable",
       "Image uploads are unavailable.",
@@ -79,7 +79,7 @@ export const inspectBentoMediaObject = async (
 
   let response: Response;
   try {
-    response = await fetch(headUrl, { method: "HEAD" });
+    response = await fetch(readUrl, { method: "GET", redirect: "manual" });
   } catch {
     throw new BentoMediaError(
       "media-confirmation-failed",
@@ -105,7 +105,8 @@ export const inspectBentoMediaObject = async (
     !isBentoMediaContentType(contentType) ||
     !Number.isInteger(contentLength) ||
     contentLength < 1 ||
-    contentLength > BENTO_MEDIA_MAX_SIZE
+    contentLength > BENTO_MEDIA_MAX_SIZE ||
+    !(await matchesMediaSignature(response, contentType))
   )
     throw new BentoMediaError(
       "invalid-media-file",

@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 
 const clearPageCreatedCookie = (): void => {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `${PAGE_CREATED_COOKIE_NAME}=; Max-Age=0; Path=/; SameSite=Lax${secure}`;
+  document.cookie = `${secure ? "__Host-" : ""}${PAGE_CREATED_COOKIE_NAME}=; Max-Age=0; Path=/; SameSite=Lax${secure}`;
 };
 
 export const PageCreatedConfetti = (): null => {

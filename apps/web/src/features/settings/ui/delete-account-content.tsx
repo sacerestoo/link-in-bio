@@ -45,6 +45,7 @@ export function DeleteAccountContent({
     <Content className="min-h-64">
       <Header className="flex flex-col gap-1.5">
         <DeleteAccountCopy
+          isMobile={isMobile}
           email={email}
           sent={sent}
         />
@@ -67,18 +68,26 @@ export function DeleteAccountContent({
   );
 }
 
-function DeleteAccountCopy({ email, sent }: { email: string; sent: boolean }) {
-  const Title = sent ? DrawerTitle : AlertDialogTitle;
-  const Description = sent ? DrawerDescription : AlertDialogDescription;
+function DeleteAccountCopy({
+  email,
+  sent,
+  isMobile,
+}: {
+  email: string;
+  sent: boolean;
+  isMobile: boolean;
+}) {
+  const Title = isMobile ? DrawerTitle : AlertDialogTitle;
+  const Description = isMobile ? DrawerDescription : AlertDialogDescription;
   const copy = (
     <>
       <Title>{sent ? "Check your inbox" : "Delete your account?"}</Title>
       <Description>
         {sent ? (
           <>
-            We sent a deletion link to{" "}
-            <strong className="font-medium text-primary">{email}</strong>. Open
-            it to finish deleting your account.
+            We sent a deletion code to{" "}
+            <strong className="font-medium text-primary">{email}</strong>. Enter
+            it below to confirm permanent deletion.
           </>
         ) : (
           "Your account and all associated data will be permanently deleted. This action can't be undone."
@@ -119,10 +128,26 @@ function DeleteAccountActions({
   sending: boolean;
 }) {
   if (sent) {
-    return isMobile ? (
-      <DrawerClose render={<Button size="lg" />}>Okay, I got it</DrawerClose>
-    ) : (
-      <AlertDialogCancel size="lg">Okay, I got it</AlertDialogCancel>
+    return (
+      <>
+        <input
+          name="code"
+          aria-label="Deletion code"
+          placeholder="Deletion code"
+          required
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          className="min-w-0 rounded-lg border p-2"
+        />
+        <Button
+          type="submit"
+          variant="danger"
+          pending={sending}
+        >
+          Delete permanently
+        </Button>
+      </>
     );
   }
   return (
@@ -165,7 +190,7 @@ function DeleteAccountButton({
   sending: boolean;
 }) {
   const label = sending
-    ? "Sending link…"
+    ? "Sending code…"
     : ["Delete", "Click again", "One more time", "Delete anyway"][
         Math.min(clickCount, 3)
       ];

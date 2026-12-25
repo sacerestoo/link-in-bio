@@ -83,7 +83,9 @@ export class LiveVisitors extends DurableObject<Env> {
     );
   }
 
-  fetch(): Response {
+  fetch(request: Request): Response {
+    if (request.headers.get("Origin") !== new URL(request.url).origin)
+      return new Response(null, { status: 403 });
     const pair = new WebSocketPair();
     const client = pair[0];
     const server = pair[1];
