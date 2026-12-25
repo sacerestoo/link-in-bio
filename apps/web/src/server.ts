@@ -140,7 +140,7 @@ const appWorker = {
       headers.set("Cache-Control", "no-store");
       headers.append(
         "Content-Security-Policy",
-        `base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'nonce-${nonce}' https://www.googletagmanager.com`,
+        `base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'nonce-${nonce}' https://www.googletagmanager.com; worker-src 'self' blob:`,
       );
     } else
       headers.append(

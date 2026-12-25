@@ -187,6 +187,9 @@ it("gives the renderer a different server-controlled script nonce on every reque
     expect(headers.get("Content-Security-Policy")).toContain(
       `script-src 'self' 'nonce-${nonce}'`,
     );
+    expect(headers.get("Content-Security-Policy")).toContain(
+      "worker-src 'self' blob:",
+    );
   }
   expect(nonces.size).toBe(2);
 });
