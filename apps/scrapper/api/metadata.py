@@ -44,6 +44,16 @@ def _is_authorized(environ: WsgiEnviron) -> bool | None:
     )
 
 
+SECURITY_HEADERS = (
+    ("Strict-Transport-Security", "max-age=31536000; includeSubDomains"),
+    ("X-Content-Type-Options", "nosniff"),
+    (
+        "Content-Security-Policy",
+        "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; script-src 'none'",
+    ),
+)
+
+
 def _send_json(
     start_response: StartResponse,
     status: int,
@@ -55,7 +65,7 @@ def _send_json(
         ("Content-Type", "application/json; charset=utf-8"),
         ("Content-Length", str(len(body))),
         ("Cache-Control", "no-store"),
-        ("X-Content-Type-Options", "nosniff"),
+        *SECURITY_HEADERS,
         ("Access-Control-Allow-Origin", "*"),
         ("Access-Control-Allow-Methods", "GET, POST, OPTIONS"),
         ("Access-Control-Allow-Headers", "Authorization, Content-Type"),
@@ -104,6 +114,7 @@ def handler(environ: WsgiEnviron, start_response: StartResponse) -> list[bytes]:
         _ = start_response(
             "204 No Content",
             [
+                *SECURITY_HEADERS,
                 ("Allow", "GET, POST, OPTIONS"),
                 ("Access-Control-Allow-Origin", "*"),
                 ("Access-Control-Allow-Methods", "GET, POST, OPTIONS"),

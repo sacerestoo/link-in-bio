@@ -118,13 +118,17 @@ function createObject() {
 
 function join(
   visitors: {
-    fetch: () => Response;
+    fetch: (request: Request) => Response;
     webSocketMessage: (socket: WebSocket, message: string) => void;
   },
   ctx: FakeContext,
   session: string,
 ): FakeSocket {
-  const response = visitors.fetch();
+  const response = visitors.fetch(
+    new Request("https://foundly.cc", {
+      headers: { Origin: "https://foundly.cc" },
+    }),
+  );
   const client = "webSocket" in response ? response.webSocket : null;
   if (!(client instanceof FakeSocket)) {
     throw new TypeError("Expected a WebSocket upgrade response.");
@@ -170,7 +174,11 @@ describe("LiveVisitors", (): void => {
 
   it("does not count a socket until it identifies, so an abandoned upgrade is ignored", (): void => {
     const { visitors, ctx } = createObject();
-    visitors.fetch();
+    visitors.fetch(
+      new Request("https://foundly.cc", {
+        headers: { Origin: "https://foundly.cc" },
+      }),
+    );
     expect(ctx.sockets).toHaveLength(1);
 
     const identified = join(visitors, ctx, "tab-a");
@@ -256,4 +264,16 @@ describe("live-visitors worker", (): void => {
     expect(response).toBeInstanceOf(Response);
     expect(response.status).toBe(404);
   });
+});
+
+it("rejects missing and foreign origins before accepting a socket", () => {
+  const { visitors, ctx } = createObject();
+  for (const origin of ["", "https://other.example"]) {
+    const headers = new Headers();
+    if (origin) headers.set("origin", origin);
+    expect(
+      visitors.fetch(new Request("https://foundly.cc", { headers })).status,
+    ).toBe(403);
+  }
+  expect(ctx.sockets).toHaveLength(0);
 });

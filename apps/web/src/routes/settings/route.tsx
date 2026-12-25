@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { settingsQueries } from "@/features/settings/queries";
+import { useSignOut } from "@/lib/use-sign-out";
 import {
   createFileRoute,
   Link,
@@ -7,6 +8,7 @@ import {
   redirect,
   useLocation,
 } from "@tanstack/react-router";
+import LogOut from "lucide-react/icons/log-out";
 import Settings from "lucide-react/icons/settings";
 import Wallet from "lucide-react/icons/wallet";
 
@@ -34,6 +36,7 @@ export const Route = createFileRoute("/settings")({
 });
 
 function SettingsLayout(): ReactNode {
+  const onSignOut = useSignOut();
   const pathname = useLocation({
     select: (location) => location.pathname.replace(/\/+$/u, ""),
   });
@@ -76,6 +79,17 @@ function SettingsLayout(): ReactNode {
             >
               Billing
             </SettingsLink>
+            <button
+              type="button"
+              className="flex shrink-0 items-center gap-2 pb-4 hover:text-foreground md:pb-0"
+              onClick={onSignOut}
+            >
+              <LogOut
+                className="size-4"
+                aria-hidden="true"
+              />
+              Log out
+            </button>
           </nav>
         </aside>
         <section className="flex w-full min-w-0 flex-col gap-6 md:mt-1.5 md:flex-1">

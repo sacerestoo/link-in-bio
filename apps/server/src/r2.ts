@@ -4,6 +4,14 @@ import type { ServerBindings } from "./env";
 const LOCAL_R2_ACCESS_KEY_ID = "foundly-local-r2";
 const LOCAL_R2_SECRET_ACCESS_KEY = "foundly-local-r2-secret";
 
+export type R2Bindings = Pick<
+  ServerBindings,
+  | "R2_ACCOUNT_ID"
+  | "R2_ACCESS_KEY_ID"
+  | "R2_SECRET_ACCESS_KEY"
+  | "R2_BUCKET_NAME"
+>;
+
 type R2Signer = Readonly<{
   client: AwsClient;
   endpoint: string;
@@ -11,7 +19,7 @@ type R2Signer = Readonly<{
 }>;
 
 const createR2Signer = (
-  env: ServerBindings,
+  env: R2Bindings,
   requestUrl: string,
 ): R2Signer | null => {
   const requestUrlObject = new URL(requestUrl);
@@ -52,9 +60,9 @@ const createR2Signer = (
 };
 
 export const signR2Request = async (
-  env: ServerBindings,
+  env: R2Bindings,
   requestUrl: string,
-  method: "DELETE" | "HEAD" | "PUT",
+  method: "DELETE" | "GET" | "PUT",
   objectKey: string,
   headers: Readonly<Record<string, string>> = {},
 ): Promise<string | null> => {

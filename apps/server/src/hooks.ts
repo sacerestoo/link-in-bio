@@ -69,6 +69,12 @@ export const createAccountAfterHook = (database: Database) =>
   createAuthMiddleware(async (ctx) => {
     const session = ctx.context.newSession;
     if (!session) return;
+    const previous = await ctx.getSignedCookie(
+      ctx.context.authCookies.sessionToken.name,
+      ctx.context.secret,
+    );
+    if (typeof previous === "string" && previous !== session.session.token)
+      await ctx.context.internalAdapter.deleteSession(previous);
 
     const ensurePage = async (
       userId: string,
@@ -88,19 +94,26 @@ export const createAccountAfterHook = (database: Database) =>
               ? "https"
               : "http"
             : (baseURL?.protocol ?? "auto");
-        ctx.setCookie(PAGE_CREATED_COOKIE_NAME, PAGE_CREATED_COOKIE_VALUE, {
-          httpOnly: false,
-          maxAge: PAGE_CREATED_COOKIE_MAX_AGE_SECONDS,
-          path: "/",
-          sameSite: "lax",
-          secure:
-            ctx.context.options.advanced?.useSecureCookies ??
-            getProtocolFromSource(
-              ctx.headers ?? new Headers(),
-              baseURLProtocol,
-              ctx.context.options.advanced?.trustedProxyHeaders,
-            ) === "https",
-        });
+        const secure =
+          ctx.context.options.advanced?.defaultCookieAttributes?.secure ??
+          getProtocolFromSource(
+            ctx.headers ?? new Headers(),
+            baseURLProtocol,
+            ctx.context.options.advanced?.trustedProxyHeaders,
+          ) === "https";
+        ctx.setCookie(
+          secure
+            ? "__Host-" + PAGE_CREATED_COOKIE_NAME
+            : PAGE_CREATED_COOKIE_NAME,
+          PAGE_CREATED_COOKIE_VALUE,
+          {
+            httpOnly: false,
+            maxAge: PAGE_CREATED_COOKIE_MAX_AGE_SECONDS,
+            path: "/",
+            sameSite: "lax",
+            secure,
+          },
+        );
       }
     };
 

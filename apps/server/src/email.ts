@@ -9,7 +9,7 @@ export const createUserOptions = (
 ): BetterAuthOptions["user"] => ({
   deleteUser: {
     enabled: true,
-    sendDeleteAccountVerification: ({ user, url }) => {
+    sendDeleteAccountVerification: ({ user, token }) => {
       if (
         settings.RESEND_API_KEY === undefined ||
         settings.RESEND_FROM_EMAIL === undefined
@@ -20,7 +20,7 @@ export const createUserOptions = (
         apiKey: settings.RESEND_API_KEY,
         from: settings.RESEND_FROM_EMAIL,
         email: user.email,
-        url,
+        token,
       });
     },
   },

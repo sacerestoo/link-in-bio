@@ -19,6 +19,7 @@ import {
 import { Separator } from "@foundly/ui/components/separator";
 import { DeleteAccountSection } from "./delete-account-section";
 import { NameField } from "./name-field";
+import { SessionManagement } from "./session-management";
 
 export function AccountManagement({
   user,
@@ -31,6 +32,7 @@ export function AccountManagement({
       <NameField initialName={user.name} />
       <EmailField email={user.email} />
       <PasswordField />
+      <SessionManagement />
       <DeleteAccountSection email={user.email} />
     </div>
   );

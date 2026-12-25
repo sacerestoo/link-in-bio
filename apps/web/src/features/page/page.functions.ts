@@ -34,5 +34,5 @@ export const getPublicProfileRouteState = createServerFn({
   method: "GET",
 }).handler(() => {
   setResponseHeader("Cache-Control", "private, no-store");
-  return loadPublicProfileRouteState(getRequest().headers);
+  return loadPublicProfileRouteState(getRequest());
 });

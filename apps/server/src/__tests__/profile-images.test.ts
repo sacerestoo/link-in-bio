@@ -99,9 +99,17 @@ it("checks and saves an uploaded profile image with an issued owner key", async 
   vi.stubGlobal(
     "fetch",
     vi.fn().mockResolvedValue(
-      new Response(null, {
-        headers: { "content-type": "image/png", "content-length": "100" },
-      }),
+      new Response(
+        Uint8Array.from(
+          atob(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
+          ),
+          (c) => c.codePointAt(0) ?? 0,
+        ),
+        {
+          headers: { "content-type": "image/png", "content-length": "68" },
+        },
+      ),
     ),
   );
   vi.mocked(savePageForUser).mockResolvedValue({
@@ -120,8 +128,26 @@ it("checks and saves an uploaded profile image with an issued owner key", async 
   expect(response.status).toBe(200);
   expect(await response.json()).toMatchObject({ imageKey });
   expect(vi.mocked(signR2Request).mock.calls[0]?.slice(2)).toEqual([
-    "HEAD",
+    "GET",
     imageKey,
   ]);
   expect(savePageForUser).toHaveBeenCalledOnce();
+});
+
+it("rejects a claimed PNG with unrelated bytes before changing the page", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockImplementation(() =>
+      Promise.resolve(
+        new Response("plain text", {
+          headers: { "content-type": "image/png", "content-length": "10" },
+        }),
+      ),
+    ),
+  );
+  const response = await requestImageSave(
+    `profile-images/owner/${imageId}.png`,
+  );
+  expect(response.status).toBe(413);
+  expect(savePageForUser).not.toHaveBeenCalled();
 });

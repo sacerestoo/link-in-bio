@@ -51,11 +51,31 @@ const serveCustomDomain = async (
   });
 };
 
-const serveFoundly = async (request: Request, url: URL, env: WorkerEnv) => {
+// Only build artifacts may supply inline scripts here. Dynamic pages use the router nonce.
+async function authorizeStaticScripts(response: Response, nonce: string) {
+  if (response.headers.get("content-type")?.startsWith("text/html") !== true)
+    return response;
+  const html = await response.text();
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  headers.delete("etag");
+  return new Response(
+    html.replaceAll(/<script\b/giu, `<script nonce="${nonce}"`),
+    { status: response.status, headers },
+  );
+}
+const serveFoundly = async (
+  request: Request,
+  url: URL,
+  env: WorkerEnv,
+  nonce: string,
+) => {
   const path = url.pathname;
   if (path === LIVE_VISITORS_WS_PATH) {
     if (request.headers.get("Upgrade") !== "websocket")
       return new Response("Expected Upgrade: websocket", { status: 426 });
+    if (request.headers.get("Origin") !== url.origin)
+      return new Response(null, { status: 403 });
     return env.LIVE_VISITORS.getByName("site").fetch(request);
   }
   if (isApiRequest(request, path)) return env.SERVER.fetch(request);
@@ -64,23 +84,47 @@ const serveFoundly = async (request: Request, url: URL, env: WorkerEnv) => {
   if (redirect !== null) return redirect;
   if (isRead(request) && env.ASSETS !== undefined) {
     const assets = await env.ASSETS.fetch(request);
-    if (assets.status !== 404) return assets;
+    if (assets.status !== 404) return authorizeStaticScripts(assets, nonce);
   }
   return handler.fetch(request);
 };
 
 const appWorker = {
-  async fetch(request: Request, env: WorkerEnv) {
+  async fetch(incoming: Request, env: WorkerEnv) {
+    let request = incoming;
     const url = new URL(request.url);
+    const nonce = crypto.randomUUID().replaceAll("-", "");
     const custom = isCustomDomainHost(url.hostname);
+    if (
+      !isApiRequest(request, url.pathname) &&
+      url.pathname !== LIVE_VISITORS_WS_PATH
+    ) {
+      const headers = new Headers(request.headers);
+      headers.set("x-foundly-nonce", nonce);
+      request = new Request(request, { headers });
+    }
     const response = custom
       ? await serveCustomDomain(request, url, env)
-      : await serveFoundly(request, url, env);
+      : await serveFoundly(request, url, env, nonce);
     if (response.status === 101) return response;
 
     if (response.status >= 500)
       Sentry.logger.error("Foundly web returned a server error");
     const headers = new Headers(response.headers);
+    if (url.protocol === "https:")
+      headers.set(
+        "Strict-Transport-Security",
+        "max-age=31536000; includeSubDomains",
+      );
+    headers.set("X-Content-Type-Options", "nosniff");
+    headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    if (
+      url.pathname.startsWith(`/${API_VERSION}/auth/`) ||
+      request.headers.has("cookie") ||
+      request.headers.has("authorization") ||
+      headers.has("set-cookie")
+    )
+      headers.set("Cache-Control", "no-store");
     const contentType = headers.get("Content-Type")?.split(";")[0]?.trim();
     if (
       contentType?.toLowerCase() === "text/html" &&
@@ -88,9 +132,13 @@ const appWorker = {
     ) {
       headers.append(
         "Content-Security-Policy",
-        "base-uri 'none'; object-src 'none'",
+        `base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'nonce-${nonce}' https://www.googletagmanager.com`,
       );
-    }
+    } else
+      headers.append(
+        "Content-Security-Policy",
+        "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; script-src 'none'",
+      );
     headers.set("x-worker-version", env.CF_VERSION_METADATA.id);
     if (custom || url.hostname === "staging.foundly.cc")
       headers.set("X-Robots-Tag", "noindex");

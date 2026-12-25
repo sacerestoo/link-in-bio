@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { isCustomDomainHost } from "@/lib/custom-domain-host";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import worker from "../src/server";
@@ -56,7 +57,7 @@ it("keeps the custom hostname and root path, ignores session headers and blocks 
   expect(request.headers.has("cookie")).toBe(false);
   expect(request.headers.has("authorization")).toBe(false);
   expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
-  expect(response.headers.get("Content-Security-Policy")).toBe(
+  expect(response.headers.get("Content-Security-Policy")).toContain(
     "base-uri 'none'; object-src 'none'",
   );
   expect(response.headers.get("Cache-Control")).toBe("no-store");
@@ -82,7 +83,9 @@ it("serves custom-domain bundle assets without rendering a profile", async () =>
     env,
   );
   expect(await response.text()).toBe("styles");
-  expect(response.headers.has("Content-Security-Policy")).toBe(false);
+  expect(response.headers.get("Content-Security-Policy")).toContain(
+    "frame-ancestors 'none'",
+  );
   expect(onRender).not.toHaveBeenCalled();
 });
 
@@ -125,13 +128,13 @@ it("keeps serving Foundly's existing prerendered homepage", async () => {
   const response = await worker.fetch(new Request("https://foundly.cc/"), env);
   expect(await response.text()).toBe("Foundly home");
   expect(response.headers.get("Cache-Control")).toBe("public, max-age=60");
-  expect(response.headers.get("Content-Security-Policy")).toBe(
+  expect(response.headers.get("Content-Security-Policy")).toContain(
     "frame-ancestors 'self', base-uri 'none'; object-src 'none'",
   );
   expect(onRender).not.toHaveBeenCalled();
 });
 
-it("does not change an HTML response forwarded from the API Worker", async () => {
+it("blocks framing even on an API error", async () => {
   server.mockResolvedValueOnce(
     new Response("Unavailable", {
       status: 503,
@@ -143,5 +146,58 @@ it("does not change an HTML response forwarded from the API Worker", async () =>
     env,
   );
   expect(response.status).toBe(503);
-  expect(response.headers.has("Content-Security-Policy")).toBe(false);
+  expect(response.headers.get("Content-Security-Policy")).toContain(
+    "frame-ancestors 'none'",
+  );
+});
+
+it("applies privacy and browser protections to API responses", async () => {
+  server.mockResolvedValueOnce(Response.json({ user: {} }));
+  const { headers } = await worker.fetch(
+    new Request("https://foundly.cc/v1/auth/session"),
+    env,
+  );
+  expect(headers.get("Strict-Transport-Security")).toBe(
+    "max-age=31536000; includeSubDomains",
+  );
+  expect(headers.get("Cache-Control")).toBe("no-store");
+  expect(headers.get("X-Content-Type-Options")).toBe("nosniff");
+  expect(headers.get("Content-Security-Policy")).toContain(
+    "frame-ancestors 'none'",
+  );
+});
+
+it("gives the renderer a different server-controlled script nonce on every request", async () => {
+  const nonces = new Set<string>();
+  for (let i = 0; i < 2; i++) {
+    onRender.mockResolvedValueOnce(
+      new Response("profile", { headers: { "Content-Type": "text/html" } }),
+    );
+    const { headers } = await worker.fetch(
+      new Request(customOrigin, {
+        headers: { "x-foundly-nonce": "untrusted" },
+      }),
+      env,
+    );
+    const req = onRender.mock.calls[i]?.[0];
+    if (!(req instanceof Request)) throw new TypeError("Missing SSR request");
+    const nonce = req.headers.get("x-foundly-nonce") ?? "";
+    expect(nonce).toMatch(/^[a-f0-9]{32}$/u);
+    nonces.add(nonce);
+    expect(headers.get("Content-Security-Policy")).toContain(
+      `script-src 'self' 'nonce-${nonce}'`,
+    );
+  }
+  expect(nonces.size).toBe(2);
+});
+
+it("rejects a cross-origin visitor connection before calling the binding", async () => {
+  const response = await worker.fetch(
+    new Request("https://foundly.cc/api/live-visitors/ws", {
+      headers: { Origin: "https://other.example", Upgrade: "websocket" },
+    }),
+    env,
+  );
+  expect(response.status).toBe(403);
+  expect(env.LIVE_VISITORS.getByName).not.toHaveBeenCalled();
 });

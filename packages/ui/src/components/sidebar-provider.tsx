@@ -98,7 +98,8 @@ const useSidebarOpenState = (
       const openState = typeof onValue === "function" ? onValue(open) : onValue;
       if (onOpenChangeProp !== undefined) onOpenChangeProp(openState);
       if (onOpenChangeProp === undefined) setInternalOpen(openState);
-      document.cookie = `${sidebarCookieName}=${openState}; path=/; max-age=${sidebarCookieMaxAge}`;
+      const secure = window.location.protocol === "https:";
+      document.cookie = `${secure ? "__Host-" : ""}${sidebarCookieName}=${openState}; Path=/; Max-Age=${sidebarCookieMaxAge}; SameSite=Lax${secure ? "; Secure" : ""}`;
     },
     [onOpenChangeProp, open],
   );

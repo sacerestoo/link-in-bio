@@ -6,6 +6,7 @@ import {
 } from "@foundly/domain/page";
 import { HTTPException } from "hono/http-exception";
 import type { ServerBindings } from "./env";
+import { matchesMediaSignature } from "./media-signature";
 import { signR2Request } from "./r2";
 
 const profileImageFilename =
@@ -41,6 +42,7 @@ export const createProfileImageUpload = async (
     "Content-Type": contentType,
     "Content-Length": String(size),
     "Cache-Control": PROFILE_IMAGE_CACHE_CONTROL,
+    "If-None-Match": "*",
   });
   if (uploadUrl === null) return null;
   return { imageKey, uploadUrl };
@@ -68,17 +70,22 @@ export const validateProfileImageObject = async (
 > => {
   if (!isProfileImageKeyOwnedByUser(userId, imageKey)) return "invalidKey";
 
-  const headUrl = await signR2Request(env, requestUrl, "HEAD", imageKey);
-  if (headUrl === null) return "unavailable";
-  const response = await fetch(headUrl, { method: "HEAD" });
+  const readUrl = await signR2Request(env, requestUrl, "GET", imageKey);
+  if (readUrl === null) return "unavailable";
+  const response = await fetch(readUrl, { method: "GET", redirect: "error" });
   if (!response.ok) return "uploadMissing";
 
+  const contentType = response.headers.get("content-type");
   const contentLength = Number(response.headers.get("content-length"));
   if (
-    !isProfileImageContentType(response.headers.get("content-type")) ||
+    !isProfileImageContentType(contentType) ||
     !Number.isInteger(contentLength) ||
     contentLength < 1 ||
-    contentLength > PROFILE_IMAGE_MAX_SIZE
+    contentLength > PROFILE_IMAGE_MAX_SIZE ||
+    !imageKey.endsWith(
+      contentType === "image/jpeg" ? ".jpg" : "." + contentType.slice(6),
+    ) ||
+    !(await matchesMediaSignature(response, contentType))
   ) {
     try {
       await deleteProfileImageObject(env, requestUrl, imageKey);
